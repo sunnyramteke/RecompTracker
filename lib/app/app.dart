@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/daily_log/daily_log_screen.dart';
+import '../features/meals/meals_screen.dart';
 import '../features/plan_browser/plan_browser_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/today/today_screen.dart';
 import '../features/workout/workout_player.dart';
+import '../notifications/notifications.dart';
 import '../plan/plan.dart';
 import 'providers.dart';
 
@@ -26,6 +29,8 @@ final router = GoRouter(
                 path: 'workout/:token',
                 builder: (_, state) => WorkoutPlayer(token: state.pathParameters['token']!),
               ),
+              GoRoute(path: 'log', builder: (_, _) => const DailyLogScreen()),
+              GoRoute(path: 'meals', builder: (_, _) => const MealsScreen()),
             ],
           ),
         ]),
@@ -72,11 +77,24 @@ class AppShell extends ConsumerStatefulWidget {
   ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends ConsumerState<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _showDisclaimerOnce());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Rolls the date over (and with it the reminders) when the app returns.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) ref.invalidate(todayProvider);
   }
 
   Future<void> _showDisclaimerOnce() async {
@@ -96,7 +114,11 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    ref.listen(reminderSchedulerProvider, (_, next) {
+      if (next case AsyncError(:final error)) debugPrint('Reminders not scheduled: $error');
+    });
+    return Scaffold(
         body: widget.shell,
         bottomNavigationBar: NavigationBar(
           selectedIndex: widget.shell.currentIndex,
@@ -108,6 +130,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           ],
         ),
       );
+  }
 }
 
 /// Shows a spinner while the plan loads and the validation errors if it is bad.

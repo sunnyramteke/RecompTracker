@@ -25,6 +25,35 @@ void main() {
     expect(rows.single.wakingHr, 60);
   });
 
+  test('addToDaily creates the row, adds, and never goes below 0', () async {
+    await db.addToDaily('2026-12-07', db.dailyLog.cigarettes, 1);
+    await db.addToDaily('2026-12-07', db.dailyLog.cigarettes, 1);
+    await db.addToDaily('2026-12-07', db.dailyLog.waterL, 0.25);
+    expect((await db.watchDay('2026-12-07').first)!.cigarettes, 2);
+    await db.addToDaily('2026-12-07', db.dailyLog.cigarettes, -5);
+    final row = (await db.watchDay('2026-12-07').first)!;
+    expect((row.cigarettes, row.waterL), (0, 0.25));
+  });
+
+  test('last smoke date ignores zero days and future days', () async {
+    expect(await db.watchLastSmokeDate('2026-12-10').first, isNull);
+    await db.upsertDaily('2026-12-07', const DailyLogCompanion(cigarettes: Value(3)));
+    await db.upsertDaily('2026-12-08', const DailyLogCompanion(cigarettes: Value(0)));
+    await db.upsertDaily('2026-12-11', const DailyLogCompanion(cigarettes: Value(1)));
+    expect(await db.watchLastSmokeDate('2026-12-10').first, '2026-12-07');
+  });
+
+  test('putMeal and putSupplement keep one row per date and key', () async {
+    await db.putMeal('2026-12-07', 'lunch', const MealLogCompanion(eaten: Value(true)));
+    await db.putMeal('2026-12-07', 'lunch', const MealLogCompanion(swappedFoodIds: Value('["banana"]')));
+    final meal = (await db.watchMeals('2026-12-07').first).single;
+    expect((meal.eaten, meal.swappedFoodIds), (true, '["banana"]'));
+
+    await db.putSupplement('2026-12-07', 'creatine', taken: true, time: '08:00');
+    await db.putSupplement('2026-12-07', 'creatine', taken: false);
+    expect((await db.watchSupplements('2026-12-07').first).single.taken, isFalse);
+  });
+
   test('exerciseHistory: newest first, skips the open session, picks reps or seconds', () async {
     Future<int> session(String date, List<(int, int)> repsAndSecs) async {
       final id = await db.startSession(WorkoutSessionCompanion.insert(

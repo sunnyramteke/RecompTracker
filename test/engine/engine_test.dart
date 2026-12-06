@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:recomp_tracker/core/range.dart';
 import 'package:recomp_tracker/engine/nutrition.dart';
 import 'package:recomp_tracker/engine/plan_clock.dart';
+import 'package:recomp_tracker/engine/reminders.dart';
 import 'package:recomp_tracker/engine/running.dart';
 import 'package:recomp_tracker/engine/schedule_resolver.dart';
 import 'package:recomp_tracker/engine/smoking.dart';
@@ -212,6 +213,29 @@ void main() {
       expect((roti.foodId, roti.count), ('roti', 2));
     });
 
+    test('day totals match mealPlanTotals; a swap replaces the slot', () {
+      final mon = menuFor(plan, day('2026-12-07'));
+      expect(dayTotals(mon).kcal, closeTo(plan.mealPlanTotals['Mon']!.kcal, 1));
+      final lunch = mon.firstWhere((m) => m.slot == 'lunch');
+      expect(lunch.foodIds.where((id) => id == 'roti').length, 2);
+
+      final swapped = menuFor(plan, day('2026-12-07'), swaps: {'lunch': ['banana', 'banana', 'gone']});
+      final l = swapped.firstWhere((m) => m.slot == 'lunch');
+      expect(l.swapped, isTrue);
+      expect(l.foodIds, ['banana', 'banana']); // unknown id skipped
+      expect(l.macros.kcal, 2 * plan.foods['banana']!.kcal);
+      expect(dayTotals(swapped).kcal, closeTo(dayTotals(mon).kcal - lunch.macros.kcal + l.macros.kcal, 0.01));
+      expect(dayTotals(swapped, eaten: {'lunch'}).kcal, l.macros.kcal);
+      expect(dayTotals(swapped, eaten: {}).kcal, 0);
+    });
+
+    test('protein hit at target min, or by hand', () {
+      final t = nutritionTargetFor(plan, 1); // 125–135 g
+      expect(proteinHit(124.9, t), isFalse);
+      expect(proteinHit(125, t), isTrue);
+      expect(proteinHit(0, t, manual: true), isTrue);
+    });
+
     test('steps by week range', () {
       expect([stepsTarget(plan, 1), stepsTarget(plan, 3), stepsTarget(plan, 7)], [7000, 8000, 10000]);
     });
@@ -232,6 +256,49 @@ void main() {
       expect(due(2, on: {'isabgol'}), isNot(contains('isabgol'))); // starts week 3
       expect(due(3, on: {'isabgol', 'vitd'}), containsAll(['isabgol', 'vitd']));
       expect(supplementsDue(plan, 3, disabled: {'creatine'}).map((s) => s.id), ['whey']);
+    });
+  });
+
+  group('smoking', () {
+    final start = DateTime.utc(2026, 12, 7);
+    DateTime d(String iso) => DateTime.parse('${iso}T00:00:00Z');
+    test('smoke-free days count whole days since the last cigarette', () {
+      expect(smokeFreeDays(d('2027-02-20'), d('2027-02-20'), start), 0); // smoked today
+      expect(smokeFreeDays(d('2027-02-20'), d('2027-02-19'), start), 0); // yesterday not clean
+      expect(smokeFreeDays(d('2027-02-20'), d('2027-02-17'), start), 2);
+      expect(smokeFreeDays(d('2026-12-07'), null, start), 0); // nothing logged: from plan start
+      expect(smokeFreeDays(d('2026-12-10'), null, start), 3);
+    });
+  });
+
+  group('reminders', () {
+    List<String> at(String iso, {Set<String> on = const {}, Set<String> nights = const {}, Map<String, String> times = const {}}) =>
+        remindersFor(plan, day(iso), conditionsMet: on, classNights: nights, times: times).map((r) => '$r').toList();
+
+    test('training day names the session; rest day has no gym reminder', () {
+      expect(at('2026-12-21'), contains('06:25 Gym: Full Body A'));
+      expect(at('2026-12-20').where((r) => r.contains('Gym')), isEmpty);
+    });
+
+    test('isabgol only when due; creatine with breakfast', () {
+      expect(at('2026-12-21'), contains('22:45 Post-class snack'));
+      expect(at('2026-12-21', on: {'isabgol'}), contains('22:45 Post-class snack + isabgol (2 h apart from medicine)'));
+      expect(at('2026-12-21'), contains('07:55 Breakfast + creatine'));
+    });
+
+    test('class night moves wind-down to 23:00; times are editable', () {
+      expect(at('2026-12-21'), contains('22:15 Wind down, phone away'));
+      expect(at('2026-12-21', nights: {'Mon'}), contains('23:00 Wind down, phone away'));
+      expect(at('2026-12-21', times: {'notif_wake': '05:45'}).first, '05:45 Water 300 ml + log weight and waking HR');
+    });
+
+    test('hourly stand on weekdays only; check-in on check-in Sundays; none outside the plan', () {
+      expect(at('2026-12-21').where((r) => r.contains('Stand')).length, 9);
+      expect(at('2026-12-20').where((r) => r.contains('Stand')), isEmpty);
+      expect(at('2026-12-20'), contains('08:00 Check-in due today'));
+      expect(at('2026-12-13').where((r) => r.contains('Check-in')), isEmpty);
+      expect(at('2026-12-06'), isEmpty);
+      expect(at('2027-12-06'), isEmpty);
     });
   });
 }

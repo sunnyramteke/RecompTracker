@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import '../../app/app.dart';
 import '../../app/providers.dart';
 import '../../core/clock.dart';
+import '../../engine/reminders.dart';
+import '../../notifications/notifications.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -77,6 +79,29 @@ class SettingsScreen extends ConsumerWidget {
                 onPressed: () => ref.read(appSettingsProvider.notifier).toggleId(kDisabled, s.id, false),
                 child: const Text('Re-enable'),
               ),
+            ),
+          ListTile(title: Text('Reminder times', style: header)),
+          for (final MapEntry(key: id, value: fallback) in defaultReminderTimes.entries)
+            ListTile(
+              dense: true,
+              title: Text(reminderLabels[id]!),
+              trailing: Text(settings['$reminderSettingPrefix$id'] ?? fallback),
+              onTap: () async {
+                final [h, m] = (settings['$reminderSettingPrefix$id'] ?? fallback).split(':').map(int.parse).toList();
+                final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: h, minute: m));
+                if (t != null) {
+                  put('$reminderSettingPrefix$id',
+                      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}');
+                }
+              },
+            ),
+          const ListTile(dense: true, title: Text('Stand-and-walk reminders run hourly 10:00–18:00 on weekdays.')),
+          if (notificationsSupported)
+            const ListTile(
+              leading: Icon(Icons.alarm),
+              title: Text('Allow exact reminder times'),
+              subtitle: Text('Without it, Android may deliver reminders a few minutes late'),
+              onTap: requestExactReminders,
             ),
           if (kDebugMode) ...[
             ListTile(title: Text('Debug', style: header)),

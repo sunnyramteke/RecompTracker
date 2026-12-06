@@ -30,4 +30,4 @@ Flutter (stable), Riverpod with codegen, Drift, freezed + json_serializable, go_
 
 ## Current milestone
 
-M1 (SPEC §12): plan models + loader + validation, plan clock, schedule resolver, read-only Today screen, engine tests.
+M4 (SPEC §12): check-in wizard, adjustment engine, report, Progress charts, milestones. M1–M3 are done.

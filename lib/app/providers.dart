@@ -23,9 +23,8 @@ class SimulatedDate extends _$SimulatedDate {
   void set(DateTime? date) => state = date;
 }
 
-/// Today's plan date in Asia/Kolkata.
-// shortcut: computed when first read, so it does not roll over at midnight while
-// the app stays open; add a resume/midnight invalidate when M3 notifications land.
+/// Today's plan date in Asia/Kolkata. The app shell invalidates it on resume, so
+/// the date rolls over when the app comes back to the foreground.
 @Riverpod(keepAlive: true)
 DateTime today(Ref ref) =>
     ref.watch(simulatedDateProvider) ?? planDateOf(ref.watch(clockProvider).now());

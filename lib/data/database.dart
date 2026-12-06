@@ -179,6 +179,51 @@ class AppDatabase extends _$AppDatabase {
   Stream<List<DailyLogData>> watchDailySince(String fromDate) =>
       (select(dailyLog)..where((t) => t.date.isBiggerOrEqualValue(fromDate))).watch();
 
+  Stream<DailyLogData?> watchDay(String date) =>
+      (select(dailyLog)..where((t) => t.date.equals(date))).watchSingleOrNull();
+
+  /// Adds [delta] to a numeric column in one statement (fast taps never lose a
+  /// count), never below 0; creates the day's row if missing.
+  Future<void> addToDaily(String date, GeneratedColumn<Object> column, num delta) {
+    final c = column.name;
+    return customUpdate(
+      'INSERT INTO daily_log (date, $c) VALUES (?, max(0, ?)) '
+      'ON CONFLICT(date) DO UPDATE SET $c = max(0, coalesce($c, 0) + ?)',
+      variables: [Variable.withString(date), Variable.withReal(delta.toDouble()), Variable.withReal(delta.toDouble())],
+      updates: {dailyLog},
+    );
+  }
+
+  /// Latest date up to [upTo] with at least one cigarette.
+  Stream<String?> watchLastSmokeDate(String upTo) {
+    final last = dailyLog.date.max();
+    return (selectOnly(dailyLog)
+          ..addColumns([last])
+          ..where(dailyLog.cigarettes.isBiggerThanValue(0) & dailyLog.date.isSmallerOrEqualValue(upTo)))
+        .map((r) => r.read(last))
+        .watchSingle();
+  }
+
+  // ---- meals and supplements: one row per date + slot / supplement ----
+  Stream<List<MealLogData>> watchMeals(String date) =>
+      (select(mealLog)..where((t) => t.date.equals(date))).watch();
+
+  Future<void> putMeal(String date, String slot, MealLogCompanion c) => transaction(() async {
+        final n = await (update(mealLog)..where((t) => t.date.equals(date) & t.slot.equals(slot))).write(c);
+        if (n == 0) await into(mealLog).insert(c.copyWith(date: Value(date), slot: Value(slot)));
+      });
+
+  Stream<List<SupplementLogData>> watchSupplements(String date) =>
+      (select(supplementLog)..where((t) => t.date.equals(date))).watch();
+
+  Future<void> putSupplement(String date, String id, {required bool taken, String? time}) =>
+      transaction(() async {
+        final c = SupplementLogCompanion(taken: Value(taken), time: Value(time));
+        final n = await (update(supplementLog)..where((t) => t.date.equals(date) & t.supplementId.equals(id)))
+            .write(c);
+        if (n == 0) await into(supplementLog).insert(c.copyWith(date: Value(date), supplementId: Value(id)));
+      });
+
   // ---- workouts ----
   Stream<WorkoutSessionData?> watchOpenSession(String date, String workoutId) =>
       (select(workoutSession)

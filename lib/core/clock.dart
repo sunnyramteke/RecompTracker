@@ -30,3 +30,9 @@ DateTime parseDate(String s) {
 }
 
 const weekdayShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/// 'HH:mm' of [instant] in Asia/Kolkata.
+String istTime(DateTime instant) {
+  final ist = instant.toUtc().add(const Duration(hours: 5, minutes: 30));
+  return '${ist.hour.toString().padLeft(2, '0')}:${ist.minute.toString().padLeft(2, '0')}';
+}

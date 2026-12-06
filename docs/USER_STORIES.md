@@ -188,15 +188,17 @@ Tasks
 
 ## M3 — Daily logging, meals, supplements, smoking, notifications
 
+_Verified 2026-12-06: `flutter analyze` clean, `flutter test` 81/81 pass, `flutter build apk --debug` builds. Phone tests not run on a device (notifications firing, reboot, dialer). Reminders are Android-only and scheduled 14 days ahead, topped up each time the app opens or resumes._
+
 ### US-12 Morning log in under 20 seconds
 **As** the user, **I want** to log weight, HR, sleep, steps, water, cigarettes and energy quickly, **so that** the data for check-ins exists.
 
 Phone test: from Today, enter weight, HR and sleep and save in under 20 s. Steps/water/cigarette counters on Today update the same day's row. Edit yesterday's entry.
 
 Tasks
-- [ ] `features/daily_log/` form and quick counters writing to `daily_log` [§6, §7].
-- [ ] Validation ranges (weight, HR, sleep) with friendly errors.
-- [ ] Date picker to edit past days.
+- [x] `features/daily_log/` form and quick counters writing to `daily_log` [§6, §7].
+- [x] Validation ranges (weight, HR, sleep) with friendly errors.
+- [x] Date picker to edit past days.
 
 ### US-13 Tick meals and swap foods
 **As** the user, **I want** to tick meals and swap a slot for other foods, **so that** my real intake is recorded.
@@ -204,9 +206,9 @@ Tasks
 Phone test: Meals screen shows today's menu with macros per slot. Tick a meal; swap a slot's foods; day totals vs target update live; restart: swaps persist. Protein hit auto-ticks when logged protein ≥ target min, or can be ticked manually.
 
 Tasks
-- [ ] `features/meals/`; `meal_log` writes with `swapped_food_ids` [§6].
-- [ ] Day totals from foods; swaps replace slot items; protein hit rule [§5.6].
-- [ ] Ticks also available on Today.
+- [x] `features/meals/`; `meal_log` writes with `swapped_food_ids` [§6].
+- [x] Day totals from foods; swaps replace slot items; protein hit rule [§5.6].
+- [x] Ticks also available on Today.
 
 ### US-14 Supplements checklist
 **As** the user, **I want** to tick supplements due today and be warned about stop conditions, **so that** I follow the schedule safely.
@@ -214,8 +216,8 @@ Tasks
 Phone test: due supplements listed with timing; tick persists; isabgol shows "2 h apart from medicine"; a `stopIf` warning card has "Stop and call doctor", which disables that supplement.
 
 Tasks
-- [ ] `supplement_log` writes; timing text per §5.8.
-- [ ] Warning card and disable action stored in `settings`.
+- [x] `supplement_log` writes; timing text per §5.8.
+- [x] Warning card and disable action stored in `settings`.
 
 ### US-15 Cut down smoking
 **As** the user, **I want** a one-tap cigarette counter, a craving timer and the quitline, **so that** I stick to the taper.
@@ -223,8 +225,8 @@ Tasks
 Phone test: tap +1 on Today; counter vs target and smoke-free days update. Craving button starts a 4-minute timer with the breathing cue. Quitline button opens the dialer with 1800-11-2356.
 
 Tasks
-- [ ] Counter, smoke-free streak, quitline `tel:` link, craving timer [§5.9].
-- [ ] Tests for streak calculation.
+- [x] Counter, smoke-free streak, quitline `tel:` link, craving timer [§5.9].
+- [x] Tests for streak calculation.
 
 ### US-16 Reminders at the right times
 **As** the user, **I want** notifications through the day, **so that** I follow the plan without opening the app.
@@ -232,9 +234,9 @@ Tasks
 Phone test: set notification times a couple of minutes ahead; they fire with the app closed and after a phone reboot. Session name appears in the 06:25 message on training days only; isabgol appears in the 22:45 message only when due; class-night switch changes 22:15 vs 23:00.
 
 Tasks
-- [ ] `notifications/` scheduling from SPEC §9 using `timezone` (Asia/Kolkata); Android 13 permission and exact-alarm handling.
-- [ ] Editable times in Settings; reschedule on change and on week rollover.
-- [ ] Check-in-due notification every 14 days.
+- [x] `notifications/` scheduling from SPEC §9 using `timezone` (Asia/Kolkata); Android 13 permission and exact-alarm handling.
+- [x] Editable times in Settings; reschedule on change and on week rollover.
+- [x] Check-in-due notification every 14 days.
 
 ---
 

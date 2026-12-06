@@ -34,3 +34,21 @@ final openSessionProvider = StreamProvider.autoDispose.family<WorkoutSessionData
 final sessionSetsProvider = StreamProvider.autoDispose.family<List<SetLogData>, int>(
   (ref, sessionId) => ref.watch(databaseProvider).watchSets(sessionId),
 );
+
+/// One day's `daily_log` row, by 'yyyy-MM-dd'.
+final dayLogProvider = StreamProvider.autoDispose.family<DailyLogData?, String>(
+  (ref, date) => ref.watch(databaseProvider).watchDay(date),
+);
+
+final mealLogsProvider = StreamProvider.autoDispose.family<List<MealLogData>, String>(
+  (ref, date) => ref.watch(databaseProvider).watchMeals(date),
+);
+
+final supplementLogsProvider = StreamProvider.autoDispose.family<List<SupplementLogData>, String>(
+  (ref, date) => ref.watch(databaseProvider).watchSupplements(date),
+);
+
+/// Latest day up to today with a cigarette logged (SPEC §5.9 smoke-free days).
+final lastSmokeProvider = StreamProvider.autoDispose<String?>(
+  (ref) => ref.watch(databaseProvider).watchLastSmokeDate(dateKey(ref.watch(todayProvider))),
+);

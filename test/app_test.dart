@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recomp_tracker/app/app.dart';
@@ -25,6 +25,10 @@ Future<void> pumpAt(WidgetTester tester, String iso, bool seen) async {
       databaseProvider.overrideWithValue(db),
       // drift streams keep timers alive; the widget tests don't need logs.
       recentLogsProvider.overrideWith((ref) => Stream.value(const [])),
+      mealLogsProvider.overrideWith((ref, _) => Stream.value(const [])),
+      supplementLogsProvider.overrideWith((ref, _) => Stream.value(const [])),
+      dayLogProvider.overrideWith((ref, _) => Stream.value(null)),
+      lastSmokeProvider.overrideWith((ref) => Stream.value(null)),
       initialSettingsProvider.overrideWithValue({if (seen) kDisclaimer: '1'}),
     ],
     child: const RecompApp(),
@@ -102,5 +106,48 @@ void main() {
     await tester.pumpWidget(const SizedBox()); // unmount; drift stream cleanup timers are flushed below
     await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));
     await tester.pump(const Duration(milliseconds: 100));
+  });
+
+  /// Polls [query] outside fake-async until it returns a non-empty list.
+  Future<List<T>> poll<T>(WidgetTester tester, Future<List<T>> Function() query) async =>
+      (await tester.runAsync(() async {
+        for (var i = 0; i < 40; i++) {
+          final r = await query();
+          if (r.isNotEmpty) return r;
+          await Future.delayed(const Duration(milliseconds: 50));
+        }
+        return <T>[];
+      }))!;
+
+  testWidgets('Today: tick a meal and log a cigarette → rows written', (tester) async {
+    await pumpAt(tester, '2026-12-07', true);
+    await tester.dragUntilVisible(find.byTooltip('Log a cigarette'), find.byType(ListView), const Offset(0, -300));
+    await tester.ensureVisible(find.byTooltip('Log a cigarette'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Log a cigarette'));
+    final day = await poll(tester, () => db.select(db.dailyLog).get());
+    expect(day.single.cigarettes, 1);
+
+    await tester.dragUntilVisible(find.text('07:55'), find.byType(ListView), const Offset(0, -300));
+    await tester.ensureVisible(find.text('07:55'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('07:55'));
+    final meals = await poll(tester, () => db.select(db.mealLog).get());
+    expect((meals.single.slot, meals.single.eaten), ('bf', true));
+    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 200))); // let saveMeal finish
+    expect((await tester.runAsync(() => db.select(db.mealLog).get()))!.single.kcal, greaterThan(0));
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(milliseconds: 100));
+  });
+
+  testWidgets('Daily log: out-of-range weight shows a friendly error', (tester) async {
+    await pumpAt(tester, '2026-12-07', true);
+    await tester.tap(find.text('Daily log'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Weight (kg)'), '900');
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    expect(find.text('Enter 30–250'), findsOneWidget);
   });
 }

@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show GeneratedColumn, Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,14 +7,16 @@ import 'package:intl/intl.dart';
 import '../../app/app.dart';
 import '../../app/db_providers.dart';
 import '../../app/providers.dart';
+import '../../core/clock.dart';
 import '../../data/database.dart';
 import '../../engine/nutrition.dart';
 import '../../engine/plan_clock.dart';
 import '../../engine/running.dart';
 import '../../engine/schedule_resolver.dart';
-import '../../engine/smoking.dart';
 import '../../engine/supplements.dart';
 import '../../plan/plan.dart';
+import '../meals/meals_screen.dart';
+import 'smoking_card.dart';
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
@@ -56,6 +58,10 @@ class _Today extends ConsumerWidget {
       disabled: ref.watch(disabledSupplementsProvider),
     );
     final additions = week31Additions(plan, day.week);
+    final key = dateKey(date);
+    final meals = ref.watch(mealLogsProvider(key)).value ?? const [];
+    final eaten = eatenOf(meals);
+    final taken = {for (final l in ref.watch(supplementLogsProvider(key)).value ?? const []) if (l.taken) l.supplementId};
 
     return ListView(
       padding: const EdgeInsets.all(12),
@@ -75,7 +81,15 @@ class _Today extends ConsumerWidget {
         if (day.isPhotoDay)
           const _Banner(Icons.photo_camera, 'Photo analysis due — paste the PHOTO_SUMMARY line at check-in'),
         _DoctorCard(supplements),
-        _Readiness(dateKey(date), light: lightDay),
+        _Readiness(key, light: lightDay),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            icon: const Icon(Icons.edit_note),
+            label: const Text('Daily log'),
+            onPressed: () => context.go('/today/log'),
+          ),
+        ),
         _Section('Session', [
           if (session.phase3)
             _Banner(Icons.bolt, 'Phase 3 changes:\n${plan.phase3Changes.map((c) => '• $c').join('\n')}'),
@@ -87,30 +101,29 @@ class _Today extends ConsumerWidget {
             title: Text(kcal.talkToDoctor ? 'Talk to your doctor' : '${kcal.kcal} kcal'),
             subtitle: Text('Protein $protein g${kcal.maintenance ? ' · maintenance week' : ''}'),
           ),
-          ListTile(
-            leading: const Icon(Icons.directions_walk),
-            title: Text('${NumberFormat.decimalPattern().format(stepsTarget(plan, day.week))} steps'),
+          _Counter(
+            key,
+            Icons.directions_walk,
+            (v) => '${NumberFormat.decimalPattern().format(v)} of '
+                '${NumberFormat.decimalPattern().format(stepsTarget(plan, day.week))} steps',
+            (db) => db.dailyLog.steps,
+            (r) => r.steps,
+            1000,
           ),
-          ListTile(
-            leading: const Icon(Icons.water_drop),
-            title: Text('${plan.dailyTargets.waterL} L water'),
-            subtitle: Text('+${plan.dailyTargets.waterExtraPerTrainingHourL} L per training hour'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.smoke_free),
-            title: Text('Cigarettes: at most ${cigaretteTarget(plan, day.week)}'),
-            subtitle: Text('Quitline ${plan.smoking.quitline}'),
+          _Counter(
+            key,
+            Icons.water_drop,
+            (v) => '$v of ${plan.dailyTargets.waterL} L water',
+            (db) => db.dailyLog.waterL,
+            (r) => r.waterL,
+            0.25,
+            subtitle: '+${plan.dailyTargets.waterExtraPerTrainingHourL} L per training hour',
           ),
         ]),
+        _Section('Smoking', [SmokingCard(plan, day.week, today: date)]),
         _Section('Meals', [
-          for (final slot in menuFor(plan, day))
-            ListTile(
-              dense: true,
-              leading: Text(slot.time),
-              title: Text(slot.items.isEmpty
-                  ? '300 ml water'
-                  : slot.items.map((i) => i.count > 1 ? '${i.count}× ${i.food.name}' : i.food.name).join('\n')),
-            ),
+          for (final slot in menuFor(plan, day, swaps: swapsOf(meals)))
+            MealSlotTile(plan, day, slot, eaten: eaten.contains(slot.slot)),
           if (additions.isNotEmpty)
             ListTile(
               dense: true,
@@ -118,14 +131,27 @@ class _Today extends ConsumerWidget {
               title: const Text('From week 31, add'),
               subtitle: Text(additions.join('\n')),
             ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              icon: const Icon(Icons.restaurant_menu),
+              label: const Text('Macros and swaps'),
+              onPressed: () => context.go('/today/meals'),
+            ),
+          ),
         ]),
         _Section('Supplements', [
-          for (final s in supplements)
-            ListTile(
+          for (final s in supplements) ...[
+            CheckboxListTile(
               dense: true,
+              value: taken.contains(s.id),
+              onChanged: (v) => ref.read(databaseProvider).putSupplement(key, s.id,
+                  taken: v ?? false, time: v == true ? istTime(ref.read(clockProvider).now()) : null),
               title: Text('${s.name} — ${s.dose}'),
               subtitle: Text([timingOverride[s.id] ?? s.timing, s.note].nonNulls.join(' · ')),
             ),
+            if (s.stopIf.isNotEmpty) _StopCard(s),
+          ],
         ]),
       ],
     );
@@ -147,17 +173,63 @@ class _DoctorCard extends ConsumerWidget {
         title: const Text('Stop and call doctor'),
         children: [
           const ListTile(dense: true, title: Text('Chest pain, dizziness or unusual breathlessness during exercise: stop now.')),
-          for (final s in due.where((s) => s.stopIf.isNotEmpty))
-            ListTile(
-              dense: true,
-              title: Text('${s.name}: ${s.stopIf.join(', ')}'),
-              trailing: TextButton(
-                onPressed: () => ref.read(appSettingsProvider.notifier).toggleId(kDisabled, s.id, true),
-                child: const Text('Stop it'),
-              ),
-            ),
+          for (final s in due.where((s) => s.stopIf.isNotEmpty)) _StopCard(s),
         ],
       ),
+    );
+  }
+}
+
+/// `stopIf` warning with the button that disables the supplement (SPEC §5.8).
+class _StopCard extends ConsumerWidget {
+  const _StopCard(this.s);
+  final Supplement s;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ListTile(
+        dense: true,
+        leading: Icon(Icons.warning_amber, color: Theme.of(context).colorScheme.error),
+        title: Text('${s.name}: stop if ${s.stopIf.join(', ')}'),
+        trailing: TextButton(
+          onPressed: () {
+            ref.read(appSettingsProvider.notifier).toggleId(kDisabled, s.id, true);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('${s.name} stopped. Call your doctor. Re-enable it in Settings.')),
+            );
+          },
+          child: const Text('Stop and call doctor'),
+        ),
+      );
+}
+
+/// A daily_log number with − / + buttons; each tap adds [step] in one statement.
+class _Counter extends ConsumerWidget {
+  const _Counter(this.date, this.icon, this.label, this.column, this.read, this.step, {this.subtitle});
+  final String date;
+  final IconData icon;
+  final String Function(num value) label;
+  final GeneratedColumn<Object> Function(AppDatabase db) column;
+  final num? Function(DailyLogData row) read;
+  final num step;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final row = ref.watch(recentLogsProvider).value?.where((l) => l.date == date).firstOrNull;
+    final value = row == null ? 0 : read(row) ?? 0;
+    final db = ref.read(databaseProvider);
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(label(value)),
+      subtitle: subtitle == null ? null : Text(subtitle!),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        IconButton(
+          tooltip: 'Less',
+          icon: const Icon(Icons.remove),
+          onPressed: value <= 0 ? null : () => db.addToDaily(date, column(db), -step),
+        ),
+        IconButton(tooltip: 'More', icon: const Icon(Icons.add), onPressed: () => db.addToDaily(date, column(db), step)),
+      ]),
     );
   }
 }
