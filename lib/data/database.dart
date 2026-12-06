@@ -272,6 +272,27 @@ class AppDatabase extends _$AppDatabase {
     }
     return bySession.values.take(limit).toList();
   }
+
+  // ---- export (SPEC §11) ----
+  /// Every table's rows as stored (SQL column names; bools 0/1, timestamps unix seconds).
+  Future<Map<String, List<Map<String, Object?>>>> exportAll() async => {
+        for (final t in allTables)
+          t.actualTableName: [
+            for (final r in await customSelect('SELECT * FROM "${t.actualTableName}"').get()) r.data,
+          ],
+      };
+}
+
+/// RFC 4180 CSV of [rows] with a header from [columns].
+String toCsv(List<String> columns, List<Map<String, Object?>> rows) {
+  String cell(Object? v) {
+    final s = v?.toString() ?? '';
+    return s.contains(RegExp('[",\r\n]')) ? '"${s.replaceAll('"', '""')}"' : s;
+  }
+
+  return [columns, for (final r in rows) [for (final c in columns) r[c]]]
+      .map((row) => row.map(cell).join(','))
+      .join('\r\n');
 }
 
 String dateKey(DateTime d) =>

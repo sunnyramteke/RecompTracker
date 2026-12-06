@@ -1,13 +1,22 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../app/app.dart';
 import '../../app/providers.dart';
 import '../../core/clock.dart';
+import '../../data/database.dart';
 import '../../engine/reminders.dart';
 import '../../notifications/notifications.dart';
+import '../../plan/plan.dart';
+import '../../plan/plan_loader.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -103,6 +112,19 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: Text('Without it, Android may deliver reminders a few minutes late'),
               onTap: requestExactReminders,
             ),
+          ListTile(title: Text('Data', style: header)),
+          ListTile(
+            leading: const Icon(Icons.file_download),
+            title: const Text('Import plan'),
+            subtitle: Text('Current plan version ${plan.meta.version}'),
+            onTap: () => _importPlan(context, ref, plan),
+          ),
+          ListTile(
+            leading: const Icon(Icons.ios_share),
+            title: const Text('Export data'),
+            subtitle: const Text('All tables as JSON + one CSV per table'),
+            onTap: () => _export(context, ref),
+          ),
           if (kDebugMode) ...[
             ListTile(title: Text('Debug', style: header)),
             ListTile(
@@ -132,4 +154,46 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+Future<void> _importPlan(BuildContext context, WidgetRef ref, Plan current) async {
+  final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['json']);
+  if (file == null || !context.mounted) return;
+  final String message;
+  try {
+    final text = utf8.decode(await file.readAsBytes());
+    final plan = await importPlan(await getApplicationDocumentsDirectory(), text, current.meta.version);
+    ref.invalidate(planProvider); // SPEC §10: hot-swap; the database is untouched
+    message = 'Plan version ${plan.meta.version} imported';
+  } catch (e) {
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Plan not imported'),
+        content: SingleChildScrollView(child: SelectableText('$e')),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+      ),
+    );
+    return;
+  }
+  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+}
+
+/// SPEC §11: one JSON file with every table + one CSV per table, via the share sheet.
+Future<void> _export(BuildContext context, WidgetRef ref) async {
+  final db = ref.read(databaseProvider);
+  final data = await db.exportAll();
+  final stamp = dateKey(ref.read(todayProvider));
+  final dir = await Directory('${(await getTemporaryDirectory()).path}/recomp_export_$stamp').create(recursive: true);
+  final files = [
+    await File('${dir.path}/recomp_$stamp.json').writeAsString(const JsonEncoder.withIndent(' ').convert(data)),
+    for (final t in db.allTables)
+      await File('${dir.path}/${t.actualTableName}.csv')
+          .writeAsString(toCsv([for (final c in t.$columns) c.name], data[t.actualTableName]!)),
+  ];
+  await SharePlus.instance.share(ShareParams(
+    subject: 'Recomp Tracker export $stamp',
+    files: [for (final f in files) XFile(f.path)],
+  ));
 }

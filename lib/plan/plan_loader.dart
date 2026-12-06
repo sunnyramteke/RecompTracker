@@ -16,3 +16,11 @@ Future<Plan> loadPlan(Directory documents, AssetBundle bundle) async {
       : await bundle.loadString(planAsset);
   return parsePlan(text);
 }
+
+/// SPEC §10 steps 2–3: validates [text] and saves it as the documents-folder copy.
+/// Never touches the database. Throws [PlanException] when invalid.
+Future<Plan> importPlan(Directory documents, String text, int currentVersion) async {
+  final plan = parseImport(text, currentVersion);
+  await File('${documents.path}/plan.json').writeAsString(text);
+  return plan;
+}

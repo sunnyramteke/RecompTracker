@@ -89,6 +89,25 @@ void main() {
       expect((await loadPlan(docs, rootBundle)).meta.version, 5);
     });
 
+    test('import rejects same or older version and leaves no file', () async {
+      await expectLater(importPlan(docs, fixture, 4), throwsPlanError('not newer than the current 4'));
+      expect(File('${docs.path}/plan.json').existsSync(), isFalse);
+    });
+
+    test('import rejects an invalid plan', () async {
+      final bad = edited((j) {
+        j['meta']['version'] = 5;
+        j['schedule']['1']['Mon'] = 'P1_FBZ';
+      });
+      await expectLater(importPlan(docs, bad, 4), throwsPlanError('unknown token "P1_FBZ"'));
+    });
+
+    test('import saves a newer valid plan, which then loads', () async {
+      final newer = edited((j) => j['meta']['version'] = 5);
+      expect((await importPlan(docs, newer, 4)).meta.version, 5);
+      expect((await loadPlan(docs, rootBundle)).meta.version, 5);
+    });
+
     test('an invalid imported plan fails loudly', () async {
       File('${docs.path}/plan.json').writeAsStringSync('nope');
       expect(loadPlan(docs, rootBundle), throwsA(isA<PlanException>()));

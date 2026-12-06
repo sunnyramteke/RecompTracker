@@ -98,3 +98,12 @@ List<String> validatePlan(Plan plan) {
 
   return errors;
 }
+
+/// SPEC §10 step 2: a valid plan whose `meta.version` is newer than [currentVersion].
+Plan parseImport(String text, int currentVersion) {
+  final plan = parsePlan(text);
+  if (plan.meta.version <= currentVersion) {
+    throw PlanException(['meta.version ${plan.meta.version} is not newer than the current $currentVersion']);
+  }
+  return plan;
+}

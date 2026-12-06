@@ -10,6 +10,7 @@ import 'package:recomp_tracker/app/db_providers.dart';
 import 'package:recomp_tracker/app/providers.dart';
 import 'package:recomp_tracker/core/clock.dart';
 import 'package:recomp_tracker/data/database.dart';
+import 'package:recomp_tracker/features/run/run_screen.dart';
 import 'package:recomp_tracker/plan/plan_parser.dart';
 
 final plan = parsePlan(File('test/fixtures/plan.json').readAsStringSync());
@@ -141,6 +142,32 @@ void main() {
     expect((meals.single.slot, meals.single.eaten), ('bf', true));
     await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 200))); // let saveMeal finish
     expect((await tester.runAsync(() => db.select(db.mealLog).get()))!.single.kcal, greaterThan(0));
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(milliseconds: 100));
+  });
+
+  testWidgets('Run: run-walk segments advance, manual entry writes run_log', (tester) async {
+    await pumpAt(tester, '2026-12-22', true);
+    await tester.tap(find.text('8x(1 min jog + 2 min walk)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Next: Walk 1/8'), findsOneWidget);
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    expect(find.text('Jog 1/8'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pump();
+    expect(find.text('Walk 1/8'), findsOneWidget);
+    await tester.tap(find.text('Pause')); // cancels the ticker
+    await tester.pump();
+    await tester.enterText(find.widgetWithText(TextField, 'Distance, km'), '3.2');
+    await tester.enterText(find.widgetWithText(TextField, 'Time, min'), '29');
+    await tester.scrollUntilVisible(find.text('Save run'), 200, scrollable: find.descendant(of: find.byType(RunScreen), matching: find.byType(Scrollable)).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save run'));
+    final runs = await poll(tester, () => db.select(db.runLog).get());
+    expect((runs.single.date, runs.single.type, runs.single.distanceKm, runs.single.durationMin),
+        ('2026-12-22', 'runwalk', 3.2, 29.0));
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));
     await tester.pump(const Duration(milliseconds: 100));

@@ -88,4 +88,24 @@ void main() {
     final secs = await db.exerciseHistory('squat', seconds: true, limit: 1);
     expect(secs.single.map((x) => x.amount), [32]);
   });
+
+  test('exportAll covers every table with SQL column names', () async {
+    await db.putSetting('cable_step', '5');
+    await db.upsertDaily('2026-12-07', const DailyLogCompanion(sleepH: Value(7)));
+    final all = await db.exportAll();
+    expect(all.keys, containsAll(['daily_log', 'set_log', 'run_log', 'settings', 'plan_override']));
+    expect(all.length, db.allTables.length);
+    expect(all['daily_log']!.single['sleep_h'], 7);
+    expect(all['settings']!.single, {'key': 'cable_step', 'value': '5'});
+  });
+
+  test('toCsv quotes commas, quotes and newlines; nulls are empty', () {
+    expect(
+      toCsv(['a', 'b'], [
+        {'a': 'x,y', 'b': null},
+        {'a': 'say "hi"', 'b': 'l1\nl2'},
+      ]),
+      'a,b\r\n"x,y",\r\n"say ""hi""","l1\nl2"',
+    );
+  });
 }

@@ -301,6 +301,11 @@ class _PartTile extends StatelessWidget {
               if (run.minutes != null) '${run.minutes} min',
               if (run.orSport) 'or a sport',
             ].join(' · ')),
+            trailing: const Icon(Icons.timer),
+            onTap: () => context.go(Uri(
+              path: '/today/run',
+              queryParameters: {'kind': run.kind.name, 'set': run.description},
+            ).toString()),
           ),
         ActivityPart(:final label) => ListTile(leading: const Icon(Icons.sports_soccer), title: Text(label)),
         UnknownPart(:final token) => ListTile(leading: const Icon(Icons.help_outline), title: Text(token)),

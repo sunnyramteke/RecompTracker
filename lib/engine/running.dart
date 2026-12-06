@@ -61,3 +61,46 @@ RunPlan? resolveRun(Plan plan, PlanDay day, String token) {
   }
   return null;
 }
+
+/// One timer segment. [seconds] null = distance rep, the user taps Next when done.
+class RunSegment {
+  const RunSegment(this.label, this.seconds);
+  final String label;
+  final int? seconds;
+  @override
+  bool operator ==(Object other) => other is RunSegment && other.label == label && other.seconds == seconds;
+  @override
+  int get hashCode => Object.hash(label, seconds);
+  @override
+  String toString() => 'RunSegment($label, $seconds)';
+}
+
+int _sec(String n, String unit) => (double.parse(n) * (unit.startsWith('s') ? 1 : 60)).round();
+
+/// Splits a run `set` string into timer segments (SPEC §7 Run screen).
+/// Handles "8x(1 min jog + 2 min walk)", "20 min continuous jog" and
+/// "6x400 m @ 5:45/km, 90 s walk" / "5x1 km @ 5:40/km, 2 min jog". Empty if unknown.
+List<RunSegment> runSegments(String set) {
+  final walk = RegExp(r'^(\d+)x\(([\d.]+) (min|s) jog \+ ([\d.]+) (min|s) walk\)').firstMatch(set);
+  if (walk != null) {
+    return [
+      for (var i = 1, n = int.parse(walk[1]!); i <= n; i++) ...[
+        RunSegment('Jog $i/$n', _sec(walk[2]!, walk[3]!)),
+        RunSegment('Walk $i/$n', _sec(walk[4]!, walk[5]!)),
+      ],
+    ];
+  }
+  final reps = RegExp(r'^(\d+)x([\d.]+ k?m) @ ([\d:]+/km), ([\d.]+) (min|s) (walk|jog)').firstMatch(set);
+  if (reps != null) {
+    final n = int.parse(reps[1]!);
+    return [
+      for (var i = 1; i <= n; i++) ...[
+        RunSegment('${reps[2]} @ ${reps[3]} ($i/$n)', null),
+        if (i < n) RunSegment('${reps[6]![0].toUpperCase()}${reps[6]!.substring(1)} $i/${n - 1}', _sec(reps[4]!, reps[5]!)),
+      ],
+    ];
+  }
+  final steady = RegExp(r'^([\d.]+) min (.+)$').firstMatch(set);
+  if (steady != null) return [RunSegment(steady[2]!, _sec(steady[1]!, 'min'))];
+  return const [];
+}
