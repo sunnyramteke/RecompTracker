@@ -1,10 +1,12 @@
-import 'dart:io';
+import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/clock.dart';
+import '../data/database.dart';
+import '../engine/progression.dart';
 import '../plan/plan.dart';
 import '../plan/plan_loader.dart';
 
@@ -32,25 +34,66 @@ DateTime today(Ref ref) =>
 Future<Plan> plan(Ref ref) async =>
     loadPlan(await getApplicationDocumentsDirectory(), rootBundle);
 
-/// Ids of supplements whose Settings condition switch is on.
-// shortcut: in memory for M1; persisted in the settings table in M2 (US-07).
+/// Overridden in `main` with the opened database.
 @Riverpod(keepAlive: true)
-class SupplementConditions extends _$SupplementConditions {
+AppDatabase database(Ref ref) => throw UnimplementedError('override databaseProvider');
+
+/// Settings read once at startup, so reads stay synchronous. Overridden in `main`.
+@Riverpod(keepAlive: true)
+Map<String, String> initialSettings(Ref ref) => const {};
+
+/// Key/value settings (SPEC §6 `settings`): memory copy + write-through to Drift.
+@Riverpod(keepAlive: true)
+class AppSettings extends _$AppSettings {
   @override
-  Set<String> build() => {};
-  void set(String id, bool on) => state = on ? {...state, id} : ({...state}..remove(id));
+  Map<String, String> build() => ref.watch(initialSettingsProvider);
+
+  void put(String key, String value) {
+    state = {...state, key: value};
+    ref.read(databaseProvider).putSetting(key, value);
+  }
+
+  /// Adds/removes [id] in the JSON id list stored at [key].
+  void toggleId(String key, String id, bool on) {
+    final ids = _ids(state[key])..remove(id);
+    put(key, jsonEncode([...ids, if (on) id]));
+  }
 }
+
+Set<String> _ids(String? json) => json == null ? {} : {...(jsonDecode(json) as List).cast<String>()};
+
+const kConditions = 'supplement_conditions';
+const kDisabled = 'disabled_supplements';
+const kDisclaimer = 'disclaimer_seen';
+const kDumbbells = 'dumbbells'; // csv kg
+const kCableStep = 'cable_step';
+const kBetaBlocker = 'beta_blocker';
+const kRack = 'rack_available';
+const kClassNights = 'class_nights'; // csv Mon..Sun
+
+/// Ids of supplements whose Settings condition switch is on.
+@riverpod
+Set<String> supplementConditions(Ref ref) =>
+    _ids(ref.watch(appSettingsProvider)[kConditions]);
 
 /// Ids of supplements stopped via "Stop and call doctor" (SPEC §5.8).
-@Riverpod(keepAlive: true)
-class DisabledSupplements extends _$DisabledSupplements {
-  @override
-  Set<String> build() => {};
-  void set(String id, bool disabled) =>
-      state = disabled ? {...state, id} : ({...state}..remove(id));
+@riverpod
+Set<String> disabledSupplements(Ref ref) => _ids(ref.watch(appSettingsProvider)[kDisabled]);
+
+@riverpod
+EquipmentSettings equipmentSettings(Ref ref) {
+  final s = ref.watch(appSettingsProvider);
+  final sizes = s[kDumbbells]?.split(',').map((e) => double.tryParse(e.trim())).nonNulls.toList();
+  return EquipmentSettings(
+    dumbbells: sizes == null || sizes.isEmpty ? defaultDumbbells : (sizes..sort()),
+    cableStep: double.tryParse(s[kCableStep] ?? '') ?? 2.5,
+  );
 }
 
-/// Exists once the first-launch disclaimer was acknowledged (SPEC §14).
-@Riverpod(keepAlive: true)
-Future<File> disclaimerFlag(Ref ref) async =>
-    File('${(await getApplicationDocumentsDirectory()).path}/.disclaimer_seen');
+@riverpod
+bool betaBlocker(Ref ref) => ref.watch(appSettingsProvider)[kBetaBlocker] == '1';
+
+/// Past sessions of [id], newest first, without the open session [sessionId].
+@riverpod
+Future<List<List<LoggedSet>>> exerciseHistory(Ref ref, String id, bool seconds, int? sessionId) =>
+    ref.watch(databaseProvider).exerciseHistory(id, seconds: seconds, excludeSessionId: sessionId);

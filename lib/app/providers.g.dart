@@ -192,25 +192,180 @@ final class PlanProvider
 
 String _$planHash() => r'9a7a2b0b01b411d89bf461159635d1acf91682d7';
 
-/// Ids of supplements whose Settings condition switch is on.
-// shortcut: in memory for M1; persisted in the settings table in M2 (US-07).
+/// Overridden in `main` with the opened database.
 
-@ProviderFor(SupplementConditions)
+@ProviderFor(database)
+final databaseProvider = DatabaseProvider._();
+
+/// Overridden in `main` with the opened database.
+
+final class DatabaseProvider
+    extends $FunctionalProvider<AppDatabase, AppDatabase, AppDatabase>
+    with $Provider<AppDatabase> {
+  /// Overridden in `main` with the opened database.
+  DatabaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'databaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$databaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<AppDatabase> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AppDatabase create(Ref ref) {
+    return database(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AppDatabase value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AppDatabase>(value),
+    );
+  }
+}
+
+String _$databaseHash() => r'5b3fc628d74dfa6088c79f6b8a06b13835d86647';
+
+/// Settings read once at startup, so reads stay synchronous. Overridden in `main`.
+
+@ProviderFor(initialSettings)
+final initialSettingsProvider = InitialSettingsProvider._();
+
+/// Settings read once at startup, so reads stay synchronous. Overridden in `main`.
+
+final class InitialSettingsProvider
+    extends
+        $FunctionalProvider<
+          Map<String, String>,
+          Map<String, String>,
+          Map<String, String>
+        >
+    with $Provider<Map<String, String>> {
+  /// Settings read once at startup, so reads stay synchronous. Overridden in `main`.
+  InitialSettingsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'initialSettingsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$initialSettingsHash();
+
+  @$internal
+  @override
+  $ProviderElement<Map<String, String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  Map<String, String> create(Ref ref) {
+    return initialSettings(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Map<String, String> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Map<String, String>>(value),
+    );
+  }
+}
+
+String _$initialSettingsHash() => r'd024818e6ec4a4ee813868b5f75a2a841db3020b';
+
+/// Key/value settings (SPEC §6 `settings`): memory copy + write-through to Drift.
+
+@ProviderFor(AppSettings)
+final appSettingsProvider = AppSettingsProvider._();
+
+/// Key/value settings (SPEC §6 `settings`): memory copy + write-through to Drift.
+final class AppSettingsProvider
+    extends $NotifierProvider<AppSettings, Map<String, String>> {
+  /// Key/value settings (SPEC §6 `settings`): memory copy + write-through to Drift.
+  AppSettingsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appSettingsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$appSettingsHash();
+
+  @$internal
+  @override
+  AppSettings create() => AppSettings();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Map<String, String> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Map<String, String>>(value),
+    );
+  }
+}
+
+String _$appSettingsHash() => r'c025de75df781dd9906461e6d671584a9c344741';
+
+/// Key/value settings (SPEC §6 `settings`): memory copy + write-through to Drift.
+
+abstract class _$AppSettings extends $Notifier<Map<String, String>> {
+  Map<String, String> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<Map<String, String>, Map<String, String>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Map<String, String>, Map<String, String>>,
+              Map<String, String>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Ids of supplements whose Settings condition switch is on.
+
+@ProviderFor(supplementConditions)
 final supplementConditionsProvider = SupplementConditionsProvider._();
 
 /// Ids of supplements whose Settings condition switch is on.
-// shortcut: in memory for M1; persisted in the settings table in M2 (US-07).
+
 final class SupplementConditionsProvider
-    extends $NotifierProvider<SupplementConditions, Set<String>> {
+    extends $FunctionalProvider<Set<String>, Set<String>, Set<String>>
+    with $Provider<Set<String>> {
   /// Ids of supplements whose Settings condition switch is on.
-  // shortcut: in memory for M1; persisted in the settings table in M2 (US-07).
   SupplementConditionsProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'supplementConditionsProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -220,7 +375,13 @@ final class SupplementConditionsProvider
 
   @$internal
   @override
-  SupplementConditions create() => SupplementConditions();
+  $ProviderElement<Set<String>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Set<String> create(Ref ref) {
+    return supplementConditions(ref);
+  }
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(Set<String> value) {
@@ -232,37 +393,18 @@ final class SupplementConditionsProvider
 }
 
 String _$supplementConditionsHash() =>
-    r'4d96936f69510f0a2e6794bcc21634cc6f36c859';
-
-/// Ids of supplements whose Settings condition switch is on.
-// shortcut: in memory for M1; persisted in the settings table in M2 (US-07).
-
-abstract class _$SupplementConditions extends $Notifier<Set<String>> {
-  Set<String> build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<Set<String>, Set<String>>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<Set<String>, Set<String>>,
-              Set<String>,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
+    r'49bf0dfddd69bd7d5aaa1f210f8773a76c8653cc';
 
 /// Ids of supplements stopped via "Stop and call doctor" (SPEC §5.8).
 
-@ProviderFor(DisabledSupplements)
+@ProviderFor(disabledSupplements)
 final disabledSupplementsProvider = DisabledSupplementsProvider._();
 
 /// Ids of supplements stopped via "Stop and call doctor" (SPEC §5.8).
+
 final class DisabledSupplementsProvider
-    extends $NotifierProvider<DisabledSupplements, Set<String>> {
+    extends $FunctionalProvider<Set<String>, Set<String>, Set<String>>
+    with $Provider<Set<String>> {
   /// Ids of supplements stopped via "Stop and call doctor" (SPEC §5.8).
   DisabledSupplementsProvider._()
     : super(
@@ -270,7 +412,7 @@ final class DisabledSupplementsProvider
         argument: null,
         retry: null,
         name: r'disabledSupplementsProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -280,7 +422,13 @@ final class DisabledSupplementsProvider
 
   @$internal
   @override
-  DisabledSupplements create() => DisabledSupplements();
+  $ProviderElement<Set<String>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Set<String> create(Ref ref) {
+    return disabledSupplements(ref);
+  }
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(Set<String> value) {
@@ -292,62 +440,181 @@ final class DisabledSupplementsProvider
 }
 
 String _$disabledSupplementsHash() =>
-    r'e03ef3e4e74217a23b2b9688c2ab80dde552a939';
+    r'e2468c7d2ce1929265171a8fd093a5e0b133a144';
 
-/// Ids of supplements stopped via "Stop and call doctor" (SPEC §5.8).
+@ProviderFor(equipmentSettings)
+final equipmentSettingsProvider = EquipmentSettingsProvider._();
 
-abstract class _$DisabledSupplements extends $Notifier<Set<String>> {
-  Set<String> build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<Set<String>, Set<String>>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<Set<String>, Set<String>>,
-              Set<String>,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-/// Exists once the first-launch disclaimer was acknowledged (SPEC §14).
-
-@ProviderFor(disclaimerFlag)
-final disclaimerFlagProvider = DisclaimerFlagProvider._();
-
-/// Exists once the first-launch disclaimer was acknowledged (SPEC §14).
-
-final class DisclaimerFlagProvider
-    extends $FunctionalProvider<AsyncValue<File>, File, FutureOr<File>>
-    with $FutureModifier<File>, $FutureProvider<File> {
-  /// Exists once the first-launch disclaimer was acknowledged (SPEC §14).
-  DisclaimerFlagProvider._()
+final class EquipmentSettingsProvider
+    extends
+        $FunctionalProvider<
+          EquipmentSettings,
+          EquipmentSettings,
+          EquipmentSettings
+        >
+    with $Provider<EquipmentSettings> {
+  EquipmentSettingsProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'disclaimerFlagProvider',
-        isAutoDispose: false,
+        name: r'equipmentSettingsProvider',
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$disclaimerFlagHash();
+  String debugGetCreateSourceHash() => _$equipmentSettingsHash();
 
   @$internal
   @override
-  $FutureProviderElement<File> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+  $ProviderElement<EquipmentSettings> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
-  FutureOr<File> create(Ref ref) {
-    return disclaimerFlag(ref);
+  EquipmentSettings create(Ref ref) {
+    return equipmentSettings(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(EquipmentSettings value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<EquipmentSettings>(value),
+    );
   }
 }
 
-String _$disclaimerFlagHash() => r'27c059c80537590ed1e955a0ddc88909c45d34d2';
+String _$equipmentSettingsHash() => r'93f957bffb6789199ae735eae7b50cd89c35e13f';
+
+@ProviderFor(betaBlocker)
+final betaBlockerProvider = BetaBlockerProvider._();
+
+final class BetaBlockerProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  BetaBlockerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'betaBlockerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$betaBlockerHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return betaBlocker(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$betaBlockerHash() => r'4db5a195ba990e40db8104f58ea1fe7d735aed16';
+
+/// Past sessions of [id], newest first, without the open session [sessionId].
+
+@ProviderFor(exerciseHistory)
+final exerciseHistoryProvider = ExerciseHistoryFamily._();
+
+/// Past sessions of [id], newest first, without the open session [sessionId].
+
+final class ExerciseHistoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<List<LoggedSet>>>,
+          List<List<LoggedSet>>,
+          FutureOr<List<List<LoggedSet>>>
+        >
+    with
+        $FutureModifier<List<List<LoggedSet>>>,
+        $FutureProvider<List<List<LoggedSet>>> {
+  /// Past sessions of [id], newest first, without the open session [sessionId].
+  ExerciseHistoryProvider._({
+    required ExerciseHistoryFamily super.from,
+    required (String, bool, int?) super.argument,
+  }) : super(
+         retry: null,
+         name: r'exerciseHistoryProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$exerciseHistoryHash();
+
+  @override
+  String toString() {
+    return r'exerciseHistoryProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<List<LoggedSet>>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<List<LoggedSet>>> create(Ref ref) {
+    final argument = this.argument as (String, bool, int?);
+    return exerciseHistory(ref, argument.$1, argument.$2, argument.$3);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ExerciseHistoryProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$exerciseHistoryHash() => r'9b49ed2f698e74aa28fd6824596e81c75d49647d';
+
+/// Past sessions of [id], newest first, without the open session [sessionId].
+
+final class ExerciseHistoryFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<List<List<LoggedSet>>>,
+          (String, bool, int?)
+        > {
+  ExerciseHistoryFamily._()
+    : super(
+        retry: null,
+        name: r'exerciseHistoryProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Past sessions of [id], newest first, without the open session [sessionId].
+
+  ExerciseHistoryProvider call(String id, bool seconds, int? sessionId) =>
+      ExerciseHistoryProvider._(argument: (id, seconds, sessionId), from: this);
+
+  @override
+  String toString() => r'exerciseHistoryProvider';
+}

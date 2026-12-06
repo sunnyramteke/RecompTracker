@@ -13,6 +13,8 @@ Derived from `docs/SPEC.md` (section numbers in brackets). Stories are in build 
 
 ## M1 — Plan, clock, read-only Today
 
+_Verified 2026-12-06: `flutter analyze` clean, `flutter test` 49/49 pass (engine, plan and widget tests incl. all §13 dated cases). Phone tests not run on a device; release-build hiding of Debug relies on `kDebugMode`._
+
 ### US-01 Install the app and see it run
 **As** the user, **I want** the app to install and open on my phone, **so that** I can test every later story on a real device.
 
@@ -22,11 +24,11 @@ Phone test
 3. First launch shows "This app follows a general plan and does not replace your doctor" once; it does not reappear on the next launch. [§14]
 
 Tasks
-- [ ] Add packages from SPEC §3; register `assets/plan/plan.json` in `pubspec.yaml`.
-- [ ] Create the folder layout [§2]; copy plan to `test/fixtures/plan.json`.
-- [ ] `app/`: go_router, theme (light/dark), bottom navigation shell with Today, Plan, Settings.
-- [ ] First-launch disclaimer dialog (flag stored in shared prefs or the `settings` table later).
-- [ ] Verify Android `minSdk` and app label.
+- [x] Add packages from SPEC §3 (M1 subset; drift, fl_chart, notifications, file/share packages arrive with their milestones); register `assets/plan/plan.json` in `pubspec.yaml`.
+- [x] Create the folder layout [§2]; copy plan to `test/fixtures/plan.json`.
+- [x] `app/`: go_router, theme (light/dark), bottom navigation shell with Today, Plan, Settings.
+- [x] First-launch disclaimer dialog (flag stored in shared prefs or the `settings` table later).
+- [x] Verify Android `minSdk` and app label.
 
 ### US-02 Plan loads, is validated, and the date can be simulated
 **As** the user, **I want** the plan loaded and checked on launch, **so that** a bad plan fails loudly instead of showing wrong data.
@@ -37,14 +39,14 @@ Phone test
 3. Release build: the Debug section is absent.
 
 Tasks
-- [ ] `core/range.dart`: `Range(min, max)`, parses scalar or `[min, max]`, `rpe` string "7-8" keeping the raw string [§4.1].
-- [ ] `plan/` freezed models for every top-level key [§4.2]; null `repMin/repMax` = AMRAP.
-- [ ] Loader: documents-folder `plan.json` wins over the asset [§10 step 3].
-- [ ] Validation: parses; every workout id in `schedule` exists; every food id in `mealPlan` exists; recomputed `mealPlanTotals` within ±1 [§10, §13].
-- [ ] Unknown schedule token → plain text plus logged warning, never a crash [§4.3].
-- [ ] `core/clock.dart`: injectable `Clock`; Riverpod provider with the debug override.
-- [ ] Tests: Range parsing, loader, each validation failure.
-- [ ] If the data looks wrong, stop and report. Do not edit `plan.json` (CLAUDE.md).
+- [x] `core/range.dart`: `Range(min, max)`, parses scalar or `[min, max]`, `rpe` string "7-8" keeping the raw string [§4.1].
+- [x] `plan/` freezed models for every top-level key [§4.2]; null `repMin/repMax` = AMRAP.
+- [x] Loader: documents-folder `plan.json` wins over the asset [§10 step 3].
+- [x] Validation: parses; every workout id in `schedule` exists; every food id in `mealPlan` exists; recomputed `mealPlanTotals` within ±1 [§10, §13].
+- [x] Unknown schedule token → plain text plus logged warning, never a crash [§4.3].
+- [x] `core/clock.dart`: injectable `Clock`; Riverpod provider with the debug override.
+- [x] Tests: Range parsing, loader, each validation failure.
+- [x] If the data looks wrong, stop and report. Do not edit `plan.json` (CLAUDE.md).
 
 ### US-03 Today shows the right week and phase
 **As** the user, **I want** to open the app and see which week, phase and deload state today is, **so that** I know where I am in the 52 weeks.
@@ -58,10 +60,10 @@ Phone test (simulated date)
 | 2027-12-06 | "Plan complete — import the next plan" |
 
 Tasks
-- [ ] `engine/plan_clock.dart`: week, phase, phaseWeek, isDeload, before-start and after-52 states [§5.1].
-- [ ] Today header with week/phase/deload badges; the two special screens [§7].
-- [ ] Check-in due and photo-analysis-due banners on the right days (2026-12-20, 2027-01-31) [§5.7, §13].
-- [ ] Tests: every dated case in §13 that concerns the clock.
+- [x] `engine/plan_clock.dart`: week, phase, phaseWeek, isDeload, before-start and after-52 states [§5.1].
+- [x] Today header with week/phase/deload badges; the two special screens [§7].
+- [x] Check-in due and photo-analysis-due banners on the right days (2026-12-20, 2027-01-31) [§5.7, §13].
+- [x] Tests: every dated case in §13 that concerns the clock.
 
 ### US-04 Today shows what session to do
 **As** the user, **I want** today's session shown on the Today screen, **so that** at 06:00 I know what I'm doing without opening a PDF.
@@ -78,11 +80,11 @@ Phone test (simulated date)
 | 2027-07-05 | `P2_UA` with the Phase 3 banner |
 
 Tasks
-- [ ] `engine/schedule_resolver.dart`: token split on `+`, `X|Y` alternation by phaseWeek parity [§5.2, §4.3].
-- [ ] Session card per token type: workout (name, exercise count), timer card, checklist, run card, activity log, plain-text fallback [§4.3].
-- [ ] Phase 3 banner from `phase3Changes` [§4.3].
-- [ ] Deload view: sets = ceil(sets/2), load hint 90% (shown, not yet logged) [§5.2].
-- [ ] Tests: every dated schedule case in §13; every schedule token resolves.
+- [x] `engine/schedule_resolver.dart`: token split on `+`, `X|Y` alternation by phaseWeek parity [§5.2, §4.3].
+- [x] Session card per token type: workout (name, exercise count), timer card, checklist, run card, activity log, plain-text fallback [§4.3].
+- [x] Phase 3 banner from `phase3Changes` [§4.3].
+- [x] Deload view: sets = ceil(sets/2), load hint 90% (shown, not yet logged) [§5.2].
+- [x] Tests: every dated schedule case in §13; every schedule token resolves.
 
 ### US-05 Today shows runs, meals, supplements and targets
 **As** the user, **I want** the day's runs, menu, supplements, kcal target and counters targets on Today, **so that** everything for the day is on one screen.
@@ -100,14 +102,14 @@ Phone test (simulated date)
 | 2027-07-05 | 2,250–2,300 kcal; week-31 meal additions present |
 
 Tasks
-- [ ] `engine/running.dart`: resolver per phase, deload and test-week rules [§5.3].
-- [ ] `engine/nutrition.dart`: kcal target (targets → maintenance override), 1,700 floor message, menu by weekday, week-31 additions, empty slot "300 ml water" [§5.6].
-- [ ] `engine/supplements.dart`: due logic, ashwagandha cycle, `stopIf` list [§5.8].
-- [ ] `engine/smoking.dart`: `max(0, 10 − week)` [§5.9].
-- [ ] Today sections: meals by time (read-only), supplements due, steps/water/cigarette targets.
-- [ ] Settings switches for supplement conditions (stored in memory for M1; persisted in M2).
-- [ ] "Stop and call doctor" card reachable from Today [§14].
-- [ ] Tests: all remaining §13 dated cases.
+- [x] `engine/running.dart`: resolver per phase, deload and test-week rules [§5.3].
+- [x] `engine/nutrition.dart`: kcal target (targets → maintenance override), 1,700 floor message, menu by weekday, week-31 additions, empty slot "300 ml water" [§5.6].
+- [x] `engine/supplements.dart`: due logic, ashwagandha cycle, `stopIf` list [§5.8].
+- [x] `engine/smoking.dart`: `max(0, 10 − week)` [§5.9].
+- [x] Today sections: meals by time (read-only), supplements due, steps/water/cigarette targets.
+- [x] Settings switches for supplement conditions (stored in memory for M1; persisted in M2).
+- [x] "Stop and call doctor" card reachable from Today [§14].
+- [x] Tests: all remaining §13 dated cases.
 
 ### US-06 Browse the plan
 **As** the user, **I want** to look up any exercise cue or phase rule, **so that** I can find wording without leaving the app.
@@ -115,8 +117,8 @@ Tasks
 Phone test: Plan tab → a workout → an exercise shows its cue in 2 taps. Phases, meals and rules lists are readable.
 
 Tasks
-- [ ] `features/plan_browser/`: phases, workouts → exercises (cue, sets × reps, RPE), meal plan, progression and adjustment rules text [§7].
-- [ ] Reuse the same plan providers as Today.
+- [x] `features/plan_browser/`: phases, workouts → exercises (cue, sets × reps, RPE), meal plan, progression and adjustment rules text [§7].
+- [x] Reuse the same plan providers as Today.
 
 ---
 
@@ -128,10 +130,10 @@ Tasks
 Phone test: toggle a supplement condition, force-stop the app, reopen: still set.
 
 Tasks
-- [ ] Drift tables per SPEC §6 and `settings` key/value; DAOs and repositories.
-- [ ] Move US-05 switches and the disclaimer flag into `settings`.
-- [ ] Schema version and migration stub; a test opening an in-memory DB.
-- [ ] `dart run build_runner build --delete-conflicting-outputs`.
+- [x] Drift tables per SPEC §6 and `settings` key/value; DAOs and repositories.
+- [x] Move US-05 switches and the disclaimer flag into `settings`.
+- [x] Schema version and migration stub; a test opening an in-memory DB.
+- [x] `dart run build_runner build --delete-conflicting-outputs`.
 
 ### US-08 Set up equipment
 **As** the user, **I want** to enter my dumbbell sizes, cable step and rack/beta-blocker switches, **so that** load suggestions fit my gym.
@@ -139,8 +141,8 @@ Tasks
 Phone test: Settings → Equipment: edit dumbbell list and cable step; values persist after restart. Beta-blocker and rack switches present.
 
 Tasks
-- [ ] Settings UI and repository for dumbbell sizes (default list), cable step (2.5), beta-blocker, rack available, class nights [§6, §7].
-- [ ] `engine/equipment.dart` exercise-id → equipment map covering every exercise id in `plan.json` (test fails if one is missing) [§5.4].
+- [x] Settings UI and repository for dumbbell sizes (default list), cable step (2.5), beta-blocker, rack available, class nights [§6, §7].
+- [x] `engine/equipment.dart` exercise-id → equipment map covering every exercise id in `plan.json` (test fails if one is missing) [§5.4].
 
 ### US-09 Log a workout set by set
 **As** the user, **I want** to run through a workout and log each set in about two taps, **so that** logging doesn't slow me down.
@@ -153,13 +155,13 @@ Phone test
 5. Cooldown checklist completes the session.
 
 Tasks
-- [ ] Workout player: warm-up → exercises → cooldown [§7].
-- [ ] AMRAP display ("Max minus 2" from cue); seconds-based and per-side exercises [§4.1].
-- [ ] Set fields with +/- steppers, prefilled from suggestion; `set_log` writes with `is_substitute`.
-- [ ] Rest timer (foreground, vibration) starting on save.
-- [ ] Substitute picker from `substitutes`.
-- [ ] `workout_session` row with phase, week, deload and light-day flags; resume of an unfinished session.
-- [ ] Circuit support for `P1_UPPER_CIRCUIT` (`rounds`, `restBetweenRoundsSec`).
+- [x] Workout player: warm-up → exercises → cooldown [§7].
+- [x] AMRAP display ("Max minus 2" from cue); seconds-based and per-side exercises [§4.1].
+- [x] Set fields with +/- steppers, prefilled from suggestion; `set_log` writes with `is_substitute`.
+- [x] Rest timer (foreground, vibration) starting on save.
+- [x] Substitute picker from `substitutes`.
+- [x] `workout_session` row with phase, week, deload and light-day flags; resume of an unfinished session.
+- [x] Circuit support for `P1_UPPER_CIRCUIT` (`rounds`, `restBetweenRoundsSec`).
 
 ### US-10 The app suggests my next load
 **As** the user, **I want** last session's numbers beside each set and a suggested load, **so that** I progress without keeping notes.
@@ -167,10 +169,10 @@ Tasks
 Phone test: log a session where every set hits `repMax` at RPE ≤ 8; next session shows the increment for that equipment. Log a miss: load holds. Three flat sessions: a −10% suggestion appears. Deload week (2027-01-25): sets halved, load 90%.
 
 Tasks
-- [ ] `engine/progression.dart`: increase / hold / stall / AMRAP / deload 90% / equipment increments [§5.4].
-- [ ] Epley e1RM for sets ≤ 10 reps.
-- [ ] Show last session numbers next to each set field.
-- [ ] Tests: each rule and boundary (RPE 8 vs 8.5, repMax−1, 3-session stall).
+- [x] `engine/progression.dart`: increase / hold / stall / AMRAP / deload 90% / equipment increments [§5.4].
+- [x] Epley e1RM for sets ≤ 10 reps.
+- [x] Show last session numbers next to each set field.
+- [x] Tests: each rule and boundary (RPE 8 vs 8.5, repMax−1, 3-session stall).
 
 ### US-11 Bad-day rule lightens my workout
 **As** the user, **I want** to enter last night's sleep and waking HR, **so that** the app switches me to a light day when I'm under-recovered.
@@ -178,9 +180,9 @@ Tasks
 Phone test: sleep 5.5 → light-day banner and shortened session (warm-up, first exercise, mobility). Waking HR 10+ above the 7-day average → same, but only with at least 4 readings. Beta-blocker switch on: HR test ignored.
 
 Tasks
-- [ ] Readiness card on Today (2 fields) [§7].
-- [ ] `engine/readiness.dart` [§5.5] and tests including the < 4 readings case.
-- [ ] Apply the light-day cut to the session resolver.
+- [x] Readiness card on Today (2 fields) [§7].
+- [x] `engine/readiness.dart` [§5.5] and tests including the < 4 readings case.
+- [x] Apply the light-day cut to the session resolver.
 
 ---
 

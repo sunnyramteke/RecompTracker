@@ -1,9 +1,13 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/app.dart';
+import '../../app/db_providers.dart';
 import '../../app/providers.dart';
+import '../../data/database.dart';
 import '../../engine/nutrition.dart';
 import '../../engine/plan_clock.dart';
 import '../../engine/running.dart';
@@ -41,7 +45,8 @@ class _Today extends ConsumerWidget {
     }
 
     final phase = day.phase!;
-    final session = resolveSession(plan, day);
+    final lightDay = ref.watch(lightDayProvider);
+    final session = resolveSession(plan, day, lightDay: lightDay);
     final kcal = kcalTarget(plan, day.week);
     final protein = nutritionTargetFor(plan, day.week).proteinG;
     final supplements = supplementsDue(
@@ -70,6 +75,7 @@ class _Today extends ConsumerWidget {
         if (day.isPhotoDay)
           const _Banner(Icons.photo_camera, 'Photo analysis due — paste the PHOTO_SUMMARY line at check-in'),
         _DoctorCard(supplements),
+        _Readiness(dateKey(date), light: lightDay),
         _Section('Session', [
           if (session.phase3)
             _Banner(Icons.bolt, 'Phase 3 changes:\n${plan.phase3Changes.map((c) => '• $c').join('\n')}'),
@@ -146,7 +152,7 @@ class _DoctorCard extends ConsumerWidget {
               dense: true,
               title: Text('${s.name}: ${s.stopIf.join(', ')}'),
               trailing: TextButton(
-                onPressed: () => ref.read(disabledSupplementsProvider.notifier).set(s.id, true),
+                onPressed: () => ref.read(appSettingsProvider.notifier).toggleId(kDisabled, s.id, true),
                 child: const Text('Stop it'),
               ),
             ),
@@ -163,7 +169,8 @@ class _PartTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (part) {
-        WorkoutPart(:final workout, :final exercises) => ExpansionTile(
+        WorkoutPart(:final workout, :final exercises, :final token) => Column(children: [
+          ExpansionTile(
             leading: const Icon(Icons.fitness_center),
             title: Text(workout.name),
             subtitle: Text([
@@ -184,6 +191,18 @@ class _PartTile extends StatelessWidget {
                 ),
             ],
           ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: FilledButton.icon(
+                icon: const Icon(Icons.play_arrow),
+                label: const Text('Start workout'),
+                onPressed: () => context.go('/today/workout/$token'),
+              ),
+            ),
+          ),
+        ]),
         WalkPart(:final minutes) =>
           ListTile(leading: const Icon(Icons.directions_walk), title: Text('$minutes-minute brisk walk')),
         ChecklistPart(:final title, :final items) when items.isEmpty =>
@@ -262,4 +281,75 @@ class _Message extends StatelessWidget {
           child: Text(text, style: Theme.of(context).textTheme.headlineSmall, textAlign: TextAlign.center),
         ),
       );
+}
+
+/// Sleep + waking HR for today (SPEC §7); feeds the bad-day rule (§5.5).
+class _Readiness extends ConsumerStatefulWidget {
+  const _Readiness(this.date, {required this.light});
+  final String date;
+  final bool light;
+
+  @override
+  ConsumerState<_Readiness> createState() => _ReadinessState();
+}
+
+class _ReadinessState extends ConsumerState<_Readiness> {
+  final _sleep = TextEditingController(), _hr = TextEditingController();
+  bool _loaded = false;
+
+  @override
+  void dispose() {
+    _sleep.dispose();
+    _hr.dispose();
+    super.dispose();
+  }
+
+  void _save() => ref.read(databaseProvider).upsertDaily(
+        widget.date,
+        DailyLogCompanion(
+          sleepH: Value(double.tryParse(_sleep.text)),
+          wakingHr: Value(int.tryParse(_hr.text)),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final row = ref.watch(recentLogsProvider).value?.where((l) => l.date == widget.date).firstOrNull;
+    if (!_loaded && ref.watch(recentLogsProvider).hasValue) {
+      _loaded = true;
+      _sleep.text = row?.sleepH?.toString() ?? '';
+      _hr.text = row?.wakingHr?.toString() ?? '';
+    }
+    return Card(
+      margin: const EdgeInsets.only(top: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(children: [
+          Row(children: [
+            Expanded(
+              child: TextField(
+                controller: _sleep,
+                decoration: const InputDecoration(labelText: 'Sleep last night (h)'),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: TextField(
+                controller: _hr,
+                decoration: const InputDecoration(labelText: 'Waking HR'),
+                keyboardType: TextInputType.number,
+              ),
+            ),
+            IconButton(tooltip: 'Save readiness', icon: const Icon(Icons.check), onPressed: _save),
+          ]),
+          if (widget.light)
+            const ListTile(
+              leading: Icon(Icons.hotel),
+              title: Text('Light day: warm-up, first exercise and mobility only'),
+            ),
+        ]),
+      ),
+    );
+  }
 }

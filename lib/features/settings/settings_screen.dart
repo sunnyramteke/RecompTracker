@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../app/app.dart';
 import '../../app/providers.dart';
+import '../../core/clock.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -14,6 +15,18 @@ class SettingsScreen extends ConsumerWidget {
     final conditions = ref.watch(supplementConditionsProvider);
     final disabled = ref.watch(disabledSupplementsProvider);
     final simulated = ref.watch(simulatedDateProvider);
+    final settings = ref.watch(appSettingsProvider);
+    final put = ref.read(appSettingsProvider.notifier).put;
+    final eq = ref.watch(equipmentSettingsProvider);
+    final nights = (settings[kClassNights] ?? '').split(',');
+    Widget field(String label, String key, String initial) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: TextFormField(
+            initialValue: initial,
+            decoration: InputDecoration(labelText: label),
+            onChanged: (v) => put(key, v),
+          ),
+        );
     final header = Theme.of(context).textTheme.titleSmall;
 
     return Scaffold(
@@ -21,19 +34,47 @@ class SettingsScreen extends ConsumerWidget {
       body: PlanBuilder(
         builder: (context, plan) => ListView(children: [
           const ListTile(leading: Icon(Icons.info_outline), title: Text(disclaimer)),
+          ListTile(title: Text('Equipment', style: header)),
+          field('Dumbbell sizes, kg (comma separated)', kDumbbells, eq.dumbbells.join(', ')),
+          field('Cable stack step, kg', kCableStep, '${eq.cableStep}'),
+          SwitchListTile(
+            title: const Text('Beta-blocker'),
+            subtitle: const Text('Turns the waking-HR bad-day test off'),
+            value: settings[kBetaBlocker] == '1',
+            onChanged: (on) => put(kBetaBlocker, on ? '1' : '0'),
+          ),
+          SwitchListTile(
+            title: const Text('Squat rack available'),
+            value: settings[kRack] != '0',
+            onChanged: (on) => put(kRack, on ? '1' : '0'),
+          ),
+          ListTile(
+            title: const Text('Class nights'),
+            subtitle: Wrap(spacing: 6, children: [
+              for (final d in weekdayShort)
+                FilterChip(
+                  label: Text(d),
+                  selected: nights.contains(d),
+                  onSelected: (on) => put(
+                    kClassNights,
+                    weekdayShort.where((x) => x == d ? on : nights.contains(x)).join(','),
+                  ),
+                ),
+            ]),
+          ),
           ListTile(title: Text('Supplement conditions', style: header)),
           for (final s in plan.supplements.where((s) => s.condition != null))
             SwitchListTile(
               title: Text(s.name),
               subtitle: Text(s.condition!),
               value: conditions.contains(s.id),
-              onChanged: (on) => ref.read(supplementConditionsProvider.notifier).set(s.id, on),
+              onChanged: (on) => ref.read(appSettingsProvider.notifier).toggleId(kConditions, s.id, on),
             ),
           for (final s in plan.supplements.where((s) => disabled.contains(s.id)))
             ListTile(
               title: Text('${s.name} stopped'),
               trailing: TextButton(
-                onPressed: () => ref.read(disabledSupplementsProvider.notifier).set(s.id, false),
+                onPressed: () => ref.read(appSettingsProvider.notifier).toggleId(kDisabled, s.id, false),
                 child: const Text('Re-enable'),
               ),
             ),

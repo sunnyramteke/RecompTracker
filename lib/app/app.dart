@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../features/plan_browser/plan_browser_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/today/today_screen.dart';
+import '../features/workout/workout_player.dart';
 import '../plan/plan.dart';
 import 'providers.dart';
 
@@ -17,7 +18,16 @@ final router = GoRouter(
       builder: (context, state, shell) => AppShell(shell: shell),
       branches: [
         StatefulShellBranch(routes: [
-          GoRoute(path: '/today', builder: (_, _) => const TodayScreen()),
+          GoRoute(
+            path: '/today',
+            builder: (_, _) => const TodayScreen(),
+            routes: [
+              GoRoute(
+                path: 'workout/:token',
+                builder: (_, state) => WorkoutPlayer(token: state.pathParameters['token']!),
+              ),
+            ],
+          ),
         ]),
         StatefulShellBranch(routes: [
           GoRoute(
@@ -66,12 +76,11 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void initState() {
     super.initState();
-    _showDisclaimerOnce();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showDisclaimerOnce());
   }
 
   Future<void> _showDisclaimerOnce() async {
-    final flag = await ref.read(disclaimerFlagProvider.future);
-    if (flag.existsSync() || !mounted) return;
+    if (ref.read(appSettingsProvider)[kDisclaimer] == '1' || !mounted) return;
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -83,7 +92,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         ],
       ),
     );
-    flag.createSync(recursive: true);
+    ref.read(appSettingsProvider.notifier).put(kDisclaimer, '1');
   }
 
   @override
