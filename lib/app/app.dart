@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/plan_browser/plan_browser_screen.dart';
+import '../features/settings/settings_screen.dart';
+import '../features/today/today_screen.dart';
+import '../plan/plan.dart';
+import 'providers.dart';
+
+const disclaimer = 'This app follows a general plan and does not replace your doctor.';
+
+final router = GoRouter(
+  initialLocation: '/today',
+  routes: [
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) => AppShell(shell: shell),
+      branches: [
+        StatefulShellBranch(routes: [
+          GoRoute(path: '/today', builder: (_, _) => const TodayScreen()),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/plan',
+            builder: (_, _) => const PlanBrowserScreen(),
+            routes: [
+              GoRoute(
+                path: 'workout/:id',
+                builder: (_, state) => WorkoutScreen(id: state.pathParameters['id']!),
+              ),
+            ],
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+        ]),
+      ],
+    ),
+  ],
+);
+
+class RecompApp extends StatelessWidget {
+  const RecompApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    ThemeData theme(Brightness b) => ThemeData(colorSchemeSeed: Colors.teal, brightness: b);
+    return MaterialApp.router(
+      title: 'Recomp Tracker',
+      theme: theme(Brightness.light),
+      darkTheme: theme(Brightness.dark),
+      routerConfig: router,
+    );
+  }
+}
+
+class AppShell extends ConsumerStatefulWidget {
+  const AppShell({super.key, required this.shell});
+  final StatefulNavigationShell shell;
+
+  @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  @override
+  void initState() {
+    super.initState();
+    _showDisclaimerOnce();
+  }
+
+  Future<void> _showDisclaimerOnce() async {
+    final flag = await ref.read(disclaimerFlagProvider.future);
+    if (flag.existsSync() || !mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: const Text('Before you start'),
+        content: const Text(disclaimer),
+        actions: [
+          FilledButton(onPressed: () => Navigator.pop(context), child: const Text('I understand')),
+        ],
+      ),
+    );
+    flag.createSync(recursive: true);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: widget.shell,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: widget.shell.currentIndex,
+          onDestinationSelected: (i) => widget.shell.goBranch(i, initialLocation: i == widget.shell.currentIndex),
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.today), label: 'Today'),
+            NavigationDestination(icon: Icon(Icons.menu_book), label: 'Plan'),
+            NavigationDestination(icon: Icon(Icons.settings), label: 'Settings'),
+          ],
+        ),
+      );
+}
+
+/// Shows a spinner while the plan loads and the validation errors if it is bad.
+class PlanBuilder extends ConsumerWidget {
+  const PlanBuilder({super.key, required this.builder});
+  final Widget Function(BuildContext context, Plan plan) builder;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ref.watch(planProvider).when(
+        data: (plan) => builder(context, plan),
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => SafeArea(
+          child: ListView(padding: const EdgeInsets.all(16), children: [
+            Text('Plan could not be loaded', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            SelectableText('$e'),
+          ]),
+        ),
+      );
+}

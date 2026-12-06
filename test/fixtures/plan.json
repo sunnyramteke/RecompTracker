@@ -1,0 +1,2155 @@
+{
+  "meta": {
+    "version": 4,
+    "created": "2026-12-06",
+    "startDate": "2026-12-07",
+    "units": {
+      "mass": "kg",
+      "length": "cm",
+      "energy": "kcal"
+    },
+    "note": "Plan data for a tracking app. Not medical advice. Doctor approved walking and exercise; check supplements against prescribed medicine.",
+    "updated": "2026-12-06"
+  },
+  "profile": {
+    "age": 30,
+    "sex": "male",
+    "heightCm": 161,
+    "weightKg": 66,
+    "bodyFatPct": 18.91,
+    "waistCm": 90,
+    "hipCm": 98,
+    "chestCm": 89,
+    "armCm": 30.5,
+    "thighCm": 53.5,
+    "restingHrBpm": 105,
+    "city": "Pune",
+    "bmi": 25.5,
+    "waistToHeight": 0.56,
+    "bodyFatEstimatePct": [
+      22,
+      26
+    ],
+    "onPrescribedMedicine": true,
+    "medicineName": null,
+    "supplementsDoctorApproved": "2026-12-06"
+  },
+  "phases": [
+    {
+      "id": 0,
+      "name": "Settle in",
+      "weeks": [
+        1,
+        2
+      ],
+      "start": "2026-12-07",
+      "end": "2026-12-20",
+      "entryCheck": null
+    },
+    {
+      "id": 1,
+      "name": "Foundation",
+      "weeks": [
+        3,
+        14
+      ],
+      "start": "2026-12-21",
+      "end": "2027-03-14",
+      "entryCheck": "Doctor's go-ahead (given); 2 weeks on new medicine"
+    },
+    {
+      "id": 2,
+      "name": "Build",
+      "weeks": [
+        15,
+        30
+      ],
+      "start": "2027-03-15",
+      "end": "2027-07-04",
+      "entryCheck": "Jog 20 min non-stop; 1 pull-up or 5 slow negatives"
+    },
+    {
+      "id": 3,
+      "name": "Athletic",
+      "weeks": [
+        31,
+        52
+      ],
+      "start": "2027-07-05",
+      "end": "2027-12-05",
+      "entryCheck": "5 km < 35 min; deadlift 90 kg x 5"
+    }
+  ],
+  "deloadWeeks": [
+    8,
+    14,
+    20,
+    26,
+    30,
+    36,
+    42,
+    48
+  ],
+  "deloadRule": "Half the sets, weight -10%, easy runs only",
+  "schedule": {
+    "0": {
+      "Mon": "P0_LIGHT",
+      "Tue": "WALK30+MOBILITY",
+      "Wed": "P0_LIGHT",
+      "Thu": "WALK30+MOBILITY",
+      "Fri": "P0_LIGHT",
+      "Sat": "SPORT_EASY",
+      "Sun": "REST+YOGA"
+    },
+    "1": {
+      "Mon": "P1_FBA|P1_FBB",
+      "Tue": "RUNWALK+CORE+P1_UPPER_CIRCUIT",
+      "Wed": "P1_FBB|P1_FBA",
+      "Thu": "RUNWALK+CORE+P1_UPPER_CIRCUIT",
+      "Fri": "P1_FBA|P1_FBB",
+      "Sat": "SPORT_OR_SWIM",
+      "Sun": "REST+YOGA"
+    },
+    "2": {
+      "Mon": "P2_UA",
+      "Tue": "P2_LA",
+      "Wed": "INTERVALS",
+      "Thu": "P2_UB",
+      "Fri": "P2_LB",
+      "Sat": "LONG_RUN_OR_SPORT",
+      "Sun": "REST+YOGA"
+    },
+    "3": {
+      "Mon": "P2_UA+P3",
+      "Tue": "P2_LA+P3",
+      "Wed": "TEMPO_OR_INTERVALS",
+      "Thu": "P2_UB+P3",
+      "Fri": "P2_LB+P3",
+      "Sat": "LONG_RUN_OR_SPORT",
+      "Sun": "REST+YOGA"
+    }
+  },
+  "scheduleNote": "Phase 1 full-body days alternate: odd weeks A-B-A, even weeks B-A-B. Session time 06:30-07:40.",
+  "workouts": {
+    "P0_LIGHT": {
+      "name": "Light full body",
+      "phase": 0,
+      "exercises": [
+        {
+          "id": "goblet_squat",
+          "name": "Goblet squat",
+          "sets": 2,
+          "repMin": 10,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "5-6",
+          "restSec": 75,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "db_bench",
+          "name": "Dumbbell bench press",
+          "sets": 2,
+          "repMin": 10,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "5-6",
+          "restSec": 75,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "lat_pulldown",
+          "name": "Lat pulldown",
+          "sets": 2,
+          "repMin": 10,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "5-6",
+          "restSec": 75,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "db_rdl",
+          "name": "Dumbbell Romanian deadlift",
+          "sets": 2,
+          "repMin": 10,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "5-6",
+          "restSec": 90,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "cable_row",
+          "name": "Seated cable row",
+          "sets": 2,
+          "repMin": 10,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "5-6",
+          "restSec": 75,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "dead_bug",
+          "name": "Dead bug",
+          "sets": 2,
+          "repMin": 8,
+          "repMax": 8,
+          "unit": "reps",
+          "perSide": true,
+          "rpe": null,
+          "restSec": 45,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "side_plank",
+          "name": "Side plank",
+          "sets": 2,
+          "repMin": 20,
+          "repMax": 20,
+          "unit": "sec",
+          "perSide": true,
+          "rpe": null,
+          "restSec": 45,
+          "cue": "",
+          "substitutes": []
+        }
+      ]
+    },
+    "P1_FBA": {
+      "name": "Full Body A",
+      "phase": 1,
+      "exercises": [
+        {
+          "id": "goblet_squat",
+          "name": "Goblet squat",
+          "sets": 3,
+          "repMin": 8,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "7-8",
+          "restSec": 90,
+          "cue": "Elbows inside knees, chest tall",
+          "substitutes": [
+            "db_split_squat"
+          ]
+        },
+        {
+          "id": "db_bench",
+          "name": "Dumbbell bench press",
+          "sets": 3,
+          "repMin": 8,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "7-8",
+          "restSec": 90,
+          "cue": "Shoulder blades pinched, elbows ~45°",
+          "substitutes": [
+            "pushup"
+          ]
+        },
+        {
+          "id": "lat_pulldown",
+          "name": "Lat pulldown",
+          "sets": 3,
+          "repMin": 10,
+          "repMax": 12,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "7-8",
+          "restSec": 90,
+          "cue": "Pull elbows to back pockets",
+          "substitutes": [
+            "pullup_negative"
+          ]
+        },
+        {
+          "id": "db_rdl",
+          "name": "Dumbbell Romanian deadlift",
+          "sets": 3,
+          "repMin": 8,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "7",
+          "restSec": 120,
+          "cue": "Hips back, soft knees, flat back",
+          "substitutes": [
+            "hip_thrust"
+          ]
+        },
+        {
+          "id": "cs_db_row",
+          "name": "Chest-supported dumbbell row",
+          "sets": 3,
+          "repMin": 10,
+          "repMax": 12,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 75,
+          "cue": "Pause 1 s at top",
+          "substitutes": [
+            "cable_row"
+          ]
+        },
+        {
+          "id": "face_pull",
+          "name": "Cable face pull",
+          "sets": 2,
+          "repMin": 15,
+          "repMax": 15,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 60,
+          "cue": "Pull to forehead, thumbs back",
+          "substitutes": []
+        },
+        {
+          "id": "dead_bug",
+          "name": "Dead bug",
+          "sets": 3,
+          "repMin": 8,
+          "repMax": 8,
+          "unit": "reps",
+          "perSide": true,
+          "rpe": null,
+          "restSec": 45,
+          "cue": "Lower back pressed to floor",
+          "substitutes": []
+        },
+        {
+          "id": "lateral_raise",
+          "name": "Dumbbell lateral raise",
+          "sets": 3,
+          "repMin": 12,
+          "repMax": 15,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 60,
+          "cue": "Lead with elbows, stop at shoulder height",
+          "substitutes": [
+            "cable_lateral"
+          ]
+        }
+      ]
+    },
+    "P1_FBB": {
+      "name": "Full Body B",
+      "phase": 1,
+      "exercises": [
+        {
+          "id": "deadlift",
+          "name": "Barbell deadlift",
+          "sets": 3,
+          "repMin": 5,
+          "repMax": 5,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "7",
+          "restSec": 150,
+          "cue": "Bar over mid-foot, push the floor away",
+          "substitutes": [
+            "db_rdl"
+          ]
+        },
+        {
+          "id": "db_split_squat",
+          "name": "Dumbbell split squat",
+          "sets": 3,
+          "repMin": 8,
+          "repMax": 8,
+          "unit": "reps",
+          "perSide": true,
+          "rpe": "7-8",
+          "restSec": 90,
+          "cue": "Back knee to floor, torso upright",
+          "substitutes": []
+        },
+        {
+          "id": "db_ohp_neutral",
+          "name": "Seated dumbbell shoulder press, neutral grip",
+          "sets": 3,
+          "repMin": 8,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "7",
+          "restSec": 90,
+          "cue": "Start light",
+          "substitutes": [
+            "incline_db_press",
+            "landmine_press"
+          ]
+        },
+        {
+          "id": "pullup_negative",
+          "name": "Pull-up negative (5 s lower)",
+          "sets": 3,
+          "repMin": 3,
+          "repMax": 5,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": null,
+          "restSec": 120,
+          "cue": "Jump up, lower over 5 s",
+          "substitutes": [
+            "lat_pulldown"
+          ]
+        },
+        {
+          "id": "pushup",
+          "name": "Push-up (incline if needed)",
+          "sets": 3,
+          "repMin": null,
+          "repMax": null,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": null,
+          "restSec": 75,
+          "cue": "2 reps short of max; body straight",
+          "substitutes": []
+        },
+        {
+          "id": "cable_row",
+          "name": "Seated cable row",
+          "sets": 3,
+          "repMin": 10,
+          "repMax": 12,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 75,
+          "cue": "Chest tall, no swinging",
+          "substitutes": []
+        },
+        {
+          "id": "hip_thrust",
+          "name": "Hip thrust",
+          "sets": 3,
+          "repMin": 12,
+          "repMax": 12,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 75,
+          "cue": "Ribs down, squeeze 2 s",
+          "substitutes": []
+        },
+        {
+          "id": "side_plank",
+          "name": "Side plank",
+          "sets": 3,
+          "repMin": 20,
+          "repMax": 40,
+          "unit": "sec",
+          "perSide": true,
+          "rpe": null,
+          "restSec": 45,
+          "cue": "Hips high",
+          "substitutes": []
+        },
+        {
+          "id": "lateral_raise",
+          "name": "Dumbbell lateral raise",
+          "sets": 3,
+          "repMin": 12,
+          "repMax": 15,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 60,
+          "cue": "Lead with elbows, stop at shoulder height",
+          "substitutes": [
+            "cable_lateral"
+          ]
+        }
+      ]
+    },
+    "P2_UA": {
+      "name": "Upper A",
+      "phase": 2,
+      "exercises": [
+        {
+          "id": "bb_bench",
+          "name": "Barbell bench press",
+          "sets": 4,
+          "repMin": 6,
+          "repMax": 8,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "7-8",
+          "restSec": 120,
+          "cue": "",
+          "substitutes": [
+            "db_bench"
+          ]
+        },
+        {
+          "id": "pullup",
+          "name": "Pull-up (assisted if <3)",
+          "sets": 4,
+          "repMin": null,
+          "repMax": null,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": null,
+          "restSec": 120,
+          "cue": "As many as possible minus 1",
+          "substitutes": [
+            "lat_pulldown"
+          ]
+        },
+        {
+          "id": "db_ohp",
+          "name": "Seated dumbbell press",
+          "sets": 3,
+          "repMin": 8,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "7-8",
+          "restSec": 90,
+          "cue": "",
+          "substitutes": [
+            "landmine_press"
+          ]
+        },
+        {
+          "id": "one_arm_row",
+          "name": "One-arm dumbbell row",
+          "sets": 3,
+          "repMin": 10,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": true,
+          "rpe": "8",
+          "restSec": 75,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "lateral_raise",
+          "name": "Lateral raise",
+          "sets": 3,
+          "repMin": 12,
+          "repMax": 15,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 60,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "face_pull",
+          "name": "Face pull",
+          "sets": 3,
+          "repMin": 15,
+          "repMax": 15,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 60,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "db_curl",
+          "name": "Dumbbell curl",
+          "sets": 2,
+          "repMin": 10,
+          "repMax": 12,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 60,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "tri_pushdown",
+          "name": "Cable triceps pushdown",
+          "sets": 2,
+          "repMin": 10,
+          "repMax": 12,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 60,
+          "cue": "",
+          "substitutes": []
+        }
+      ]
+    },
+    "P2_LA": {
+      "name": "Lower A",
+      "phase": 2,
+      "exercises": [
+        {
+          "id": "squat",
+          "name": "Back squat (or front-foot-elevated goblet squat if no rack)",
+          "sets": 4,
+          "repMin": 6,
+          "repMax": 8,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "7-8",
+          "restSec": 150,
+          "cue": "",
+          "substitutes": [
+            "goblet_squat",
+            "bulgarian_split_squat"
+          ]
+        },
+        {
+          "id": "rdl",
+          "name": "Romanian deadlift",
+          "sets": 3,
+          "repMin": 8,
+          "repMax": 8,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "7-8",
+          "restSec": 120,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "walking_lunge",
+          "name": "Walking lunge",
+          "sets": 2,
+          "repMin": 10,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": true,
+          "rpe": "7",
+          "restSec": 90,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "pull_through",
+          "name": "Cable pull-through",
+          "sets": 3,
+          "repMin": 12,
+          "repMax": 12,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 75,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "calf_raise",
+          "name": "Standing calf raise",
+          "sets": 3,
+          "repMin": 12,
+          "repMax": 15,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 60,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "hanging_knee_raise",
+          "name": "Hanging knee raise",
+          "sets": 3,
+          "repMin": 10,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": null,
+          "restSec": 60,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "lateral_raise",
+          "name": "Lateral raise",
+          "sets": 2,
+          "repMin": 12,
+          "repMax": 15,
+          "unit": "reps",
+          "restSec": 60
+        },
+        {
+          "id": "pullup",
+          "name": "Pull-up or lat pulldown",
+          "sets": 2,
+          "repMin": 8,
+          "repMax": 12,
+          "unit": "reps",
+          "restSec": 60
+        }
+      ]
+    },
+    "P2_UB": {
+      "name": "Upper B",
+      "phase": 2,
+      "exercises": [
+        {
+          "id": "incline_db_press",
+          "name": "Incline dumbbell press",
+          "sets": 4,
+          "repMin": 8,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "7-8",
+          "restSec": 90,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "cs_db_row",
+          "name": "Chest-supported row",
+          "sets": 4,
+          "repMin": 8,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 90,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "chinup",
+          "name": "Chin-up",
+          "sets": 3,
+          "repMin": null,
+          "repMax": null,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": null,
+          "restSec": 120,
+          "cue": "As many as possible minus 1",
+          "substitutes": []
+        },
+        {
+          "id": "cable_lateral",
+          "name": "Cable lateral raise",
+          "sets": 3,
+          "repMin": 15,
+          "repMax": 15,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 60,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "pushup",
+          "name": "Push-up",
+          "sets": 2,
+          "repMin": null,
+          "repMax": null,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": null,
+          "restSec": 60,
+          "cue": "Max minus 2",
+          "substitutes": []
+        },
+        {
+          "id": "rear_delt_fly",
+          "name": "Reverse dumbbell fly",
+          "sets": 3,
+          "repMin": 15,
+          "repMax": 15,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 60,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "hammer_curl",
+          "name": "Hammer curl",
+          "sets": 2,
+          "repMin": 12,
+          "repMax": 12,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 60,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "oh_tri_ext",
+          "name": "Overhead cable triceps extension",
+          "sets": 2,
+          "repMin": 12,
+          "repMax": 12,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 60,
+          "cue": "",
+          "substitutes": []
+        }
+      ]
+    },
+    "P2_LB": {
+      "name": "Lower B",
+      "phase": 2,
+      "exercises": [
+        {
+          "id": "deadlift",
+          "name": "Deadlift",
+          "sets": 4,
+          "repMin": 5,
+          "repMax": 5,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "7-8",
+          "restSec": 180,
+          "cue": "",
+          "substitutes": [
+            "db_rdl"
+          ]
+        },
+        {
+          "id": "bulgarian_split_squat",
+          "name": "Bulgarian split squat",
+          "sets": 3,
+          "repMin": 8,
+          "repMax": 8,
+          "unit": "reps",
+          "perSide": true,
+          "rpe": "7-8",
+          "restSec": 90,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "hip_thrust",
+          "name": "Hip thrust",
+          "sets": 3,
+          "repMin": 10,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": false,
+          "rpe": "8",
+          "restSec": 90,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "sl_db_rdl",
+          "name": "Single-leg dumbbell RDL",
+          "sets": 2,
+          "repMin": 8,
+          "repMax": 8,
+          "unit": "reps",
+          "perSide": true,
+          "rpe": "7",
+          "restSec": 75,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "copenhagen",
+          "name": "Copenhagen side plank",
+          "sets": 3,
+          "repMin": 15,
+          "repMax": 20,
+          "unit": "sec",
+          "perSide": true,
+          "rpe": null,
+          "restSec": 45,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "pallof",
+          "name": "Pallof press",
+          "sets": 2,
+          "repMin": 10,
+          "repMax": 10,
+          "unit": "reps",
+          "perSide": true,
+          "rpe": null,
+          "restSec": 45,
+          "cue": "",
+          "substitutes": []
+        },
+        {
+          "id": "lateral_raise",
+          "name": "Lateral raise",
+          "sets": 2,
+          "repMin": 12,
+          "repMax": 15,
+          "unit": "reps",
+          "restSec": 60
+        },
+        {
+          "id": "pullup",
+          "name": "Pull-up or lat pulldown",
+          "sets": 2,
+          "repMin": 8,
+          "repMax": 12,
+          "unit": "reps",
+          "restSec": 60
+        }
+      ]
+    },
+    "P1_UPPER_CIRCUIT": {
+      "name": "Upper circuit (after core on run days)",
+      "phase": 1,
+      "rounds": 3,
+      "restBetweenRoundsSec": 60,
+      "exercises": [
+        {
+          "id": "pushup",
+          "name": "Push-up",
+          "sets": 1,
+          "repMin": null,
+          "repMax": null,
+          "unit": "reps",
+          "cue": "Max minus 2"
+        },
+        {
+          "id": "lat_pulldown",
+          "name": "Lat pulldown",
+          "sets": 1,
+          "repMin": 12,
+          "repMax": 12,
+          "unit": "reps"
+        },
+        {
+          "id": "cable_lateral",
+          "name": "Cable lateral raise",
+          "sets": 1,
+          "repMin": 15,
+          "repMax": 15,
+          "unit": "reps"
+        }
+      ]
+    }
+  },
+  "phase3Changes": [
+    "Lower A starts with box or broad jumps 4x3, full rest; Upper A starts with explosive push-ups 3x5",
+    "A days: bench, squat, pull-ups = 1 top set of 4-6 @ RPE 8-9, then 3x8 at -10%",
+    "B days: +1 set per exercise; add cable crunch 3x12 and dips 3x8-10"
+  ],
+  "running": {
+    "phase1": [
+      {
+        "weeks": [
+          3,
+          4
+        ],
+        "set": "8x(1 min jog + 2 min walk)",
+        "totalMin": 29
+      },
+      {
+        "weeks": [
+          5,
+          6
+        ],
+        "set": "6x(2 min jog + 1.5 min walk)",
+        "totalMin": 26
+      },
+      {
+        "weeks": [
+          7,
+          8
+        ],
+        "set": "4x(4 min jog + 1.5 min walk)",
+        "totalMin": 27
+      },
+      {
+        "weeks": [
+          9,
+          10
+        ],
+        "set": "3x(6 min jog + 1 min walk)",
+        "totalMin": 26
+      },
+      {
+        "weeks": [
+          11,
+          12
+        ],
+        "set": "2x(10 min jog + 1 min walk)",
+        "totalMin": 27
+      },
+      {
+        "weeks": [
+          13,
+          14
+        ],
+        "set": "20 min continuous jog",
+        "totalMin": 25
+      }
+    ],
+    "phase2_intervals": [
+      {
+        "weeks": [
+          15,
+          19
+        ],
+        "set": "6x400 m @ 5:45/km, 90 s walk"
+      },
+      {
+        "weeks": [
+          21,
+          25
+        ],
+        "set": "5x800 m @ 5:50/km, 2 min walk"
+      },
+      {
+        "weeks": [
+          27,
+          29
+        ],
+        "set": "3x1.6 km @ 6:00/km, 2 min walk"
+      }
+    ],
+    "phase2_long": [
+      {
+        "weeks": [
+          15,
+          20
+        ],
+        "min": 30
+      },
+      {
+        "weeks": [
+          21,
+          25
+        ],
+        "min": [
+          35,
+          40
+        ]
+      },
+      {
+        "weeks": [
+          26,
+          30
+        ],
+        "min": [
+          40,
+          45
+        ]
+      }
+    ],
+    "phase3": {
+      "wed": "Alternate: tempo (2 km easy + 20 min @ 6:10/km) / 5x1 km @ 5:40/km, 2 min jog",
+      "sat": "40-50 min easy"
+    },
+    "tests": [
+      {
+        "week": 30,
+        "target": "5 km < 35 min"
+      },
+      {
+        "week": 40,
+        "target": "5 km < 32 min"
+      },
+      {
+        "week": 52,
+        "target": "5 km < 30 min"
+      }
+    ]
+  },
+  "warmup": [
+    "3 min easy jog/skip",
+    "Cat-cow x8",
+    "World's greatest stretch x4/side",
+    "Glute bridge x10",
+    "Band/cable pull-apart x15",
+    "Wall slides x10",
+    "Knee-to-wall ankle rocks x10/side",
+    "Bodyweight squat x10",
+    "First lift ramp: 50% x8, 75% x4"
+  ],
+  "cooldown": [
+    "Walk 2 min",
+    "Couch stretch 45 s/side",
+    "Hamstring stretch 45 s/side",
+    "Doorway chest stretch 45 s",
+    "Child's pose + 6 slow breaths"
+  ],
+  "dailyMobility": [
+    "Couch stretch 60 s/side",
+    "90/90 hip switches x8",
+    "Deep squat hold 60 s",
+    "Thoracic open book x8/side",
+    "Wall slides x10",
+    "Squat-to-stand toe touch x8",
+    "Single-leg balance 30 s/side",
+    "Dead hang 30 s"
+  ],
+  "progressionRules": [
+    "Double progression: all sets at top of range at RPE <=8 -> add 2.5 kg upper / 5 kg lower / next dumbbell",
+    "Bad day: sleep <6 h or waking HR +10 over 7-day avg -> warm-up, first exercise, mobility only",
+    "Pain: sharp/joint pain -> stop exercise, use substitute",
+    "Stall: no progress 3 sessions -> drop 10% and rebuild"
+  ],
+  "nutritionTargets": [
+    {
+      "weeks": [
+        1,
+        30
+      ],
+      "goal": "fat loss",
+      "kcal": [
+        1900,
+        1950
+      ],
+      "proteinG": [
+        125,
+        135
+      ],
+      "fatG": 55,
+      "carbG": 230,
+      "fibreG": [
+        30,
+        40
+      ]
+    },
+    {
+      "weeks": [
+        31,
+        52
+      ],
+      "goal": "recomposition",
+      "kcal": [
+        2250,
+        2300
+      ],
+      "proteinG": 125,
+      "fatG": 65,
+      "carbG": 290,
+      "fibreG": [
+        30,
+        40
+      ]
+    }
+  ],
+  "dailyTargets": {
+    "waterL": 3.0,
+    "waterExtraPerTrainingHourL": 0.5,
+    "saltGMax": 5,
+    "addedSugarGMax": 25,
+    "steps": [
+      {
+        "weeks": [
+          1,
+          2
+        ],
+        "steps": 7000
+      },
+      {
+        "weeks": [
+          3,
+          6
+        ],
+        "steps": 8000
+      },
+      {
+        "weeks": [
+          7,
+          52
+        ],
+        "steps": 10000
+      }
+    ]
+  },
+  "mealSlots": {
+    "pre": {
+      "time": "06:10"
+    },
+    "bf": {
+      "time": "07:55"
+    },
+    "mm": {
+      "time": "10:30"
+    },
+    "lunch": {
+      "time": "13:30"
+    },
+    "eve": {
+      "time": "16:30"
+    },
+    "dinner": {
+      "time": "20:00"
+    },
+    "late": {
+      "time": "22:45"
+    }
+  },
+  "foods": {
+    "banana": {
+      "name": "Banana, medium (120 g)",
+      "kcal": 105,
+      "proteinG": 1.3,
+      "carbG": 27,
+      "fatG": 0.4,
+      "fibreG": 3
+    },
+    "almonds10": {
+      "name": "Almonds, 10 soaked (12 g)",
+      "kcal": 70,
+      "proteinG": 2.5,
+      "carbG": 2.5,
+      "fatG": 6,
+      "fibreG": 1.5
+    },
+    "oats50": {
+      "name": "Rolled oats, 50 g dry",
+      "kcal": 190,
+      "proteinG": 6.5,
+      "carbG": 33,
+      "fatG": 3.5,
+      "fibreG": 5
+    },
+    "milk250": {
+      "name": "Toned milk, 250 ml",
+      "kcal": 145,
+      "proteinG": 7.8,
+      "carbG": 12,
+      "fatG": 7.5,
+      "fibreG": 0
+    },
+    "milk200": {
+      "name": "Toned milk, 200 ml",
+      "kcal": 116,
+      "proteinG": 6.2,
+      "carbG": 9.5,
+      "fatG": 6,
+      "fibreG": 0
+    },
+    "whey": {
+      "name": "Whey protein, 1 scoop (30 g)",
+      "kcal": 120,
+      "proteinG": 24,
+      "carbG": 3,
+      "fatG": 1.5,
+      "fibreG": 0
+    },
+    "egg": {
+      "name": "Whole egg",
+      "kcal": 72,
+      "proteinG": 6.3,
+      "carbG": 0.4,
+      "fatG": 5,
+      "fibreG": 0
+    },
+    "eggwhite": {
+      "name": "Egg white",
+      "kcal": 17,
+      "proteinG": 3.6,
+      "carbG": 0.2,
+      "fatG": 0,
+      "fibreG": 0
+    },
+    "roti": {
+      "name": "Phulka/roti, 30 g atta, no ghee",
+      "kcal": 102,
+      "proteinG": 3.6,
+      "carbG": 21,
+      "fatG": 0.5,
+      "fibreG": 3
+    },
+    "bhakri": {
+      "name": "Jowar bhakri, 50 g flour",
+      "kcal": 175,
+      "proteinG": 5,
+      "carbG": 36,
+      "fatG": 1.5,
+      "fibreG": 5
+    },
+    "rice150": {
+      "name": "Cooked rice, 150 g (1 heaped katori)",
+      "kcal": 195,
+      "proteinG": 4,
+      "carbG": 42,
+      "fatG": 0.4,
+      "fibreG": 0.6
+    },
+    "brownrice150": {
+      "name": "Cooked brown rice, 150 g",
+      "kcal": 170,
+      "proteinG": 3.8,
+      "carbG": 35,
+      "fatG": 1.4,
+      "fibreG": 2.7
+    },
+    "dal": {
+      "name": "Dal, 1 katori (30 g dry + 1 tsp oil)",
+      "kcal": 148,
+      "proteinG": 6.6,
+      "carbG": 18,
+      "fatG": 5.5,
+      "fibreG": 4.5
+    },
+    "rajma": {
+      "name": "Rajma/chole, 1 katori (40 g dry + 1 tsp oil)",
+      "kcal": 180,
+      "proteinG": 9,
+      "carbG": 24,
+      "fatG": 6,
+      "fibreG": 7
+    },
+    "chicken150": {
+      "name": "Chicken curry, 150 g raw boneless breast, 1 tsp oil",
+      "kcal": 245,
+      "proteinG": 35,
+      "carbG": 4,
+      "fatG": 9,
+      "fibreG": 1
+    },
+    "chicken120": {
+      "name": "Tandoori/grilled chicken, 120 g raw breast",
+      "kcal": 165,
+      "proteinG": 28,
+      "carbG": 2,
+      "fatG": 5,
+      "fibreG": 0
+    },
+    "fish150": {
+      "name": "Fish curry (surmai/rohu), 150 g raw, 1 tsp oil",
+      "kcal": 200,
+      "proteinG": 26,
+      "carbG": 3,
+      "fatG": 9,
+      "fibreG": 0.5
+    },
+    "paneer75": {
+      "name": "Paneer, 75 g",
+      "kcal": 200,
+      "proteinG": 13.5,
+      "carbG": 2.5,
+      "fatG": 15,
+      "fibreG": 0
+    },
+    "tofu100": {
+      "name": "Tofu, 100 g",
+      "kcal": 80,
+      "proteinG": 8.5,
+      "carbG": 2,
+      "fatG": 4.5,
+      "fibreG": 0.5
+    },
+    "soya30": {
+      "name": "Soya chunks, 30 g dry",
+      "kcal": 104,
+      "proteinG": 16,
+      "carbG": 10,
+      "fatG": 0.2,
+      "fibreG": 4
+    },
+    "curd200": {
+      "name": "Curd (dahi), 200 g",
+      "kcal": 120,
+      "proteinG": 7,
+      "carbG": 9,
+      "fatG": 6,
+      "fibreG": 0
+    },
+    "greek100": {
+      "name": "Greek yoghurt / hung curd, 100 g",
+      "kcal": 80,
+      "proteinG": 9,
+      "carbG": 5,
+      "fatG": 2.5,
+      "fibreG": 0
+    },
+    "sabzi": {
+      "name": "Vegetable sabzi, 1 katori (1 tsp oil)",
+      "kcal": 90,
+      "proteinG": 2.5,
+      "carbG": 10,
+      "fatG": 5,
+      "fibreG": 3.5
+    },
+    "salad": {
+      "name": "Salad: cucumber, tomato, onion, carrot (150 g)",
+      "kcal": 35,
+      "proteinG": 1.5,
+      "carbG": 7,
+      "fatG": 0.2,
+      "fibreG": 2.5
+    },
+    "poha": {
+      "name": "Kanda poha, 60 g dry poha, 10 g peanuts, 1 tsp oil",
+      "kcal": 330,
+      "proteinG": 7,
+      "carbG": 51,
+      "fatG": 11,
+      "fibreG": 3
+    },
+    "upma": {
+      "name": "Vegetable upma, 60 g rava, 1 tsp oil",
+      "kcal": 290,
+      "proteinG": 7.5,
+      "carbG": 46,
+      "fatG": 7,
+      "fibreG": 3
+    },
+    "idli": {
+      "name": "Idli",
+      "kcal": 58,
+      "proteinG": 2,
+      "carbG": 12,
+      "fatG": 0.2,
+      "fibreG": 0.5
+    },
+    "sambar": {
+      "name": "Sambar, 1 katori",
+      "kcal": 110,
+      "proteinG": 5,
+      "carbG": 15,
+      "fatG": 3.5,
+      "fibreG": 4
+    },
+    "dosa": {
+      "name": "Plain dosa, 1 tsp oil",
+      "kcal": 130,
+      "proteinG": 3,
+      "carbG": 20,
+      "fatG": 4,
+      "fibreG": 1
+    },
+    "chutney": {
+      "name": "Coconut-peanut chutney, 2 tbsp",
+      "kcal": 70,
+      "proteinG": 2,
+      "carbG": 3,
+      "fatG": 6,
+      "fibreG": 1.5
+    },
+    "pb16": {
+      "name": "Peanut butter, 1 tbsp (16 g)",
+      "kcal": 95,
+      "proteinG": 4,
+      "carbG": 3,
+      "fatG": 8,
+      "fibreG": 1
+    },
+    "bread2": {
+      "name": "Whole wheat bread, 2 slices",
+      "kcal": 150,
+      "proteinG": 6,
+      "carbG": 26,
+      "fatG": 2,
+      "fibreG": 4
+    },
+    "chana40": {
+      "name": "Roasted chana, 40 g",
+      "kcal": 150,
+      "proteinG": 9,
+      "carbG": 23,
+      "fatG": 2.5,
+      "fibreG": 7
+    },
+    "sprouts": {
+      "name": "Moong sprouts chaat (40 g dry moong)",
+      "kcal": 140,
+      "proteinG": 9.5,
+      "carbG": 25,
+      "fatG": 0.5,
+      "fibreG": 6
+    },
+    "fruit": {
+      "name": "Fruit: apple, guava, orange or papaya (150 g)",
+      "kcal": 75,
+      "proteinG": 1,
+      "carbG": 18,
+      "fatG": 0.3,
+      "fibreG": 4
+    },
+    "dates3": {
+      "name": "Dates, 3",
+      "kcal": 67,
+      "proteinG": 0.5,
+      "carbG": 18,
+      "fatG": 0,
+      "fibreG": 2
+    },
+    "sweetpotato": {
+      "name": "Boiled sweet potato, 150 g",
+      "kcal": 130,
+      "proteinG": 2.5,
+      "carbG": 30,
+      "fatG": 0.2,
+      "fibreG": 4.5
+    },
+    "potato150": {
+      "name": "Boiled potato, 150 g",
+      "kcal": 115,
+      "proteinG": 3,
+      "carbG": 26,
+      "fatG": 0.2,
+      "fibreG": 3
+    },
+    "tea": {
+      "name": "Tea, 50 ml milk + 1/2 tsp sugar",
+      "kcal": 40,
+      "proteinG": 1.5,
+      "carbG": 5,
+      "fatG": 1.5,
+      "fibreG": 0
+    },
+    "isabgol": {
+      "name": "Isabgol (psyllium), 1 heaped tsp (5 g) in water",
+      "kcal": 18,
+      "proteinG": 0.1,
+      "carbG": 4,
+      "fatG": 0,
+      "fibreG": 4
+    },
+    "peanuts30": {
+      "name": "Roasted peanuts, 30 g",
+      "kcal": 170,
+      "proteinG": 7.5,
+      "carbG": 5,
+      "fatG": 14,
+      "fibreG": 2.5
+    },
+    "makhana": {
+      "name": "Roasted makhana, 25 g, 1/2 tsp ghee",
+      "kcal": 110,
+      "proteinG": 2.5,
+      "carbG": 19,
+      "fatG": 3,
+      "fibreG": 3
+    },
+    "jaggery10": {
+      "name": "Jaggery, 10 g",
+      "kcal": 38,
+      "proteinG": 0,
+      "carbG": 9.5,
+      "fatG": 0,
+      "fibreG": 0
+    },
+    "chilla": {
+      "name": "Besan-moong chilla x2 (60 g flour, 1 tsp oil)",
+      "kcal": 250,
+      "proteinG": 13,
+      "carbG": 33,
+      "fatG": 7,
+      "fibreG": 6
+    },
+    "khichdi": {
+      "name": "Moong dal khichdi, 1.5 katori (40 g rice + 30 g dal, 1 tsp ghee)",
+      "kcal": 300,
+      "proteinG": 11,
+      "carbG": 51,
+      "fatG": 6,
+      "fibreG": 4
+    },
+    "omelette": {
+      "name": "2-egg omelette with veg, 1 tsp oil",
+      "kcal": 190,
+      "proteinG": 13,
+      "carbG": 3,
+      "fatG": 14.5,
+      "fibreG": 1
+    },
+    "mixedveg_raita": {
+      "name": "Veg raita, 1 katori",
+      "kcal": 80,
+      "proteinG": 4,
+      "carbG": 7,
+      "fatG": 4,
+      "fibreG": 1
+    },
+    "honey": {
+      "name": "Honey, 1 tsp",
+      "kcal": 21,
+      "proteinG": 0,
+      "carbG": 5.7,
+      "fatG": 0,
+      "fibreG": 0
+    }
+  },
+  "mealPlan": {
+    "Mon": {
+      "pre": [],
+      "bf": [
+        "oats50",
+        "milk200",
+        "whey"
+      ],
+      "mm": [
+        "fruit",
+        "tea"
+      ],
+      "lunch": [
+        "roti",
+        "roti",
+        "chicken150",
+        "sabzi",
+        "salad"
+      ],
+      "eve": [
+        "sprouts",
+        "tea"
+      ],
+      "dinner": [
+        "bhakri",
+        "dal",
+        "sabzi",
+        "egg",
+        "egg",
+        "salad"
+      ],
+      "late": [
+        "greek100"
+      ]
+    },
+    "Tue": {
+      "pre": [],
+      "bf": [
+        "poha",
+        "egg",
+        "eggwhite",
+        "eggwhite",
+        "eggwhite"
+      ],
+      "mm": [
+        "fruit",
+        "tea"
+      ],
+      "lunch": [
+        "roti",
+        "roti",
+        "rajma",
+        "sabzi",
+        "curd200",
+        "salad"
+      ],
+      "eve": [
+        "whey",
+        "tea"
+      ],
+      "dinner": [
+        "rice150",
+        "fish150",
+        "sabzi",
+        "salad"
+      ],
+      "late": [
+        "greek100"
+      ]
+    },
+    "Wed": {
+      "pre": [],
+      "bf": [
+        "bread2",
+        "omelette",
+        "eggwhite",
+        "eggwhite"
+      ],
+      "mm": [
+        "dates3",
+        "tea"
+      ],
+      "lunch": [
+        "rice150",
+        "dal",
+        "chicken120",
+        "sabzi",
+        "salad"
+      ],
+      "eve": [
+        "whey",
+        "tea"
+      ],
+      "dinner": [
+        "roti",
+        "roti",
+        "paneer75",
+        "sabzi",
+        "salad"
+      ],
+      "late": [
+        "milk200"
+      ]
+    },
+    "Thu": {
+      "pre": [],
+      "bf": [
+        "idli",
+        "idli",
+        "idli",
+        "sambar",
+        "egg",
+        "egg"
+      ],
+      "mm": [
+        "fruit",
+        "tea"
+      ],
+      "lunch": [
+        "roti",
+        "roti",
+        "chicken150",
+        "dal",
+        "salad"
+      ],
+      "eve": [
+        "makhana",
+        "tea",
+        "greek100"
+      ],
+      "dinner": [
+        "bhakri",
+        "soya30",
+        "sabzi",
+        "salad"
+      ],
+      "late": [
+        "milk200"
+      ]
+    },
+    "Fri": {
+      "pre": [],
+      "bf": [
+        "oats50",
+        "milk200",
+        "whey"
+      ],
+      "mm": [
+        "fruit",
+        "tea"
+      ],
+      "lunch": [
+        "roti",
+        "rice150",
+        "fish150",
+        "sabzi",
+        "salad"
+      ],
+      "eve": [
+        "chana40",
+        "tea"
+      ],
+      "dinner": [
+        "roti",
+        "roti",
+        "tofu100",
+        "dal",
+        "salad"
+      ],
+      "late": [
+        "greek100"
+      ]
+    },
+    "Sat": {
+      "pre": [],
+      "bf": [
+        "chilla",
+        "curd200",
+        "egg"
+      ],
+      "mm": [
+        "fruit",
+        "tea"
+      ],
+      "lunch": [
+        "rice150",
+        "chicken150",
+        "dal",
+        "salad"
+      ],
+      "eve": [
+        "whey",
+        "tea"
+      ],
+      "dinner": [
+        "bhakri",
+        "egg",
+        "egg",
+        "sabzi",
+        "salad",
+        "mixedveg_raita"
+      ],
+      "late": [
+        "milk200"
+      ]
+    },
+    "Sun": {
+      "pre": [],
+      "bf": [
+        "dosa",
+        "sambar",
+        "egg",
+        "eggwhite",
+        "eggwhite"
+      ],
+      "mm": [
+        "fruit",
+        "tea",
+        "whey"
+      ],
+      "lunch": [
+        "roti",
+        "rice150",
+        "chicken150",
+        "sabzi",
+        "salad"
+      ],
+      "eve": [
+        "sweetpotato",
+        "tea"
+      ],
+      "dinner": [
+        "khichdi",
+        "egg",
+        "egg",
+        "salad"
+      ],
+      "late": [
+        "greek100"
+      ]
+    }
+  },
+  "mealPlanTotals": {
+    "Mon": {
+      "kcal": 1967,
+      "proteinG": 134,
+      "carbG": 238,
+      "fatG": 55,
+      "fibreG": 44
+    },
+    "Tue": {
+      "kcal": 1957,
+      "proteinG": 122,
+      "carbG": 242,
+      "fatG": 56,
+      "fibreG": 33
+    },
+    "Wed": {
+      "kcal": 1919,
+      "proteinG": 127,
+      "carbG": 210,
+      "fatG": 64,
+      "fibreG": 30
+    },
+    "Thu": {
+      "kcal": 1925,
+      "proteinG": 121,
+      "carbG": 247,
+      "fatG": 52,
+      "fibreG": 42
+    },
+    "Fri": {
+      "kcal": 1900,
+      "proteinG": 120,
+      "carbG": 254,
+      "fatG": 46,
+      "fibreG": 40
+    },
+    "Sat": {
+      "kcal": 1980,
+      "proteinG": 133,
+      "carbG": 215,
+      "fatG": 65,
+      "fibreG": 31
+    },
+    "Sun": {
+      "kcal": 1977,
+      "proteinG": 133,
+      "carbG": 245,
+      "fatG": 51,
+      "fibreG": 31
+    }
+  },
+  "supplements": [
+    {
+      "id": "whey",
+      "name": "Whey protein",
+      "dose": "1-2 scoops (25-50 g)",
+      "timing": "per meal plan",
+      "startWeek": 1,
+      "evidence": "strong"
+    },
+    {
+      "id": "creatine",
+      "name": "Creatine monohydrate",
+      "dose": "3-5 g",
+      "timing": "daily, any time",
+      "startWeek": 1,
+      "evidence": "strong"
+    },
+    {
+      "id": "isabgol",
+      "name": "Psyllium husk",
+      "dose": "5 g in 250 ml water",
+      "timing": "night",
+      "startWeek": 3,
+      "condition": "only if constipated",
+      "evidence": "strong",
+      "note": "take 2 h apart from medicine"
+    },
+    {
+      "id": "vitd",
+      "name": "Vitamin D3",
+      "dose": "per doctor",
+      "condition": "25-OH D < 30 ng/ml",
+      "evidence": "moderate"
+    },
+    {
+      "id": "b12",
+      "name": "Vitamin B12",
+      "dose": "per doctor",
+      "condition": "B12 low",
+      "evidence": "strong"
+    },
+    {
+      "id": "omega3",
+      "name": "Fish oil",
+      "dose": "1 g EPA+DHA",
+      "timing": "with lunch",
+      "condition": "fish < 2x/week",
+      "evidence": "moderate"
+    },
+    {
+      "id": "ashwagandha",
+      "name": "Ashwagandha root extract",
+      "dose": "300 mg x2",
+      "startWeek": 8,
+      "cycle": "8-12 weeks on, 4 off",
+      "condition": "liver + thyroid tests normal",
+      "evidence": "moderate (stress/sleep); weak-moderate (testosterone)",
+      "stopIf": [
+        "itching",
+        "dark urine",
+        "yellow eyes"
+      ]
+    },
+    {
+      "id": "shilajit",
+      "name": "Shilajit, purified standardised extract",
+      "dose": "per doctor (common: 250 mg x2 with meals)",
+      "startWeek": 2,
+      "optional": false,
+      "condition": "heavy-metal tested product; liver test at 3 months",
+      "evidence": "weak",
+      "note": "doctor-suggested"
+    }
+  ],
+  "smoking": {
+    "baselinePerDay": 10,
+    "taper": "-1 per week from 2026-12-07",
+    "quitDate": "2027-02-15",
+    "quitline": "1800-11-2356"
+  },
+  "tracking": {
+    "daily": [
+      "weightKg",
+      "wakingHr",
+      "steps",
+      "sleepH",
+      "cigarettes",
+      "waterL",
+      "proteinHit",
+      "kcal"
+    ],
+    "perSession": [
+      "exerciseId",
+      "set",
+      "weightKg",
+      "reps",
+      "rpe",
+      "runDistanceKm",
+      "runTimeMin"
+    ],
+    "every2Weeks": [
+      "waistCm",
+      "hipCm",
+      "chestCm",
+      "armCm",
+      "thighCm",
+      "bodyFatPct",
+      "photos"
+    ],
+    "every4Weeks": [
+      "maxPushups",
+      "maxPullups",
+      "plankSec",
+      "sitReachCm"
+    ],
+    "checkInEveryDays": 14,
+    "photoAnalysis": {
+      "every": "8 weeks (photos every 2 weeks)",
+      "storeLine": "PHOTO_SUMMARY | bf_low | bf_high | apt | rounded_shoulders | top_priority",
+      "next": "2027-01-31"
+    }
+  },
+  "adjustmentRules": [
+    {
+      "phase": "weeks 1-30",
+      "if": "2-wk loss 0.6-1.0 kg and waist down",
+      "then": "no change"
+    },
+    {
+      "phase": "weeks 1-30",
+      "if": "2-wk loss < 0.4 kg and waist not down",
+      "then": "kcal -= 150 OR steps += 2000 (one only)"
+    },
+    {
+      "phase": "weeks 1-30",
+      "if": "weight flat, waist down >= 1 cm",
+      "then": "no change"
+    },
+    {
+      "phase": "weeks 1-30",
+      "if": "2-wk loss > 1.5 kg",
+      "then": "kcal += 150"
+    },
+    {
+      "if": "lifts dropping 2 weeks or always tired",
+      "then": "kcal += 150 on training days; check sleep"
+    },
+    {
+      "if": "3+ lifts stalled 2 weeks",
+      "then": "check sleep and protein; deload early"
+    },
+    {
+      "if": "waking HR +5 for a week with fatigue",
+      "then": "easy runs only; tell doctor if persists"
+    },
+    {
+      "phase": "weeks 31-52",
+      "if": "weight +1 kg in 4 weeks",
+      "then": "kcal -= 150"
+    }
+  ],
+  "milestones": [
+    {
+      "week": 12,
+      "weightKg": [
+        62,
+        63
+      ],
+      "waistCmMax": 85,
+      "pullups": [
+        2,
+        4
+      ],
+      "pushups": 20,
+      "run": "jog 20 min"
+    },
+    {
+      "week": 26,
+      "weightKg": [
+        60,
+        61
+      ],
+      "waistCmMax": 81,
+      "pullups": [
+        6,
+        8
+      ],
+      "pushups": 30,
+      "run": "5 km < 33 min",
+      "restingHrMax": 80
+    },
+    {
+      "week": 52,
+      "weightKg": [
+        60,
+        62
+      ],
+      "waistCm": [
+        76,
+        78
+      ],
+      "pullups": 12,
+      "pushups": 40,
+      "run": "5 km < 30 min",
+      "restingHrMax": 70
+    }
+  ],
+  "maintenanceWeeks": {
+    "weeks": [
+      14,
+      26
+    ],
+    "kcal": 2250
+  },
+  "mealPlanWeek31Add": [
+    "roti (lunch)",
+    "roti or bhakri (dinner)",
+    "banana (pre-gym)"
+  ],
+  "photoBaseline": {
+    "date": "2026-12-06",
+    "bfPct": [
+      23,
+      27
+    ],
+    "fatStore": [
+      "lower belly",
+      "love handles",
+      "chest",
+      "hips"
+    ],
+    "muscleScores": {
+      "shoulders": 2.5,
+      "chest": 2,
+      "lats": 2.5,
+      "arms": 2.5,
+      "core": 1.5,
+      "glutes": 2,
+      "quads": 3,
+      "hamstrings": 2,
+      "calves": 2.5
+    },
+    "shoulderWaistRatio": [
+      1.25,
+      1.35
+    ],
+    "posture": {
+      "apt": "mild_uncertain",
+      "roundedShoulders": "mild",
+      "forwardHead": "mild_uncertain"
+    },
+    "targets": {
+      "month6": {
+        "bfPct": [
+          18,
+          20
+        ],
+        "shoulderWaistRatio": 1.4
+      },
+      "month12": {
+        "bfPct": [
+          13,
+          15
+        ],
+        "shoulderWaistRatio": 1.5
+      }
+    }
+  }
+}
