@@ -1,6 +1,8 @@
+import 'package:drift/drift.dart' show OrderingTerm, innerJoin;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/database.dart';
+import '../engine/checkin.dart';
 import '../engine/readiness.dart';
 import 'providers.dart';
 
@@ -52,3 +54,58 @@ final supplementLogsProvider = StreamProvider.autoDispose.family<List<Supplement
 final lastSmokeProvider = StreamProvider.autoDispose<String?>(
   (ref) => ref.watch(databaseProvider).watchLastSmokeDate(dateKey(ref.watch(todayProvider))),
 );
+
+// ---- M4: check-in and Progress ----
+
+final allDailyProvider = StreamProvider.autoDispose<List<DailyLogData>>(
+  (ref) => ref.watch(databaseProvider).watchDailySince(''),
+);
+
+final measurementsProvider = StreamProvider.autoDispose<List<MeasurementData>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return (db.select(db.measurement)..orderBy([(t) => OrderingTerm.asc(t.date)])).watch();
+});
+
+final testsProvider = StreamProvider.autoDispose<List<PerformanceTestData>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return (db.select(db.performanceTest)..orderBy([(t) => OrderingTerm.asc(t.date)])).watch();
+});
+
+final checkinsProvider = StreamProvider.autoDispose<List<CheckinData>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return (db.select(db.checkin)..orderBy([(t) => OrderingTerm.asc(t.date)])).watch();
+});
+
+/// Every logged strength set with its session date, oldest first.
+final setPointsProvider = StreamProvider.autoDispose<List<SetPoint>>((ref) {
+  final db = ref.watch(databaseProvider);
+  final q = db.select(db.setLog).join([
+    innerJoin(db.workoutSession, db.workoutSession.id.equalsExp(db.setLog.sessionId)),
+  ])
+    ..orderBy([OrderingTerm.asc(db.workoutSession.startedAt), OrderingTerm.asc(db.setLog.setNo)]);
+  return q.watch().map((rows) => [
+        for (final r in rows)
+          if (r.readTable(db.setLog).reps != null)
+            SetPoint(
+              r.readTable(db.workoutSession).date,
+              r.readTable(db.setLog).exerciseId,
+              r.readTable(db.setLog).weightKg ?? 0,
+              r.readTable(db.setLog).reps!,
+              r.readTable(db.setLog).rpe,
+            ),
+      ]);
+});
+
+final _overridesProvider = StreamProvider.autoDispose<List<PlanOverrideData>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return (db.select(db.planOverride)..where((t) => t.active.equals(true))).watch();
+});
+
+int _sumOverrides(Ref ref, String kind) => [
+      for (final o in ref.watch(_overridesProvider).value ?? const <PlanOverrideData>[])
+        if (o.kind == kind) o.delta,
+    ].fold(0, (a, b) => a + b);
+
+/// Accepted `plan_override` totals (SPEC §5.7), fed into the kcal and step targets.
+final kcalOffsetProvider = Provider.autoDispose<int>((ref) => _sumOverrides(ref, 'kcal'));
+final stepOffsetProvider = Provider.autoDispose<int>((ref) => _sumOverrides(ref, 'steps'));

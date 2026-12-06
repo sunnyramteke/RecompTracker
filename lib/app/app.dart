@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/checkin/checkin_screen.dart';
 import '../features/daily_log/daily_log_screen.dart';
 import '../features/meals/meals_screen.dart';
 import '../features/plan_browser/plan_browser_screen.dart';
+import '../features/progress/progress_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/today/today_screen.dart';
 import '../features/workout/workout_player.dart';
@@ -31,8 +33,12 @@ final router = GoRouter(
               ),
               GoRoute(path: 'log', builder: (_, _) => const DailyLogScreen()),
               GoRoute(path: 'meals', builder: (_, _) => const MealsScreen()),
+              GoRoute(path: 'checkin', builder: (_, _) => const CheckInScreen()),
             ],
           ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(path: '/progress', builder: (_, _) => const ProgressScreen()),
         ]),
         StatefulShellBranch(routes: [
           GoRoute(
@@ -125,6 +131,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
           onDestinationSelected: (i) => widget.shell.goBranch(i, initialLocation: i == widget.shell.currentIndex),
           destinations: const [
             NavigationDestination(icon: Icon(Icons.today), label: 'Today'),
+            NavigationDestination(icon: Icon(Icons.show_chart), label: 'Progress'),
             NavigationDestination(icon: Icon(Icons.menu_book), label: 'Plan'),
             NavigationDestination(icon: Icon(Icons.settings), label: 'Settings'),
           ],

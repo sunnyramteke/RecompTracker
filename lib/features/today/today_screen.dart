@@ -49,7 +49,7 @@ class _Today extends ConsumerWidget {
     final phase = day.phase!;
     final lightDay = ref.watch(lightDayProvider);
     final session = resolveSession(plan, day, lightDay: lightDay);
-    final kcal = kcalTarget(plan, day.week);
+    final kcal = kcalTarget(plan, day.week, kcalOffset: ref.watch(kcalOffsetProvider));
     final protein = nutritionTargetFor(plan, day.week).proteinG;
     final supplements = supplementsDue(
       plan,
@@ -77,7 +77,16 @@ class _Today extends ConsumerWidget {
               backgroundColor: Theme.of(context).colorScheme.tertiaryContainer,
             ),
         ]),
-        if (day.isCheckInDay) const _Banner(Icons.fact_check, 'Check-in due today'),
+        if (day.isCheckInDay)
+          Card(
+            color: Theme.of(context).colorScheme.secondaryContainer,
+            margin: const EdgeInsets.only(top: 8),
+            child: ListTile(
+              leading: const Icon(Icons.fact_check),
+              title: const Text('Check-in due today'),
+              trailing: FilledButton(onPressed: () => context.go('/today/checkin'), child: const Text('Start')),
+            ),
+          ),
         if (day.isPhotoDay)
           const _Banner(Icons.photo_camera, 'Photo analysis due — paste the PHOTO_SUMMARY line at check-in'),
         _DoctorCard(supplements),
@@ -105,7 +114,7 @@ class _Today extends ConsumerWidget {
             key,
             Icons.directions_walk,
             (v) => '${NumberFormat.decimalPattern().format(v)} of '
-                '${NumberFormat.decimalPattern().format(stepsTarget(plan, day.week))} steps',
+                '${NumberFormat.decimalPattern().format(stepsTarget(plan, day.week, stepOffset: ref.watch(stepOffsetProvider)))} steps',
             (db) => db.dailyLog.steps,
             (r) => r.steps,
             1000,

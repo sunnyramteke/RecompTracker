@@ -29,6 +29,12 @@ Future<void> pumpAt(WidgetTester tester, String iso, bool seen) async {
       supplementLogsProvider.overrideWith((ref, _) => Stream.value(const [])),
       dayLogProvider.overrideWith((ref, _) => Stream.value(null)),
       lastSmokeProvider.overrideWith((ref) => Stream.value(null)),
+      allDailyProvider.overrideWith((ref) => Stream.value(const [])),
+      measurementsProvider.overrideWith((ref) => Stream.value(const [])),
+      testsProvider.overrideWith((ref) => Stream.value(const [])),
+      setPointsProvider.overrideWith((ref) => Stream.value(const [])),
+      kcalOffsetProvider.overrideWithValue(0),
+      stepOffsetProvider.overrideWithValue(0),
       initialSettingsProvider.overrideWithValue({if (seen) kDisclaimer: '1'}),
     ],
     child: const RecompApp(),
@@ -102,7 +108,7 @@ void main() {
     await tester.pump();
     expect(rows.single.setNo, 1);
     expect(find.textContaining('Rest '), findsOneWidget);
-    await tester.tap(find.text('Skip')); // cancels the periodic timer
+    await tester.tap(find.text('Skip').hitTestable()); // cancels the periodic timer
     await tester.pumpWidget(const SizedBox()); // unmount; drift stream cleanup timers are flushed below
     await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));
     await tester.pump(const Duration(milliseconds: 100));
@@ -129,7 +135,6 @@ void main() {
     expect(day.single.cigarettes, 1);
 
     await tester.dragUntilVisible(find.text('07:55'), find.byType(ListView), const Offset(0, -300));
-    await tester.ensureVisible(find.text('07:55'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('07:55'));
     final meals = await poll(tester, () => db.select(db.mealLog).get());
@@ -149,5 +154,30 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pump();
     expect(find.text('Enter 30–250'), findsOneWidget);
+  });
+
+  testWidgets('check-in wizard saves measurement, checkin row and report; Progress opens', (tester) async {
+    tester.view.physicalSize = const Size(2400, 4800); // tall: the whole wizard fits without scrolling
+    addTearDown(tester.view.resetPhysicalSize);
+    await pumpAt(tester, '2026-12-20', true);
+    router.go('/today/checkin');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Waist'), '89');
+    for (var i = 0; i < 2; i++) {
+        await tester.tap(find.text('Next').hitTestable());
+      await tester.pumpAndSettle();
+    }
+    expect(find.textContaining('Not enough data'), findsOneWidget);
+    await tester.tap(find.text('Skip').hitTestable());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save and generate report').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('Report saved'), findsOneWidget);
+    expect((await db.select(db.checkin).getSingle()).reportText, contains('CHECK-IN — Week 2, Phase 0 (2026-12-20)'));
+    expect((await db.select(db.measurement).getSingle()).waistCm, 89);
+
+    router.go('/progress');
+    await tester.pumpAndSettle();
+    expect(find.text('Weight (kg) — daily and 7-day average'), findsOneWidget);
   });
 }

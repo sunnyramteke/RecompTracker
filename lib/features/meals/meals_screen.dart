@@ -195,7 +195,7 @@ class _Meals extends ConsumerWidget {
     final eaten = eatenOf(rows);
     final planned = dayTotals(menu), logged = dayTotals(menu, eaten: eaten);
     final target = nutritionTargetFor(plan, day.week);
-    final kcal = kcalTarget(plan, day.week);
+    final kcal = kcalTarget(plan, day.week, kcalOffset: ref.watch(kcalOffsetProvider));
     final manual = ref.watch(dayLogProvider(date)).value?.proteinHit ?? false;
     final auto = proteinHit(logged.proteinG, target);
     final text = Theme.of(context).textTheme;
