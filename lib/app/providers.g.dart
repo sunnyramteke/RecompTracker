@@ -664,3 +664,80 @@ final class ExerciseHistoryFamily extends $Family
   @override
   String toString() => r'exerciseHistoryProvider';
 }
+
+@ProviderFor(content)
+final contentProvider = ContentProvider._();
+
+final class ContentProvider
+    extends $FunctionalProvider<AsyncValue<Content>, Content, FutureOr<Content>>
+    with $FutureModifier<Content>, $FutureProvider<Content> {
+  ContentProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'contentProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$contentHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Content> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Content> create(Ref ref) {
+    return content(ref);
+  }
+}
+
+String _$contentHash() => r'95779aa1d96ca6522962247a74f25a32d6323e35';
+
+/// Plan/content cross-check plus bundled-image check, for the debug About list.
+
+@ProviderFor(contentHealth)
+final contentHealthProvider = ContentHealthProvider._();
+
+/// Plan/content cross-check plus bundled-image check, for the debug About list.
+
+final class ContentHealthProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<String>>,
+          List<String>,
+          FutureOr<List<String>>
+        >
+    with $FutureModifier<List<String>>, $FutureProvider<List<String>> {
+  /// Plan/content cross-check plus bundled-image check, for the debug About list.
+  ContentHealthProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'contentHealthProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$contentHealthHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<String>> create(Ref ref) {
+    return contentHealth(ref);
+  }
+}
+
+String _$contentHealthHash() => r'eb45be288c7cc7c3e4e7a4d2a55fb3046465b4fa';

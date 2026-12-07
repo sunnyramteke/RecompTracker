@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../content/content.dart';
+import '../content/content_repository.dart';
 import '../core/clock.dart';
 import '../data/database.dart';
 import '../engine/progression.dart';
@@ -126,3 +128,20 @@ Future<List<List<LoggedSet>>> exerciseHistory(
 ) => ref
     .watch(databaseProvider)
     .exerciseHistory(id, seconds: seconds, excludeSessionId: sessionId);
+
+@Riverpod(keepAlive: true)
+Future<Content> content(Ref ref) async {
+  final c = await loadContent(rootBundle);
+  reportProblems(validateContent(await ref.watch(planProvider.future), c));
+  return c;
+}
+
+/// Plan/content cross-check plus bundled-image check, for the debug About list.
+@riverpod
+Future<List<String>> contentHealth(Ref ref) async {
+  final c = await ref.watch(contentProvider.future);
+  return [
+    ...validateContent(await ref.watch(planProvider.future), c),
+    ...await missingImages(c, rootBundle),
+  ];
+}

@@ -21,6 +21,9 @@ Personal Flutter app that runs a 12-month body recomposition plan: today's worko
 - The app suggests changes; it never applies plan adjustments without the user accepting them.
 - No photos are stored, only the `PHOTO_SUMMARY` line.
 - Units: kg, cm, kcal, g, L. No unit conversion in v1.
+- Never commit anything. The user commits. Do not run `git commit`, and do not push.
+- Always tick completed tasks in `docs/phase2/STORIES.md` (`- [x]`) as soon as they land, in the same turn.
+- If a task needs the user to do something (phone test, keystore, a decision), add it as an unticked task, say so, and stop. Do not start the next task or story until the user confirms it is done.
 
 ## Stack
 

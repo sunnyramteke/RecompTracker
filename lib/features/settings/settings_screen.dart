@@ -191,8 +191,30 @@ class SettingsScreen extends ConsumerWidget {
               ),
               onTap: () => _clearOverrides(context, ref),
             ),
+            ListTile(title: Text('About', style: header)),
+            const ListTile(
+              title: Text('Content credits'),
+              subtitle: Text(
+                'Exercise photos and instructions: Free Exercise DB '
+                '(github.com/yuhonas/free-exercise-db), released into the public '
+                'domain under the Unlicense.',
+              ),
+            ),
             if (kDebugMode) ...[
               ListTile(title: Text('Debug', style: header)),
+              ref
+                  .watch(contentHealthProvider)
+                  .when(
+                    loading: () => const ListTile(
+                      title: Text('Content health: checking…'),
+                    ),
+                    error: (e, _) =>
+                        ListTile(title: Text('Content health failed: $e')),
+                    data: (p) => ListTile(
+                      title: const Text('Content health'),
+                      subtitle: Text(p.isEmpty ? 'No problems' : p.join('\n')),
+                    ),
+                  ),
               ListTile(
                 title: const Text('Seed 28 days of fake data'),
                 subtitle: const Text(

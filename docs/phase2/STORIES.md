@@ -56,10 +56,11 @@ Tasks
 Phone test: each tab opens; the workout player and cooking view are full screen with no bottom bar; back from them returns to the same tab. Large font (130%) causes no overflow.
 
 Tasks
-- [ ] go_router `StatefulShellRoute` with 5 branches; move existing screens under Train / Food / More as listed [08 Navigation].
-- [ ] Loading / empty / error states on every screen using `EmptyState` (closes the Phase 1 US-23 item).
-- [ ] Semantics labels or tooltips on icon-only buttons; done/deload never shown by colour alone [08 Accessibility].
-- [ ] Widget tests at `textScaler` 1.3 for Today, Player, Recipe and Shopping (add the last two as those screens land).
+- [x] go_router `StatefulShellRoute` with 5 branches; move existing screens under Train / Food / More as listed [08 Navigation]. _Player and run screen are full screen (root navigator)._
+- [x] Loading / empty / error states on every screen using `EmptyState` (closes the Phase 1 US-23 item). _Plan load/error, Today messages, missing workout. Progress has no empty state of its own._
+- [x] Semantics labels or tooltips on icon-only buttons; done/deload never shown by colour alone [08 Accessibility]. _Audited: already in place._
+- [x] Widget tests at `textScaler` 1.3 for Today and Player. _Recipe and Shopping: add as those screens land._
+- [X] User: phone test above (each tab opens, full-screen player/run, back returns to the same tab, 130% font).
 
 ---
 
@@ -71,12 +72,13 @@ Tasks
 Phone test: flight mode, fresh install: Settings → About shows content credits; (debug) "Content health" lists no problems.
 
 Tasks
-- [ ] `tools/gen_asset_list.sh`; register `assets/content/` and every `assets/exercises/<folder>/` in `pubspec.yaml` [09 Asset registration].
-- [ ] freezed models for `exercise_library.json` and `recipes.json`. A `null` `source` means no photo; treat it as `match: none` (the data uses `null`, the spec says `none`).
-- [ ] `ContentRepository` loaded once via `compute`; Riverpod providers.
-- [ ] Validation (assert in debug, log in release) + `flutter test` content tests: every plan exercise id and substitute in the library; every plan food in `recipes.foods`; every `recipeId` and ingredient id resolves; every `images[]` path loads with `rootBundle.load` [09 Loading].
-- [ ] Settings → About: content credits (Free Exercise DB, Unlicense); debug-only content-health list [09 Credits].
-- [ ] Record Phase 1 release APK size now as the baseline for the ≤ 10 MB budget check.
+- [x] `tools/gen_asset_list.sh`; register `assets/content/` and every `assets/exercises/<folder>/` in `pubspec.yaml` [09 Asset registration]. _Script prints the lines; output pasted into `pubspec.yaml`. Re-run it when exercise folders change._
+- [x] freezed models for `exercise_library.json` and `recipes.json`. A `null` `source` means no photo; treat it as `match: none` (the data uses `null`, the spec says `none`).
+- [x] `ContentRepository` loaded once via `compute`; Riverpod providers.
+- [x] Validation (assert in debug, log in release) + `flutter test` content tests: every plan exercise id and substitute in the library; every plan food in `recipes.foods`; every `recipeId` and ingredient id resolves; every `images[]` path loads with `rootBundle.load` [09 Loading].
+- [x] Settings → About: content credits (Free Exercise DB, Unlicense); debug-only content-health list [09 Credits].
+- [x] Record Phase 1 release APK size now as the baseline for the ≤ 10 MB budget check. _65,319,975 B (`Recomp Phase 1.apk`), in `docs/RELEASE.md`._
+- [X] User: phone test above (flight mode, fresh install: Settings → About shows credits; debug build: "Content health" says No problems).
 
 ---
 

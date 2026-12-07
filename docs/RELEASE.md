@@ -14,3 +14,7 @@
 Without `key.properties` the release build falls back to the debug key (Gradle prints a warning). Never share such a build.
 
 **Installing over an existing build:** Android refuses an update signed with a different key. The first release-signed APK needs the debug build uninstalled first, which deletes its data. Use Settings → Export data before that. Later release builds update in place.
+
+## Size baseline (Phase 2 budget: growth ≤ 10 MB)
+
+Phase 1 release APK (`Recomp Phase 1.apk`, 2026-12-07): 65,319,975 bytes. Compare the Phase 2 `app-release.apk` against this.

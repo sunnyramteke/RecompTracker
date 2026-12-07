@@ -80,6 +80,48 @@ flutter:
   uses-material-design: true
   assets:
     - assets/plan/plan.json
+    - assets/content/
+    - assets/exercises/Barbell_Bench_Press_-_Medium_Grip/
+    - assets/exercises/Barbell_Deadlift/
+    - assets/exercises/Barbell_Hip_Thrust/
+    - assets/exercises/Barbell_Squat/
+    - assets/exercises/Cable_Crunch/
+    - assets/exercises/Cable_Rope_Overhead_Triceps_Extension/
+    - assets/exercises/Cable_Seated_Lateral_Raise/
+    - assets/exercises/Chin-Up/
+    - assets/exercises/Dead_Bug/
+    - assets/exercises/Dips_-_Triceps_Version/
+    - assets/exercises/Dumbbell_Bench_Press/
+    - assets/exercises/Dumbbell_Bicep_Curl/
+    - assets/exercises/Dumbbell_Incline_Row/
+    - assets/exercises/Dumbbell_Lunges/
+    - assets/exercises/Dumbbell_Shoulder_Press/
+    - assets/exercises/Face_Pull/
+    - assets/exercises/Front_Box_Jump/
+    - assets/exercises/Goblet_Squat/
+    - assets/exercises/Hammer_Curls/
+    - assets/exercises/Hanging_Leg_Raise/
+    - assets/exercises/Incline_Dumbbell_Press/
+    - assets/exercises/Kettlebell_One-Legged_Deadlift/
+    - assets/exercises/One-Arm_Dumbbell_Row/
+    - assets/exercises/One_Leg_Barbell_Squat/
+    - assets/exercises/Pallof_Press/
+    - assets/exercises/Plank/
+    - assets/exercises/Plyo_Push-up/
+    - assets/exercises/Pull_Through/
+    - assets/exercises/Pullups/
+    - assets/exercises/Pushups/
+    - assets/exercises/Reverse_Flyes/
+    - assets/exercises/Romanian_Deadlift/
+    - assets/exercises/Seated_Cable_Rows/
+    - assets/exercises/Side_Bridge/
+    - assets/exercises/Side_Lateral_Raise/
+    - assets/exercises/Split_Squat_with_Dumbbells/
+    - assets/exercises/Standing_Dumbbell_Calf_Raise/
+    - assets/exercises/Standing_Long_Jump/
+    - assets/exercises/Stiff-Legged_Dumbbell_Deadlift/
+    - assets/exercises/Triceps_Pushdown/
+    - assets/exercises/Wide-Grip_Lat_Pulldown/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

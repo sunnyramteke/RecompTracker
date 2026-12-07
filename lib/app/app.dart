@@ -149,6 +149,7 @@ class _AppShellState extends ConsumerState<AppShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    ref.read(contentProvider); // load + validate bundled content at start-up
     WidgetsBinding.instance.addPostFrameCallback((_) => _showDisclaimerOnce());
   }
 
