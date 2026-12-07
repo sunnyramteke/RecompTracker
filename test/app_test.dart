@@ -451,13 +451,15 @@ void main() {
     final day = await poll(tester, () => db.select(db.dailyLog).get());
     expect(day.single.cigarettes, 1);
 
+    final breakfast = find.textContaining('07:55  ');
     await tester.dragUntilVisible(
-      find.text('07:55'),
+      breakfast,
       find.byType(ListView),
-      const Offset(0, -300),
+      const Offset(0, 300),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('07:55'));
+    await tester.drag(breakfast, const Offset(500, 0)); // swipe right = eaten
+    await tester.pumpAndSettle();
     final meals = await poll(tester, () => db.select(db.mealLog).get());
     expect((meals.single.slot, meals.single.eaten), ('bf', true));
     await tester.runAsync(
@@ -478,7 +480,15 @@ void main() {
     tester,
   ) async {
     await pumpAt(tester, '2026-12-22', true);
-    await tester.tap(find.text('8x(1 min jog + 2 min walk)'));
+    final run = find.text('8x(1 min jog + 2 min walk)');
+    await tester.dragUntilVisible(
+      run,
+      find.byType(ListView),
+      const Offset(0, -300),
+    );
+    await tester.ensureVisible(run);
+    await tester.pumpAndSettle();
+    await tester.tap(run);
     await tester.pumpAndSettle();
     expect(find.text('Next: Walk 1/8'), findsOneWidget);
     await tester.tap(find.text('Start'));

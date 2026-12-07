@@ -159,7 +159,7 @@ TodayDay resolveToday(Plan plan, DateTime date, TodayRows rows) {
 }
 
 /// Minutes after midnight of 'HH:mm', or null.
-int? minuteOf(String? hhmm) {
+int? hhmmMinute(String? hhmm) {
   final p = hhmm?.split(':');
   if (p == null || p.length != 2) return null;
   final h = int.tryParse(p[0]), m = int.tryParse(p[1]);
@@ -169,7 +169,7 @@ int? minuteOf(String? hhmm) {
 /// Session start for [key]: the "Move session to now" time on that date, else null.
 int? movedSessionMinute(Map<String, String> settings, String key) {
   final moved = settings[kSessionMoved]?.split(' ');
-  return moved?.first == key ? minuteOf(moved?.last) : null;
+  return moved?.first == key ? hhmmMinute(moved?.last) : null;
 }
 
 typedef DayRun = ({List<TimelineItem> timeline, NextUp next});
@@ -202,7 +202,7 @@ DayRun runDayEngine(
     logged: logged,
     now: now,
     sessionMinute: movedSessionMinute(rows.settings, key) ?? 6 * 60 + 30,
-    wakeMinute: minuteOf(row?.wakeTime),
+    wakeMinute: hhmmMinute(row?.wakeTime),
     classNight: (rows.settings[kClassNights] ?? '')
         .split(',')
         .contains(t.day.weekday),

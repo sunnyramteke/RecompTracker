@@ -40,7 +40,7 @@ DayRun fakeEngine(
         TimelineItem(
           key: 'meal:${s.slot}',
           kind: TimelineKind.meal,
-          minute: minuteOf(s.time)!,
+          minute: hhmmMinute(s.time)!,
           title: s.slot,
           mealSlot: s.slot,
           status: status(

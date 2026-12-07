@@ -254,10 +254,10 @@ Tasks
 **As** the user, **I want** the app to pick the one thing to do next, **so that** I don't have to read the whole day.
 
 Tasks
-- [ ] `engine/day_timeline.dart`: items from the resolved day (weigh-in, session, meals with supplement chips, walks 14:00/20:30, mobility, wind-down 22:15/23:00) and their done rules [04 Timeline].
-- [ ] `engine/next_up.dart`: the 7 rules in order [04 Next Up].
-- [ ] Unit tests with a fixed clock: 06:05 → weigh-in; 06:40 with weigh-in done → session; 13:00 → lunch; Sunday 08:00 on a check-in day → check-in; active stop card always wins.
-- [ ] `timeline_log` table for ticks, skips (with reason) and snoozes (Decision 1); schema bump + migration test.
+- [x] `engine/day_timeline.dart`: items from the resolved day (weigh-in, session, meals with supplement chips, walks 14:00/20:30, mobility, wind-down 22:15/23:00) and their done rules [04 Timeline]. _Empty slots are "300 ml water" rows; any open row past its time counts as current; walks auto-done needs hourly steps, which aren't stored yet, so walks are ticked by swipe._
+- [x] `engine/next_up.dart`: the 7 rules in order [04 Next Up]. _Session window runs to the later of 09:00 or session time + 2 h (so "Move session to now" works). Rule 7 prefers a current item (e.g. an expired snooze) over the next upcoming one._
+- [x] Unit tests with a fixed clock: 06:05 → weigh-in; 06:40 with weigh-in done → session; 13:00 → lunch; Sunday 08:00 on a check-in day → check-in; active stop card always wins.
+- [x] `timeline_log` table for ticks, skips (with reason) and snoozes (Decision 1); schema bump + migration test. _Schema v5. Skip reasons now feed the US-45 sick-day streak rule._
 
 ### US-43 New Today screen
 **As** the user, **I want** a Today screen that changes through the day, **so that** opening the app always shows what matters now.
@@ -265,13 +265,14 @@ Tasks
 Phone test: header with week, phase and badges (Deload, Light day with reason, Maintenance week). Rings for protein, steps, water; marking lunch eaten moves the protein ring at once. Swipe right marks a row done; swipe left offers Skip (reason) or Snooze 30 min. Leave the app open across a minute boundary and across midnight: the card and date update. Sunday shows "Rest + 30-min yoga".
 
 Tasks
-- [ ] Header + `BadgeChip`s; `RingStat` row with quick-add sheets [04 Rings, Header].
-- [ ] `NextUpCard`, re-evaluated on resume and every minute (`Stream.periodic` provider).
-- [ ] Timeline with done/current/upcoming groups, row → detail navigation, swipes; empty-slot water rows.
-- [ ] Supplement chip inside the meal row logs the supplement (integration test: creatine at breakfast).
-- [ ] Edge cases: before start / after week 52, Sunday yoga, midnight rollover, "Move session to now".
-- [ ] Habits row and shopping row (when due).
-- [ ] Widget tests: swipe persists; rings update on meal eaten. Profile check: < 500 ms cold start with 90 days of seeded logs.
+- [x] Header + `BadgeChip`s; `RingStat` row with quick-add sheets [04 Rings, Header].
+- [x] `NextUpCard`, re-evaluated on resume and every minute (`Stream.periodic` provider). _A minute-aligned timer provider (`nowProvider`) instead of `Stream.periodic`; it also rolls the date at midnight._
+- [x] Timeline with done/current/upcoming groups, row → detail navigation, swipes; empty-slot water rows.
+- [x] Supplement chip inside the meal row logs the supplement (integration test: creatine at breakfast). _Covered by a widget test._
+- [x] Edge cases: before start / after week 52, Sunday yoga, midnight rollover, "Move session to now".
+- [x] Habits row and shopping row (when due).
+- [ ] Widget tests: swipe persists; rings update on meal eaten. Profile check: < 500 ms cold start with 90 days of seeded logs. _Widget tests done (`test/features/today_screen_test.dart`); the profile check needs the phone._
+- [ ] User: phone test above.
 
 ---
 
@@ -332,10 +333,11 @@ Tasks
 Phone test: add small and medium widgets; they show the same Next Up as Today; logging in the app updates them; tapping opens the matching screen.
 
 Tasks
-- [ ] `home_widget` + Android layouts (2 × 2, 4 × 2) [07 Widget].
-- [ ] Update on relevant log writes and every 30 min via `workmanager`.
-- [ ] Deep links from widget taps; "Log cigarette" action.
-- [ ] Integration test on Android: widget Next Up equals Today's.
+- [x] `home_widget` + Android layouts (2 × 2, 4 × 2) [07 Widget].
+- [x] Update on relevant log writes and every 30 min via `workmanager`. _Log writes: one debounced `db.tableUpdates()` listener; the database is opened with `shareAcrossIsolates` so background writes reach the app._
+- [x] Deep links from widget taps; "Log cigarette" action. _`recomp://app/<route>`; the widget reads `loadTodaySnapshot`, the same source as Today._
+- [ ] Integration test on Android: widget Next Up equals Today's. _Written in `integration_test/home_widget_test.dart`; not run (needs a device)._
+- [ ] User: phone test above.
 
 ---
 

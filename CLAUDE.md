@@ -37,6 +37,6 @@ Flutter (stable), Riverpod with codegen, Drift, freezed + json_serializable, go_
 ## Current milestone
 
 Phase 1 (M1–M5, SPEC §12): complete (2026-12-07).
-Phase 2: US-24–31 done; US-32–36 (P2-04) built, awaiting phone tests; next story US-37.
+Phase 2: US-24–48 built; awaiting phone tests (US-32–36, US-43, US-48) and your review of the quit-milestone text (US-46).
 
 
