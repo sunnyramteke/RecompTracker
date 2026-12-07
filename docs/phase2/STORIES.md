@@ -239,7 +239,7 @@ Tasks
 - [ ] `engine/day_timeline.dart`: items from the resolved day (weigh-in, session, meals with supplement chips, walks 14:00/20:30, mobility, wind-down 22:15/23:00) and their done rules [04 Timeline].
 - [ ] `engine/next_up.dart`: the 7 rules in order [04 Next Up].
 - [ ] Unit tests with a fixed clock: 06:05 → weigh-in; 06:40 with weigh-in done → session; 13:00 → lunch; Sunday 08:00 on a check-in day → check-in; active stop card always wins.
-- [ ] Storage for timeline ticks, skips (with reason) and snoozes — see open question 1.
+- [ ] `timeline_log` table for ticks, skips (with reason) and snoozes (Decision 1); schema bump + migration test.
 
 ### US-43 New Today screen
 **As** the user, **I want** a Today screen that changes through the day, **so that** opening the app always shows what matters now.
@@ -326,9 +326,11 @@ Tasks
 - Release APK grows ≤ 10 MB over the Phase 1 baseline (US-28).
 - `flutter analyze` clean, `flutter test` green, flight-mode walkthrough of guides and recipes passes on the phone.
 
+## Decisions (7 December 2026)
+1. **Timeline state:** add `timeline_log(date, item_key, state, reason, snooze_until)` in US-42, with a migration test. The sick-day streak rule in US-45 reads skip reasons from it.
+2. **Chest-pain flag:** keep the Phase 1 static text on the doctor card. Next Up rule 1 fires only for supplement `stopIf`. A "pin the stop card" button is deferred to Phase 3.
+3. **Library `source: null`:** handled in code as `match: none`; the data file is not edited.
+4. **Quit-milestone text (US-46):** drafted from a cited source, and the user reviews it before merge.
+
 ## Open questions
-1. **Timeline state storage.** 04 lets walks, mobility and wind-down be ticked, skipped (with a reason) or snoozed, and 06's sick-day streak rule reads skip reasons, but no table is specified. Proposal: `timeline_log(date, item_key, state, reason, snooze_until)` in US-42. Confirm.
-2. **"Chest-pain flag" (04, Next Up rule 1).** Phase 1 only has a static chest-pain line on the doctor card; there's no flag to set. Keep it static (rule 1 fires only for supplement `stopIf`), or add a "I had chest pain" button that pins the stop card?
-3. **Library `source: null`.** The two exercises with no photo have `source: null`, while 01 describes `match: "none"`. The plan is to handle `null` in code (no data edit). Fine?
-4. **Quit-milestone text (US-46)** is health wording; needs your review and a source you're happy with.
-5. Phase 1 open question still stands: mood / libido / pain notes in the §8 report.
+- Phase 1 question still stands: mood / libido / pain notes in the §8 report.
