@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recomp_tracker/data/database.dart';
 import 'package:recomp_tracker/data/debug_seed.dart';
+import 'package:recomp_tracker/data/timeline_queries.dart';
 import 'package:recomp_tracker/engine/personal_best.dart';
 
 void main() {
@@ -344,6 +345,43 @@ void main() {
     final item = (await old.select(old.shoppingItem).get()).single;
     expect([item.ticked, item.lowUse], [false, false]);
     expect((await old.select(old.shoppingHave).get()).single.haveEnough, false);
+    await old.close();
+  });
+
+  test('v4 → v5 migration adds timeline_log and keeps data', () async {
+    final old = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute(
+            'CREATE TABLE settings (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL)',
+          );
+          raw.execute("INSERT INTO settings VALUES ('a', '1')");
+          raw.execute('PRAGMA user_version = 4');
+        },
+      ),
+    );
+    expect(await old.allSettings(), {'a': '1'});
+    const d = '2026-12-07';
+    final until = DateTime.utc(2026, 12, 7, 9);
+    await old.markTimeline(d, 'meal:bf', TimelineMark.done);
+    await old.markTimeline(d, 'session', TimelineMark.skipped, reason: 'sick');
+    await old.markTimeline(
+      d,
+      'walk:14:00',
+      TimelineMark.snoozed,
+      snoozeUntil: until,
+    );
+    await old.markTimeline(d, 'meal:bf', TimelineMark.skipped); // upsert
+    await old.markTimeline('2026-12-09', 'session', TimelineMark.skipped);
+    final rows = {for (final r in await old.timelineFor(d)) r.itemKey: r};
+    expect(rows.keys.toSet(), {'meal:bf', 'session', 'walk:14:00'});
+    expect(rows['meal:bf']!.state, 'skipped');
+    expect(rows['session']!.reason, 'sick');
+    expect(rows['walk:14:00']!.snoozeUntil!.isAtSameMomentAs(until), isTrue);
+    final skips = await old.skipsBetween(d, '2026-12-08');
+    expect(skips.map((r) => r.itemKey).toSet(), {'meal:bf', 'session'});
+    await old.clearTimeline(d, 'meal:bf');
+    expect(await old.timelineFor(d), hasLength(2));
     await old.close();
   });
 
