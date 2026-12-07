@@ -297,6 +297,56 @@ void main() {
     },
   );
 
+  test('v3 → v4 migration adds the shopping tables and keeps data', () async {
+    final old = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute(
+            'CREATE TABLE settings (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL)',
+          );
+          raw.execute("INSERT INTO settings VALUES ('a', '1')");
+          raw.execute('PRAGMA user_version = 3');
+        },
+      ),
+    );
+    expect(await old.allSettings(), {'a': '1'});
+    final id = await old
+        .into(old.shoppingList)
+        .insert(
+          ShoppingListCompanion.insert(
+            createdAt: DateTime.utc(2026, 12, 13),
+            periodType: 'week',
+            startDate: '2026-12-13',
+            endDate: '2026-12-19',
+            settingsSnapshot: '{}',
+          ),
+        );
+    await old
+        .into(old.shoppingItem)
+        .insert(
+          ShoppingItemCompanion.insert(
+            listId: id,
+            ingredientId: 'onion',
+            section: 'buyNow',
+            qtyNeeded: 1220,
+            qtyToBuy: 1250,
+            displayText: '1.25 kg loose',
+          ),
+        );
+    await old
+        .into(old.shoppingHave)
+        .insert(
+          ShoppingHaveCompanion.insert(
+            ingredientId: 'salt',
+            validUntil: '2026-12-19',
+          ),
+        );
+    final item = (await old.select(old.shoppingItem).get()).single;
+    expect([item.ticked, item.lowUse], [false, false]);
+    expect((await old.select(old.shoppingHave).get()).single.haveEnough, false);
+    await old.close();
+  });
+
   test('logCigarette / undo / setCigarettes keep the log and the daily total in step', () async {
     const d = '2026-12-07';
     Future<(int, int?)> state() async => (

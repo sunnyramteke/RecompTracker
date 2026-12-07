@@ -44,6 +44,37 @@ class CravingLog extends Table {
   TextColumn get action => text().nullable()(); // water | squats | walk
 }
 
+/// A generated shopping list (03 Storage).
+class ShoppingList extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get periodType => text()(); // week | twoWeeks | month | calendarMonth
+  TextColumn get startDate => text()();
+  TextColumn get endDate => text()();
+  TextColumn get settingsSnapshot => text()(); // JSON
+}
+
+class ShoppingItem extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get listId => integer().references(ShoppingList, #id)();
+  TextColumn get ingredientId => text()();
+  TextColumn get section => text()(); // buyNow | topup1w | topup2w | pantry
+  RealColumn get qtyNeeded => real()();
+  RealColumn get qtyToBuy => real()();
+  TextColumn get displayText => text()();
+  BoolColumn get lowUse => boolean().withDefault(const Constant(false))();
+  BoolColumn get ticked => boolean().withDefault(const Constant(false))();
+}
+
+class ShoppingHave extends Table {
+  TextColumn get ingredientId => text()();
+  BoolColumn get haveEnough => boolean().withDefault(const Constant(false))();
+  RealColumn get qty => real().nullable()();
+  TextColumn get validUntil => text()(); // 'yyyy-MM-dd', end of the list's period
+  @override
+  Set<Column> get primaryKey => {ingredientId};
+}
+
 /// The Monday summary of plan week [week] (06); [json] is the engine's output.
 class WeeklySummary extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -215,13 +246,16 @@ class Settings extends Table {
     CigaretteLog,
     CravingLog,
     WeeklySummary,
+    ShoppingList,
+    ShoppingItem,
+    ShoppingHave,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'recomp'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -245,6 +279,11 @@ class AppDatabase extends _$AppDatabase {
           "SELECT d.date, CAST(strftime('%s', d.date || ' 06:30:00') AS INTEGER), NULL "
           'FROM daily_log d JOIN n ON n.i <= d.cigarettes ORDER BY d.date',
         );
+      }
+      if (from < 4) {
+        await m.createTable(shoppingList);
+        await m.createTable(shoppingItem);
+        await m.createTable(shoppingHave);
       }
     },
   );

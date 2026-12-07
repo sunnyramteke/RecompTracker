@@ -11,6 +11,8 @@ import '../features/food/meal_detail_screen.dart';
 import '../features/food/recipe_list_screen.dart';
 import '../features/food/recipe_screen.dart';
 import '../features/habits/craving_screen.dart';
+import '../features/shopping/have_at_home_screen.dart';
+import '../features/shopping/shopping_screen.dart';
 import '../features/habits/smoking_screen.dart';
 import '../features/meals/meals_screen.dart';
 import '../features/more/more_screen.dart';
@@ -117,6 +119,16 @@ final router = GoRouter(
                 GoRoute(
                   path: 'batch',
                   builder: (_, _) => const BatchCookScreen(),
+                ),
+                GoRoute(
+                  path: 'shopping',
+                  builder: (_, _) => const ShoppingScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'have',
+                      builder: (_, _) => const HaveAtHomeScreen(),
+                    ),
+                  ],
                 ),
               ],
             ),

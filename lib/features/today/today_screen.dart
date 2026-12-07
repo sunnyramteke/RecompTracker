@@ -22,6 +22,7 @@ import '../habits/sleep_fields.dart';
 import '../habits/water_row.dart';
 import '../meals/meals_screen.dart';
 import '../progress/weekly_summary_card.dart';
+import '../shopping/shopping_topup_card.dart';
 import 'smoking_card.dart';
 
 // Built once: intl formatters parse their pattern on construction.
@@ -126,6 +127,7 @@ class _Today extends ConsumerWidget {
           ),
         const _ResumeCard(),
         const WeeklySummaryTodayCard(),
+        const ShoppingTopUpCard(),
         _DoctorCard(supplements),
         ReadinessCard(key, light: lightDay),
         SleepFields(key),
