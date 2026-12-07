@@ -1,7 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/db_providers.dart';
@@ -10,17 +9,27 @@ import '../../core/clock.dart';
 import '../../data/database.dart';
 import '../../engine/smoking.dart';
 import '../../plan/plan.dart';
+import '../habits/smoking_log.dart';
 
-/// One-tap cigarette counter, smoke-free days, craving timer, quitline (SPEC §5.9).
-class SmokingCard extends ConsumerWidget {
+/// Today's compact smoking row: one-tap log + optional trigger, smoke-free days,
+/// craving timer, quitline (SPEC §5.9, 07 Smoking).
+class SmokingCard extends ConsumerStatefulWidget {
   const SmokingCard(this.plan, this.week, {super.key, required this.today});
   final Plan plan;
   final int week;
   final DateTime today;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final date = dateKey(today);
+  ConsumerState<SmokingCard> createState() => _SmokingCardState();
+}
+
+class _SmokingCardState extends ConsumerState<SmokingCard> {
+  int? _askTrigger; // id of the cigarette just logged
+
+  @override
+  Widget build(BuildContext context) {
+    final plan = widget.plan;
+    final date = dateKey(widget.today);
     final count =
         ref
             .watch(recentLogsProvider)
@@ -31,39 +40,61 @@ class SmokingCard extends ConsumerWidget {
         0;
     final last = ref.watch(lastSmokeProvider).value;
     final free = smokeFreeDays(
-      today,
+      widget.today,
       last == null ? null : parseDate(last),
       plan.startDate,
     );
     final db = ref.read(databaseProvider);
-    final target = cigaretteTarget(plan, week);
+    final target = cigaretteTarget(plan, widget.week);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ListTile(
           leading: const Icon(Icons.smoke_free),
-          title: Text('Cigarettes today: $count of at most $target'),
-          subtitle: Text('$free day${free == 1 ? '' : 's'} smoke-free'),
+          title: Text(
+            smokeFreeMode(plan, widget.week)
+                ? '$free day${free == 1 ? '' : 's'} smoke-free'
+                : 'Cigarettes today: $count of at most $target',
+          ),
+          subtitle: Text(
+            isSlip(plan, widget.today, count)
+                ? slipText
+                : smokeFreeMode(plan, widget.week)
+                ? 'Target: none'
+                : '$free day${free == 1 ? '' : 's'} smoke-free',
+          ),
+          onTap: () => context.push('/more/smoking'),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
                 tooltip: 'Undo one',
                 icon: const Icon(Icons.remove),
-                onPressed: count == 0
-                    ? null
-                    : () => db.undoCigarette(date),
+                onPressed: count == 0 ? null : () => db.undoCigarette(date),
               ),
               IconButton.filledTonal(
                 tooltip: 'Log a cigarette',
                 icon: const Icon(Icons.add),
-                onPressed: () =>
-                    db.logCigarette(date, ref.read(clockProvider).now()),
+                onPressed: () async {
+                  final id = await db.logCigarette(
+                    date,
+                    ref.read(clockProvider).now(),
+                  );
+                  if (mounted) setState(() => _askTrigger = id);
+                },
               ),
             ],
           ),
         ),
+        if (_askTrigger case final id?)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: TriggerPrompt(
+              id: id,
+              onDone: () => setState(() => _askTrigger = null),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Wrap(
@@ -72,21 +103,9 @@ class SmokingCard extends ConsumerWidget {
               FilledButton.tonalIcon(
                 icon: const Icon(Icons.air),
                 label: const Text('Craving'),
-                onPressed: () => showDialog<void>(
-                  context: context,
-                  builder: (_) => const CravingDialog(),
-                ),
+                onPressed: () => context.push('/more/smoking/craving'),
               ),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.call),
-                label: Text('Quitline ${plan.smoking.quitline}'),
-                onPressed: () => launchUrl(
-                  Uri(
-                    scheme: 'tel',
-                    path: plan.smoking.quitline.replaceAll('-', ''),
-                  ),
-                ),
-              ),
+              QuitlineButton(plan),
             ],
           ),
         ),
@@ -95,67 +114,17 @@ class SmokingCard extends ConsumerWidget {
   }
 }
 
-/// 4-minute craving timer with the breathing cue (plan: 4 s in, 6 s out).
-class CravingDialog extends StatefulWidget {
-  const CravingDialog({super.key});
+/// Calls the plan's quitline.
+class QuitlineButton extends StatelessWidget {
+  const QuitlineButton(this.plan, {super.key});
+  final Plan plan;
 
   @override
-  State<CravingDialog> createState() => _CravingDialogState();
-}
-
-class _CravingDialogState extends State<CravingDialog> {
-  static const _total = 240;
-  int _elapsed = 0;
-  late final Timer _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      setState(() => _elapsed++);
-      if (_elapsed >= _total) t.cancel();
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final left = _total - _elapsed;
-    final done = left <= 0;
-    final inhale = _elapsed % 10 < 4;
-    return AlertDialog(
-      title: Text(
-        done
-            ? 'Craving passed'
-            : '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}',
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (!done)
-            Text(
-              inhale ? 'Breathe in…' : 'Breathe out…',
-              style: Theme.of(context).textTheme.headlineSmall,
-              textAlign: TextAlign.center,
-            ),
-          const SizedBox(height: 12),
-          const Text(
-            'Cravings pass in 3–5 minutes. Slow breaths, 4 s in and 6 s out. '
-            'Drink water, or do 10 squats.',
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(done ? 'Done' : 'Stop'),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    icon: const Icon(Icons.call),
+    label: Text('Quitline ${plan.smoking.quitline}'),
+    onPressed: () => launchUrl(
+      Uri(scheme: 'tel', path: plan.smoking.quitline.replaceAll('-', '')),
+    ),
+  );
 }
