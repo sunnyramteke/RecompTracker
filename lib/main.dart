@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'app/providers.dart';
-import 'data/database.dart';
+import 'widget/home_widget_sync.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final db = AppDatabase();
+  final db = openAppDatabase();
   runApp(
     ProviderScope(
       overrides: [
@@ -17,4 +17,5 @@ Future<void> main() async {
       child: const RecompApp(),
     ),
   );
+  startHomeWidgetSync(db, router.go);
 }
