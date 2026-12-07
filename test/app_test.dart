@@ -283,6 +283,9 @@ void main() {
       );
     });
     await pumpAt(tester, '2026-12-21', true);
+    // The week-2 session makes a Monday summary card that pushes the session down.
+    await tester.ensureVisible(find.text('Start workout').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start workout').first);
     await tester.pumpAndSettle();
     await beginSession(tester);
