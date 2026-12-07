@@ -84,6 +84,18 @@ class WeeklySummary extends Table {
   BoolColumn get dismissed => boolean().withDefault(const Constant(false))();
 }
 
+/// Today timeline ticks, skips and snoozes (04 Timeline, Decision 1).
+class TimelineLog extends Table {
+  TextColumn get date => text()();
+  TextColumn get itemKey => text()();
+  TextColumn get state => text()(); // done | skipped | snoozed
+  TextColumn get reason => text().nullable()();
+  DateTimeColumn get snoozeUntil => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {date, itemKey};
+}
+
 class WorkoutSession extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get date => text()();
@@ -249,13 +261,14 @@ class Settings extends Table {
     ShoppingList,
     ShoppingItem,
     ShoppingHave,
+    TimelineLog,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'recomp'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -285,6 +298,7 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(shoppingItem);
         await m.createTable(shoppingHave);
       }
+      if (from < 5) await m.createTable(timelineLog);
     },
   );
 

@@ -9208,6 +9208,374 @@ class ShoppingHaveCompanion extends UpdateCompanion<ShoppingHaveData> {
   }
 }
 
+class $TimelineLogTable extends TimelineLog
+    with TableInfo<$TimelineLogTable, TimelineLogData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TimelineLogTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemKeyMeta = const VerificationMeta(
+    'itemKey',
+  );
+  @override
+  late final GeneratedColumn<String> itemKey = GeneratedColumn<String>(
+    'item_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  @override
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _snoozeUntilMeta = const VerificationMeta(
+    'snoozeUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> snoozeUntil = GeneratedColumn<DateTime>(
+    'snooze_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    date,
+    itemKey,
+    state,
+    reason,
+    snoozeUntil,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'timeline_log';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TimelineLogData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('item_key')) {
+      context.handle(
+        _itemKeyMeta,
+        itemKey.isAcceptableOrUnknown(data['item_key']!, _itemKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemKeyMeta);
+    }
+    if (data.containsKey('state')) {
+      context.handle(
+        _stateMeta,
+        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stateMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    }
+    if (data.containsKey('snooze_until')) {
+      context.handle(
+        _snoozeUntilMeta,
+        snoozeUntil.isAcceptableOrUnknown(
+          data['snooze_until']!,
+          _snoozeUntilMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {date, itemKey};
+  @override
+  TimelineLogData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TimelineLogData(
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      itemKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_key'],
+      )!,
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      ),
+      snoozeUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}snooze_until'],
+      ),
+    );
+  }
+
+  @override
+  $TimelineLogTable createAlias(String alias) {
+    return $TimelineLogTable(attachedDatabase, alias);
+  }
+}
+
+class TimelineLogData extends DataClass implements Insertable<TimelineLogData> {
+  final String date;
+  final String itemKey;
+  final String state;
+  final String? reason;
+  final DateTime? snoozeUntil;
+  const TimelineLogData({
+    required this.date,
+    required this.itemKey,
+    required this.state,
+    this.reason,
+    this.snoozeUntil,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['date'] = Variable<String>(date);
+    map['item_key'] = Variable<String>(itemKey);
+    map['state'] = Variable<String>(state);
+    if (!nullToAbsent || reason != null) {
+      map['reason'] = Variable<String>(reason);
+    }
+    if (!nullToAbsent || snoozeUntil != null) {
+      map['snooze_until'] = Variable<DateTime>(snoozeUntil);
+    }
+    return map;
+  }
+
+  TimelineLogCompanion toCompanion(bool nullToAbsent) {
+    return TimelineLogCompanion(
+      date: Value(date),
+      itemKey: Value(itemKey),
+      state: Value(state),
+      reason: reason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reason),
+      snoozeUntil: snoozeUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(snoozeUntil),
+    );
+  }
+
+  factory TimelineLogData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TimelineLogData(
+      date: serializer.fromJson<String>(json['date']),
+      itemKey: serializer.fromJson<String>(json['itemKey']),
+      state: serializer.fromJson<String>(json['state']),
+      reason: serializer.fromJson<String?>(json['reason']),
+      snoozeUntil: serializer.fromJson<DateTime?>(json['snoozeUntil']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'date': serializer.toJson<String>(date),
+      'itemKey': serializer.toJson<String>(itemKey),
+      'state': serializer.toJson<String>(state),
+      'reason': serializer.toJson<String?>(reason),
+      'snoozeUntil': serializer.toJson<DateTime?>(snoozeUntil),
+    };
+  }
+
+  TimelineLogData copyWith({
+    String? date,
+    String? itemKey,
+    String? state,
+    Value<String?> reason = const Value.absent(),
+    Value<DateTime?> snoozeUntil = const Value.absent(),
+  }) => TimelineLogData(
+    date: date ?? this.date,
+    itemKey: itemKey ?? this.itemKey,
+    state: state ?? this.state,
+    reason: reason.present ? reason.value : this.reason,
+    snoozeUntil: snoozeUntil.present ? snoozeUntil.value : this.snoozeUntil,
+  );
+  TimelineLogData copyWithCompanion(TimelineLogCompanion data) {
+    return TimelineLogData(
+      date: data.date.present ? data.date.value : this.date,
+      itemKey: data.itemKey.present ? data.itemKey.value : this.itemKey,
+      state: data.state.present ? data.state.value : this.state,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      snoozeUntil: data.snoozeUntil.present
+          ? data.snoozeUntil.value
+          : this.snoozeUntil,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimelineLogData(')
+          ..write('date: $date, ')
+          ..write('itemKey: $itemKey, ')
+          ..write('state: $state, ')
+          ..write('reason: $reason, ')
+          ..write('snoozeUntil: $snoozeUntil')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(date, itemKey, state, reason, snoozeUntil);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TimelineLogData &&
+          other.date == this.date &&
+          other.itemKey == this.itemKey &&
+          other.state == this.state &&
+          other.reason == this.reason &&
+          other.snoozeUntil == this.snoozeUntil);
+}
+
+class TimelineLogCompanion extends UpdateCompanion<TimelineLogData> {
+  final Value<String> date;
+  final Value<String> itemKey;
+  final Value<String> state;
+  final Value<String?> reason;
+  final Value<DateTime?> snoozeUntil;
+  final Value<int> rowid;
+  const TimelineLogCompanion({
+    this.date = const Value.absent(),
+    this.itemKey = const Value.absent(),
+    this.state = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.snoozeUntil = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TimelineLogCompanion.insert({
+    required String date,
+    required String itemKey,
+    required String state,
+    this.reason = const Value.absent(),
+    this.snoozeUntil = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : date = Value(date),
+       itemKey = Value(itemKey),
+       state = Value(state);
+  static Insertable<TimelineLogData> custom({
+    Expression<String>? date,
+    Expression<String>? itemKey,
+    Expression<String>? state,
+    Expression<String>? reason,
+    Expression<DateTime>? snoozeUntil,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (date != null) 'date': date,
+      if (itemKey != null) 'item_key': itemKey,
+      if (state != null) 'state': state,
+      if (reason != null) 'reason': reason,
+      if (snoozeUntil != null) 'snooze_until': snoozeUntil,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TimelineLogCompanion copyWith({
+    Value<String>? date,
+    Value<String>? itemKey,
+    Value<String>? state,
+    Value<String?>? reason,
+    Value<DateTime?>? snoozeUntil,
+    Value<int>? rowid,
+  }) {
+    return TimelineLogCompanion(
+      date: date ?? this.date,
+      itemKey: itemKey ?? this.itemKey,
+      state: state ?? this.state,
+      reason: reason ?? this.reason,
+      snoozeUntil: snoozeUntil ?? this.snoozeUntil,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (itemKey.present) {
+      map['item_key'] = Variable<String>(itemKey.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (snoozeUntil.present) {
+      map['snooze_until'] = Variable<DateTime>(snoozeUntil.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimelineLogCompanion(')
+          ..write('date: $date, ')
+          ..write('itemKey: $itemKey, ')
+          ..write('state: $state, ')
+          ..write('reason: $reason, ')
+          ..write('snoozeUntil: $snoozeUntil, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9234,6 +9602,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ShoppingListTable shoppingList = $ShoppingListTable(this);
   late final $ShoppingItemTable shoppingItem = $ShoppingItemTable(this);
   late final $ShoppingHaveTable shoppingHave = $ShoppingHaveTable(this);
+  late final $TimelineLogTable timelineLog = $TimelineLogTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -9260,6 +9629,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     shoppingList,
     shoppingItem,
     shoppingHave,
+    timelineLog,
   ];
 }
 
@@ -14672,6 +15042,217 @@ typedef $$ShoppingHaveTableProcessedTableManager =
       ShoppingHaveData,
       PrefetchHooks Function()
     >;
+typedef $$TimelineLogTableCreateCompanionBuilder =
+    TimelineLogCompanion Function({
+      required String date,
+      required String itemKey,
+      required String state,
+      Value<String?> reason,
+      Value<DateTime?> snoozeUntil,
+      Value<int> rowid,
+    });
+typedef $$TimelineLogTableUpdateCompanionBuilder =
+    TimelineLogCompanion Function({
+      Value<String> date,
+      Value<String> itemKey,
+      Value<String> state,
+      Value<String?> reason,
+      Value<DateTime?> snoozeUntil,
+      Value<int> rowid,
+    });
+
+class $$TimelineLogTableFilterComposer
+    extends Composer<_$AppDatabase, $TimelineLogTable> {
+  $$TimelineLogTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemKey => $composableBuilder(
+    column: $table.itemKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get snoozeUntil => $composableBuilder(
+    column: $table.snoozeUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TimelineLogTableOrderingComposer
+    extends Composer<_$AppDatabase, $TimelineLogTable> {
+  $$TimelineLogTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemKey => $composableBuilder(
+    column: $table.itemKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get snoozeUntil => $composableBuilder(
+    column: $table.snoozeUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TimelineLogTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TimelineLogTable> {
+  $$TimelineLogTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get itemKey =>
+      $composableBuilder(column: $table.itemKey, builder: (column) => column);
+
+  GeneratedColumn<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get snoozeUntil => $composableBuilder(
+    column: $table.snoozeUntil,
+    builder: (column) => column,
+  );
+}
+
+class $$TimelineLogTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TimelineLogTable,
+          TimelineLogData,
+          $$TimelineLogTableFilterComposer,
+          $$TimelineLogTableOrderingComposer,
+          $$TimelineLogTableAnnotationComposer,
+          $$TimelineLogTableCreateCompanionBuilder,
+          $$TimelineLogTableUpdateCompanionBuilder,
+          (
+            TimelineLogData,
+            BaseReferences<_$AppDatabase, $TimelineLogTable, TimelineLogData>,
+          ),
+          TimelineLogData,
+          PrefetchHooks Function()
+        > {
+  $$TimelineLogTableTableManager(_$AppDatabase db, $TimelineLogTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TimelineLogTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TimelineLogTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TimelineLogTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> date = const Value.absent(),
+                Value<String> itemKey = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<DateTime?> snoozeUntil = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TimelineLogCompanion(
+                date: date,
+                itemKey: itemKey,
+                state: state,
+                reason: reason,
+                snoozeUntil: snoozeUntil,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String date,
+                required String itemKey,
+                required String state,
+                Value<String?> reason = const Value.absent(),
+                Value<DateTime?> snoozeUntil = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TimelineLogCompanion.insert(
+                date: date,
+                itemKey: itemKey,
+                state: state,
+                reason: reason,
+                snoozeUntil: snoozeUntil,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TimelineLogTable, TimelineLogData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $TimelineLogTable,
+                    TimelineLogData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TimelineLogTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TimelineLogTable,
+      TimelineLogData,
+      $$TimelineLogTableFilterComposer,
+      $$TimelineLogTableOrderingComposer,
+      $$TimelineLogTableAnnotationComposer,
+      $$TimelineLogTableCreateCompanionBuilder,
+      $$TimelineLogTableUpdateCompanionBuilder,
+      (
+        TimelineLogData,
+        BaseReferences<_$AppDatabase, $TimelineLogTable, TimelineLogData>,
+      ),
+      TimelineLogData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -14718,4 +15299,6 @@ class $AppDatabaseManager {
       $$ShoppingItemTableTableManager(_db, _db.shoppingItem);
   $$ShoppingHaveTableTableManager get shoppingHave =>
       $$ShoppingHaveTableTableManager(_db, _db.shoppingHave);
+  $$TimelineLogTableTableManager get timelineLog =>
+      $$TimelineLogTableTableManager(_db, _db.timelineLog);
 }
