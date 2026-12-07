@@ -230,9 +230,9 @@ Tasks
 **As** the developer, **I want** a Dart port of the reference algorithm, **so that** lists match the agreed golden outputs.
 
 Tasks
-- [ ] `lib/engine/shopping.dart` ported from `docs/phase2/reference/shopping_reference.py`: period, daily need (+ week-31 adds), expand, home-made curd, classify, round (loose step / least-waste then fewest packs), low-use warning, subtract "have", sort [03 Algorithm].
-- [ ] Golden tests from `reference/examples/*.txt` (week_1, two_weeks, four_weeks, four_weeks_from_week_29) and the golden-values table.
-- [ ] Unit tests: packs for eggs 20 / 40 / 7, milk 1.7 L, hung curd 500 g; spices only under pantry; freezer moves chicken/fish to 2-week top-ups in month mode; home-made curd conversion.
+- [x] `lib/engine/shopping.dart` ported from `docs/phase2/reference/shopping_reference.py`: period, daily need (+ week-31 adds), expand, home-made curd, classify, round (loose step / least-waste then fewest packs), low-use warning, subtract "have", sort [03 Algorithm]. _A Sunday shop covers the plan week starting the next day; calendar month pro-rates its last week. Output matches `shopping_reference.py` on all 4 examples._
+- [x] Golden tests from `reference/examples/*.txt` (week_1, two_weeks, four_weeks, four_weeks_from_week_29) and the golden-values table.
+- [x] Unit tests: packs for eggs 20 / 40 / 7, milk 1.7 L, hung curd 500 g; spices only under pantry; freezer moves chicken/fish to 2-week top-ups in month mode; home-made curd conversion.
 
 ### US-41 Shopping screen
 **As** the user, **I want** a weekly, 2-week or monthly list I can tick off and share, **so that** I buy the right amounts.
