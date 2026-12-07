@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show OrderingTerm, innerJoin;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/database.dart';
 import '../engine/checkin.dart';
-import '../engine/readiness.dart';
+import '../core/clock.dart';
+import '../features/today/today_snapshot.dart' show lightDayFrom;
 import 'providers.dart';
 
 // Hand-written (no codegen): riverpod_generator cannot resolve drift's generated row types.
@@ -19,19 +22,27 @@ final recentLogsProvider = StreamProvider.autoDispose<List<DailyLogData>>((
 });
 
 /// Bad-day rule (SPEC §5.5) from today's sleep/HR and the previous days' HR.
-final lightDayProvider = Provider.autoDispose<bool>((ref) {
-  final key = dateKey(ref.watch(todayProvider));
-  final logs = ref.watch(recentLogsProvider).value ?? const [];
-  final todayRow = logs.where((l) => l.date == key).firstOrNull;
-  return isLightDay(
-    sleepH: todayRow?.sleepH,
-    wakingHr: todayRow?.wakingHr?.toDouble(),
-    previousHr: [
-      for (final l in logs)
-        if (l.date != key && l.wakingHr != null) l.wakingHr!.toDouble(),
-    ],
-    betaBlocker: ref.watch(betaBlockerProvider),
-  );
+final lightDayProvider = Provider.autoDispose<bool>(
+  (ref) => lightDayFrom(
+    ref.watch(recentLogsProvider).value ?? const [],
+    dateKey(ref.watch(todayProvider)),
+    ref.watch(betaBlockerProvider),
+  ),
+);
+
+/// The clock, re-read at every minute boundary (Today's Next Up). The app shell
+/// invalidates it on resume. Crossing midnight also rebuilds [todayProvider].
+final nowProvider = Provider.autoDispose<DateTime>((ref) {
+  final clock = ref.watch(clockProvider);
+  final now = clock.now();
+  final tick = Timer(Duration(seconds: 60 - now.second), () {
+    if (planDateOf(clock.now()) != planDateOf(now)) {
+      ref.invalidate(todayProvider);
+    }
+    ref.invalidateSelf();
+  });
+  ref.onDispose(tick.cancel);
+  return now;
 });
 
 /// Today's (or the latest) session row for a workout id; null before the first set.

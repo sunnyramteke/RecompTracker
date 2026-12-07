@@ -27,6 +27,7 @@ import '../features/workout/workout_player.dart';
 import '../notifications/notifications.dart';
 import '../plan/plan.dart';
 import '../ui/ui.dart';
+import 'db_providers.dart';
 import 'providers.dart';
 
 const disclaimer =
@@ -235,6 +236,7 @@ class _AppShellState extends ConsumerState<AppShell>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       ref.invalidate(todayProvider);
+      ref.invalidate(nowProvider); // Next Up re-evaluates on resume
       _closeStale();
     }
   }
