@@ -70,9 +70,11 @@ class Stepper extends StatefulWidget {
     required this.onPlus,
     this.label,
     this.size = 48,
+    this.onValueTap,
   });
   final String value;
   final VoidCallback onMinus, onPlus;
+  final VoidCallback? onValueTap; // e.g. the plate calculator on a weight
   final String? label;
   final double size; // 56 for workout set controls
 
@@ -141,10 +143,13 @@ class _StepperState extends State<Stepper> {
       ),
       ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 64),
-        child: Text(
-          widget.value,
-          textAlign: TextAlign.center,
-          style: tabular(Theme.of(context).textTheme.titleLarge),
+        child: InkWell(
+          onTap: widget.onValueTap,
+          child: Text(
+            widget.value,
+            textAlign: TextAlign.center,
+            style: tabular(Theme.of(context).textTheme.titleLarge),
+          ),
         ),
       ),
       _button(
@@ -171,7 +176,11 @@ class SetRow extends StatelessWidget {
     this.onRpe,
     required this.done,
     required this.onDone,
+    this.showWeight = true,
+    this.onWeightTap,
   });
+  final bool showWeight;
+  final VoidCallback? onWeightTap;
   final int setNo;
   final String target, weight, reps;
   final String? last;
@@ -181,7 +190,7 @@ class SetRow extends StatelessWidget {
   final bool done;
   final VoidCallback onDone;
 
-  static const rpeChoices = [7.0, 8.0, 9.0, 10.0];
+  static const rpeChoices = [6.0, 7.0, 8.0, 9.0, 10.0];
 
   @override
   Widget build(BuildContext context) {
@@ -200,13 +209,15 @@ class SetRow extends StatelessWidget {
           runSpacing: AppSpace.s,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Stepper(
-              value: weight,
-              label: 'weight',
-              size: 56,
-              onMinus: () => onWeight(-1),
-              onPlus: () => onWeight(1),
-            ),
+            if (showWeight)
+              Stepper(
+                value: weight,
+                label: 'weight',
+                size: 56,
+                onValueTap: onWeightTap,
+                onMinus: () => onWeight(-1),
+                onPlus: () => onWeight(1),
+              ),
             Stepper(
               value: reps,
               label: 'reps',
@@ -298,6 +309,8 @@ class _RestTimerBarState extends State<RestTimerBar> {
           children: [
             Expanded(
               child: Column(
+                mainAxisSize:
+                    MainAxisSize.min, // a bottom bar must not fill the screen
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(

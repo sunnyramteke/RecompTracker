@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../engine/personal_best.dart';
 import '../engine/progression.dart';
 
 part 'database.g.dart';
@@ -34,6 +35,7 @@ class WorkoutSession extends Table {
   DateTimeColumn get startedAt => dateTime()();
   DateTimeColumn get finishedAt => dateTime().nullable()();
   TextColumn get notes => text().nullable()();
+  IntColumn get energy => integer().nullable()(); // 1-5, asked on the summary
 }
 
 class SetLog extends Table {
@@ -46,6 +48,18 @@ class SetLog extends Table {
   IntColumn get seconds => integer().nullable()();
   RealColumn get rpe => real().nullable()();
   BoolColumn get isSubstitute => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get loggedAt =>
+      dateTime().nullable()(); // wall-clock audit stamp
+}
+
+/// A personal best set by [setId] (05 "Personal bests"); [kind] is a PbKind name.
+class PersonalBest extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get exerciseId => text()();
+  TextColumn get date => text()();
+  TextColumn get kind => text()(); // e1rm | repsAtWeight
+  RealColumn get value => real()();
+  IntColumn get setId => integer().nullable()();
 }
 
 class RunLog extends Table {
@@ -167,6 +181,7 @@ class Settings extends Table {
     PhotoSummary,
     LabResult,
     PlanOverride,
+    PersonalBest,
     Settings,
   ],
 )
@@ -174,12 +189,19 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'recomp'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
-  // Migration stub: add `onUpgrade` steps here when schemaVersion goes up.
   @override
-  MigrationStrategy get migration =>
-      MigrationStrategy(onCreate: (m) => m.createAll());
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(personalBest);
+        await m.addColumn(workoutSession, workoutSession.energy);
+        await m.addColumn(setLog, setLog.loggedAt);
+      }
+    },
+  );
 
   // ---- settings ----
   Future<Map<String, String>> allSettings() async => {
@@ -281,16 +303,92 @@ class AppDatabase extends _$AppDatabase {
         WorkoutSessionCompanion(finishedAt: Value(at)),
       );
 
+  /// The summary's optional note and 1-5 energy rating.
+  Future<void> setSessionReview(int id, {String? notes, int? energy}) =>
+      (update(workoutSession)..where((t) => t.id.equals(id))).write(
+        WorkoutSessionCompanion(
+          notes: Value(notes == null || notes.isEmpty ? null : notes),
+          energy: Value(energy),
+        ),
+      );
+
+  /// Unfinished sessions, newest first (resume prompt).
+  Stream<List<WorkoutSessionData>> watchUnfinishedSessions() =>
+      (select(workoutSession)
+            ..where((t) => t.finishedAt.isNull())
+            ..orderBy([(t) => OrderingTerm.desc(t.id)]))
+          .watch();
+
+  /// Closes sessions with no activity for [after]: finished at their last set
+  /// (or their start if none). Returns how many were closed.
+  Future<int> closeStaleSessions(
+    DateTime now, {
+    Duration after = const Duration(hours: 4),
+  }) async {
+    var closed = 0;
+    for (final s in await (select(
+      workoutSession,
+    )..where((t) => t.finishedAt.isNull())).get()) {
+      final last =
+          await (selectOnly(setLog)
+                ..addColumns([setLog.loggedAt.max()])
+                ..where(setLog.sessionId.equals(s.id)))
+              .map((r) => r.read(setLog.loggedAt.max()))
+              .getSingle();
+      final active = last != null && last.isAfter(s.startedAt)
+          ? last
+          : s.startedAt;
+      if (now.difference(active) > after) {
+        await finishSession(s.id, active);
+        closed++;
+      }
+    }
+    return closed;
+  }
+
   Stream<List<SetLogData>> watchSets(int sessionId) =>
       (select(setLog)
             ..where((t) => t.sessionId.equals(sessionId))
             ..orderBy([(t) => OrderingTerm.asc(t.id)]))
           .watch();
 
-  Future<void> addSet(SetLogCompanion c) => into(setLog).insert(c);
+  Future<int> addSet(SetLogCompanion c) => into(setLog).insert(c);
 
-  Future<void> deleteSet(int id) =>
-      (delete(setLog)..where((t) => t.id.equals(id))).go();
+  /// Stores the personal bests that set [setId] made.
+  Future<void> addPbs(
+    int setId,
+    String exerciseId,
+    String date,
+    List<Pb> pbs,
+  ) async {
+    for (final p in pbs) {
+      await into(personalBest).insert(
+        PersonalBestCompanion.insert(
+          exerciseId: exerciseId,
+          date: date,
+          kind: p.kind.name,
+          value: p.value,
+          setId: Value(setId),
+        ),
+      );
+    }
+  }
+
+  Future<void> deleteSet(int id) async {
+    await (delete(personalBest)..where((t) => t.setId.equals(id))).go();
+    await (delete(setLog)..where((t) => t.id.equals(id))).go();
+  }
+
+  /// Personal bests set in [sessionId], by set id.
+  Stream<List<PersonalBestData>> watchSessionPbs(int sessionId) =>
+      (select(personalBest)..where(
+            (t) => t.setId.isInQuery(
+              selectOnly(setLog)
+                ..addColumns([setLog.id])
+                ..where(setLog.sessionId.equals(sessionId)),
+            ),
+          ))
+          .watch();
 
   /// Past sessions of [exerciseId], newest first, at most [limit]. [unit] picks
   /// reps vs seconds as the amount. The open session [excludeSessionId] is skipped.

@@ -9,6 +9,7 @@ import '../content/content.dart';
 import '../content/content_repository.dart';
 import '../core/clock.dart';
 import '../data/database.dart';
+import '../engine/plates.dart';
 import '../engine/progression.dart';
 import '../plan/plan.dart';
 import '../plan/plan_loader.dart';
@@ -76,6 +77,11 @@ const kCableStep = 'cable_step';
 const kBetaBlocker = 'beta_blocker';
 const kRack = 'rack_available';
 const kClassNights = 'class_nights'; // csv Mon..Sun
+const kBarKg = 'bar_kg';
+const kPlates = 'plates'; // csv kg
+const kAutoAdvance = 'auto_advance'; // default on
+const kRestSound = 'rest_sound'; // default on
+const kKeepAwake = 'keep_awake'; // default on
 
 /// shortcut: re-evaluated on settings change and app resume (todayProvider), not by a timer;
 /// an app left open across 20:00 flips at its next resume.
@@ -113,6 +119,32 @@ EquipmentSettings equipmentSettings(Ref ref) {
     cableStep: double.tryParse(s[kCableStep] ?? '') ?? 2.5,
   );
 }
+
+/// Bar weight and available plates for the plate calculator (05 §5).
+@riverpod
+({double bar, List<double> plates}) plateSettings(Ref ref) {
+  final s = ref.watch(appSettingsProvider);
+  final plates = s[kPlates]
+      ?.split(',')
+      .map((e) => double.tryParse(e.trim()))
+      .nonNulls
+      .where((p) => p > 0)
+      .toList();
+  return (
+    bar: double.tryParse(s[kBarKg] ?? '') ?? defaultBarKg,
+    plates: plates == null || plates.isEmpty ? defaultPlates : plates,
+  );
+}
+
+@riverpod
+bool autoAdvance(Ref ref) =>
+    ref.watch(appSettingsProvider)[kAutoAdvance] != '0';
+
+@riverpod
+bool restSound(Ref ref) => ref.watch(appSettingsProvider)[kRestSound] != '0';
+
+@riverpod
+bool keepAwake(Ref ref) => ref.watch(appSettingsProvider)[kKeepAwake] != '0';
 
 @riverpod
 bool betaBlocker(Ref ref) =>

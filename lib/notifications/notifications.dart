@@ -56,6 +56,39 @@ Future<void> requestExactReminders() async {
   await _android?.requestExactAlarmsPermission();
 }
 
+const _restId = 9000; // reminders use i * 100 + j (< 1500)
+const _restDetails = NotificationDetails(
+  android: AndroidNotificationDetails(
+    'rest',
+    'Rest timer',
+    channelDescription: 'Rest between sets is over',
+    importance: Importance.high,
+    priority: Priority.high,
+  ),
+);
+
+/// Notifies at [end] that the rest is over; the player schedules it when the app
+/// goes to the background and cancels it on resume, skip or adjust.
+Future<void> scheduleRestEnd(DateTime end) async {
+  if (!notificationsSupported) return;
+  await _init();
+  final exact = await _android?.canScheduleExactNotifications() ?? false;
+  await _plugin.zonedSchedule(
+    id: _restId,
+    scheduledDate: tz.TZDateTime.from(end, tz.getLocation('Asia/Kolkata')),
+    notificationDetails: _restDetails,
+    androidScheduleMode: exact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle,
+    title: 'Rest over: next set',
+  );
+}
+
+Future<void> cancelRestEnd() async {
+  if (!notificationsSupported || !_ready) return;
+  await _plugin.cancel(id: _restId);
+}
+
 Future<void> _schedule(
   Plan plan,
   DateTime now,

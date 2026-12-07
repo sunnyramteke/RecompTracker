@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recomp_tracker/data/database.dart';
 import 'package:recomp_tracker/data/debug_seed.dart';
+import 'package:recomp_tracker/engine/personal_best.dart';
 
 void main() {
   late AppDatabase db;
@@ -209,5 +210,109 @@ void main() {
     ); // days 0,3,..,27
     expect(await db.select(db.setLog).get(), hasLength(30));
     expect(await db.select(db.measurement).get(), hasLength(2));
+  });
+
+  test(
+    'v1 → v2 migration keeps sessions and sets, adds the new columns',
+    () async {
+      final old = AppDatabase(
+        NativeDatabase.memory(
+          setup: (raw) {
+            raw.execute(
+              'CREATE TABLE workout_session (id INTEGER PRIMARY KEY AUTOINCREMENT, '
+              'date TEXT NOT NULL, workout_id TEXT NOT NULL, phase INTEGER NOT NULL, '
+              'week INTEGER NOT NULL, is_deload INTEGER NOT NULL DEFAULT 0, '
+              'is_light_day INTEGER NOT NULL DEFAULT 0, started_at INTEGER NOT NULL, '
+              'finished_at INTEGER, notes TEXT)',
+            );
+            raw.execute(
+              'CREATE TABLE set_log (id INTEGER PRIMARY KEY AUTOINCREMENT, '
+              'session_id INTEGER NOT NULL, exercise_id TEXT NOT NULL, set_no INTEGER NOT NULL, '
+              'weight_kg REAL, reps INTEGER, seconds INTEGER, rpe REAL, '
+              'is_substitute INTEGER NOT NULL DEFAULT 0)',
+            );
+            raw.execute(
+              "INSERT INTO workout_session VALUES (1,'2026-12-07','P1_FBA',1,1,0,0,1796000000,NULL,'hi')",
+            );
+            raw.execute(
+              "INSERT INTO set_log VALUES (1,1,'squat',1,60,8,NULL,8,0)",
+            );
+            raw.execute('PRAGMA user_version = 1');
+          },
+        ),
+      );
+      final s = (await old.select(old.workoutSession).get()).single;
+      expect([s.notes, s.energy], ['hi', null]);
+      final set = (await old.select(old.setLog).get()).single;
+      expect([set.weightKg, set.reps, set.loggedAt], [60, 8, null]);
+      expect(await old.select(old.personalBest).get(), isEmpty); // table exists
+      await old.close();
+    },
+  );
+
+  test(
+    'personal bests are stored with their set and removed with it',
+    () async {
+      final id = await db.startSession(
+        WorkoutSessionCompanion.insert(
+          date: '2026-12-07',
+          workoutId: 'W',
+          phase: 1,
+          week: 1,
+          startedAt: DateTime.utc(2026, 12, 7, 1),
+        ),
+      );
+      final setId = await db.addSet(
+        SetLogCompanion.insert(sessionId: id, exerciseId: 'bench', setNo: 1),
+      );
+      await db.addPbs(setId, 'bench', '2026-12-07', const [
+        Pb(PbKind.e1rm, 80),
+        Pb(PbKind.repsAtWeight, 9),
+      ]);
+      final pbs = await db.watchSessionPbs(id).first;
+      expect(pbs.map((p) => (p.kind, p.value, p.setId, p.date)), [
+        ('e1rm', 80.0, setId, '2026-12-07'),
+        ('repsAtWeight', 9.0, setId, '2026-12-07'),
+      ]);
+      await db.deleteSet(setId);
+      expect(await db.watchSessionPbs(id).first, isEmpty);
+    },
+  );
+
+  test('closeStaleSessions closes at the last set after 4 h idle, leaves fresh ones', () async {
+    Future<int> open(DateTime start) => db.startSession(
+      WorkoutSessionCompanion.insert(
+        date: '2026-12-07',
+        workoutId: 'W',
+        phase: 1,
+        week: 1,
+        startedAt: start,
+      ),
+    );
+    final t0 = DateTime.utc(2026, 12, 7, 1);
+    final stale = await open(t0);
+    await db.addSet(
+      SetLogCompanion.insert(
+        sessionId: stale,
+        exerciseId: 'a',
+        setNo: 1,
+        loggedAt: Value(t0.add(const Duration(minutes: 30))),
+      ),
+    );
+    final fresh = await open(t0.add(const Duration(hours: 4)));
+    final now = t0.add(
+      const Duration(hours: 5),
+    ); // 4.5 h after the stale session's last set
+    expect(await db.closeStaleSessions(now), 1);
+    final rows = {
+      for (final r in await db.select(db.workoutSession).get()) r.id: r,
+    };
+    expect(
+      rows[stale]!.finishedAt!.isAtSameMomentAs(
+        t0.add(const Duration(minutes: 30)),
+      ),
+      isTrue,
+    );
+    expect(rows[fresh]!.finishedAt, isNull);
   });
 }

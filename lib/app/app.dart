@@ -163,6 +163,7 @@ class _AppShellState extends ConsumerState<AppShell>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     ref.read(contentProvider); // load + validate bundled content at start-up
+    _closeStale();
     WidgetsBinding.instance.addPostFrameCallback((_) => _showDisclaimerOnce());
   }
 
@@ -175,8 +176,20 @@ class _AppShellState extends ConsumerState<AppShell>
   /// Rolls the date over (and with it the reminders) when the app returns.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) ref.invalidate(todayProvider);
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(todayProvider);
+      _closeStale();
+    }
   }
+
+  /// A session idle for 4 h is closed with the sets logged so far (05).
+  void _closeStale() => ref
+      .read(databaseProvider)
+      .closeStaleSessions(ref.read(clockProvider).now())
+      .catchError((Object e) {
+        debugPrint('Close stale sessions: $e');
+        return 0;
+      });
 
   Future<void> _showDisclaimerOnce() async {
     if (ref.read(appSettingsProvider)[kDisclaimer] == '1' || !mounted) return;

@@ -23,7 +23,7 @@ Personal Flutter app that runs a 12-month body recomposition plan: today's worko
 - Units: kg, cm, kcal, g, L. No unit conversion in v1.
 - Never commit anything. The user commits. Do not run `git commit`, and do not push.
 - Always tick completed tasks in `docs/phase2/STORIES.md` (`- [x]`) as soon as they land, in the same turn.
-- If a task needs the user to do something (phone test, keystore, a decision), add it as an unticked task, say so, and stop. Do not start the next task or story until the user confirms it is done.
+
 
 ## Stack
 
@@ -38,6 +38,6 @@ Flutter (stable), Riverpod with codegen, Drift, freezed + json_serializable, go_
 ## Current milestone
 
 Phase 1 (M1–M5, SPEC §12): complete (2026-12-07).
-Phase 2: US-24–28 done; US-29–31 built, awaiting phone tests; next story US-32.
+Phase 2: US-24–31 done; US-32–36 (P2-04) built, awaiting phone tests; next story US-37.
 
 

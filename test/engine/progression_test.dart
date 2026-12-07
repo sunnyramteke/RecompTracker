@@ -29,6 +29,17 @@ void main() {
       expect(suggestNext(ex('squat'), const []).action, ProgressAction.start);
     });
 
+    test('a blank RPE counts as 8: same suggestion as RPE 8, not as 9', () {
+      List<List<LoggedSet>> h(double? rpe) => [
+        sets(100, [10, 10, 10], rpe),
+      ];
+      expect(
+        suggestNext(ex('squat'), h(null)).weightKg,
+        suggestNext(ex('squat'), h(8)).weightKg,
+      );
+      expect(suggestNext(ex('squat'), h(9)).action, ProgressAction.hold);
+    });
+
     test('all sets at repMax, RPE 8 → increase by equipment', () {
       final h = [
         sets(100, [10, 10, 10], 8),

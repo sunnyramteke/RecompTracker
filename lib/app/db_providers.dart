@@ -47,6 +47,22 @@ final sessionSetsProvider = StreamProvider.autoDispose
       (ref, sessionId) => ref.watch(databaseProvider).watchSets(sessionId),
     );
 
+/// Personal bests set in a session (badges on sets, summary lines).
+final sessionPbsProvider = StreamProvider.autoDispose
+    .family<List<PersonalBestData>, int>(
+      (ref, sessionId) =>
+          ref.watch(databaseProvider).watchSessionPbs(sessionId),
+    );
+
+/// Latest unfinished session (Today's "Resume session" card); null when none.
+final unfinishedSessionProvider =
+    StreamProvider.autoDispose<WorkoutSessionData?>(
+      (ref) => ref
+          .watch(databaseProvider)
+          .watchUnfinishedSessions()
+          .map((l) => l.firstOrNull),
+    );
+
 /// One day's `daily_log` row, by 'yyyy-MM-dd'.
 final dayLogProvider = StreamProvider.autoDispose.family<DailyLogData?, String>(
   (ref, date) => ref.watch(databaseProvider).watchDay(date),

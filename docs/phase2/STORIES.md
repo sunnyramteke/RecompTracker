@@ -131,9 +131,11 @@ Tasks
 Phone test: Start → sheet with session name, estimated time, deload/light-day badge, readiness fields if not logged, exercise list with thumbnails. Swipe left on an exercise → substitute. Warm-up checklist; "Skip warm-up" needs a second tap.
 
 Tasks
-- [ ] `engine/session_estimate.dart`: sets × (45 s + rest) + 10 min warm-up + 6 min cooldown, with tests.
-- [ ] Pre-session sheet; readiness inline (reuses `engine/readiness.dart`) with the light-day reason.
-- [ ] Warm-up checklist with confirm-to-skip.
+- [x] `engine/session_estimate.dart`: sets × (45 s + rest) + 10 min warm-up + 6 min cooldown, with tests.
+- [x] Pre-session sheet; readiness inline (reuses `engine/readiness.dart`) with the light-day reason. _Shown before the first set of a session; `ReadinessCard` is now shared with Today._
+- [x] Warm-up checklist with confirm-to-skip.
+
+- [ ] User: phone test above (Start → sheet, swipe-left swap, readiness fields, warm-up skip needs 2 taps).
 
 ### US-33 One exercise at a time, logged in one tap
 **As** the user, **I want** the suggested set pre-filled so one tap logs it, **so that** logging never slows my workout.
@@ -141,12 +143,14 @@ Tasks
 Phone test: a 3-set exercise with correct suggestions logs in 3 taps. RPE chips are optional. After the last set the pager slides to the next exercise (swipe back cancels). Plank runs a hold timer with 3-2-1; Copenhagen runs twice with "Switch sides". An AMRAP set starts at last reps + 1. The Phase 1 upper circuit shows rounds.
 
 Tasks
-- [ ] Horizontal pager, header (target, last time, suggestion with reason), `SetRow` list, rotating cue, add set, swap [05 §3].
-- [ ] Active set pre-filled with suggested weight and top of rep range; blank RPE counts as 8 in progression.
-- [ ] `engine/set_timer.dart` state machine for time-based and per-side sets; unit tests.
-- [ ] AMRAP start value; round-based circuit layout.
-- [ ] Auto-advance (600 ms, cancellable) with an on/off setting.
-- [ ] Widget test counting taps for a 3-set exercise.
+- [x] Horizontal pager, header (target, last time, suggestion with reason), `SetRow` list, rotating cue, add set, swap [05 §3]. _Page per exercise, then cool-down; rotating cue cycles the plan cue then the library cues._
+- [x] Active set pre-filled with suggested weight and top of rep range; blank RPE counts as 8 in progression.
+- [x] `engine/set_timer.dart` state machine for time-based and per-side sets; unit tests.
+- [x] AMRAP start value; round-based circuit layout.
+- [x] Auto-advance (600 ms, cancellable) with an on/off setting. _Setting in Settings → Workout player._
+- [x] Widget test counting taps for a 3-set exercise.
+
+- [ ] User: phone test above (3 taps for 3 sets, RPE chips optional, auto-advance and swipe-back cancel, plank 3-2-1, Copenhagen sides, AMRAP start, circuit rounds).
 
 ### US-34 Rest timer that survives the background
 **As** the user, **I want** the rest timer to alert me even if I switch apps, **so that** I don't over-rest.
@@ -154,10 +158,12 @@ Tasks
 Phone test: tick a set → sticky timer shows the next set; +15 / −15 / Skip work. 10 s left: light haptic. At 0: 3 heavy haptics + sound (if not silent). Switch to another app: a notification fires at 0. Screen stays on during the session and turns off normally after the summary.
 
 Tasks
-- [ ] `RestTimerBar` on wall-clock end time (not a counting tick), so it's correct after background.
-- [ ] Scheduled local notification at the end time; cancelled on skip/resume.
-- [ ] `wakelock_plus` for the session (setting, default on); release on summary or exit.
-- [ ] Settings: rest-end sound on/off.
+- [x] `RestTimerBar` on wall-clock end time (not a counting tick), so it's correct after background. _Haptic at 10 s and 3 heavy haptics at 0 are driven by the player._
+- [x] Scheduled local notification at the end time; cancelled on skip/resume. _Scheduled when the app is backgrounded, cancelled on resume/skip/adjust._
+- [x] `wakelock_plus` for the session (setting, default on); release on summary or exit.
+- [x] Settings: rest-end sound on/off. _No silent-mode check: plays the system alert sound._
+
+- [ ] User: phone test above (sticky bar, ±15, Skip, haptics, background notification at 0, screen stays on).
 
 ### US-35 Plate calculator
 **As** the user, **I want** to see which plates to load, **so that** I don't do arithmetic between sets.
@@ -165,9 +171,11 @@ Tasks
 Phone test: tap 62.5 kg on bench → "bar 20 + each side: 20, 1.25". An impossible weight offers the nearest loadable one.
 
 Tasks
-- [ ] `engine/plates.dart` (bar weight, available plates; nearest loadable weight) with tests for 20–150 kg in 2.5 kg steps.
-- [ ] Settings: bar weight (20), plates (1.25, 2.5, 5, 10, 15, 20).
-- [ ] Sheet on barbell exercises only (from the equipment map).
+- [x] `engine/plates.dart` (bar weight, available plates; nearest loadable weight) with tests for 20–150 kg in 2.5 kg steps.
+- [x] Settings: bar weight (20), plates (1.25, 2.5, 5, 10, 15, 20).
+- [x] Sheet on barbell exercises only (from the equipment map).
+
+- [ ] User: phone test above (62.5 kg bench plates, impossible weight offers nearest).
 
 ### US-36 Personal bests, summary and recovery
 **As** the user, **I want** a summary with my PBs and next session's targets, **so that** I can see progress the moment I finish.
@@ -175,10 +183,12 @@ Tasks
 Phone test: beat a previous e1RM → success badge on the set + one heavy haptic. Summary shows duration, sets done/planned, volume, PBs, "Next time", note and 1–5 energy. Kill the app mid-session → reopen → "Resume session (started 06:34)?" with all sets. A session left open > 4 h is closed automatically.
 
 Tasks
-- [ ] `personal_best` table (exercise_id, date, kind, value) — schema v2 + migration test.
-- [ ] `engine/personal_best.dart`: e1RM PB (Epley, ≤ 10 reps) and most-reps-at-weight; tests with fixture history.
-- [ ] Summary screen; "Next time" from the progression engine; note + energy saved on `workout_session` (add columns if missing).
-- [ ] Resume prompt with start time; auto-close after 4 h.
+- [x] `personal_best` table (exercise_id, date, kind, value) — schema v2 + migration test. _Also adds `workout_session.energy` and `set_log.logged_at`._
+- [x] `engine/personal_best.dart`: e1RM PB (Epley, ≤ 10 reps) and most-reps-at-weight; tests with fixture history.
+- [x] Summary screen; "Next time" from the progression engine; note + energy saved on `workout_session` (add columns if missing).
+- [x] Resume prompt with start time; auto-close after 4 h.
+
+- [ ] User: phone test above (PB badge and heavy haptic, summary, kill-app resume, 4 h auto-close).
 
 ---
 

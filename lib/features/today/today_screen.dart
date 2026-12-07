@@ -121,8 +121,9 @@ class _Today extends ConsumerWidget {
             Icons.photo_camera,
             'Photo analysis due — paste the PHOTO_SUMMARY line at check-in',
           ),
+        const _ResumeCard(),
         _DoctorCard(supplements),
-        _Readiness(key, light: lightDay),
+        ReadinessCard(key, light: lightDay),
         Align(
           alignment: Alignment.centerRight,
           child: TextButton.icon(
@@ -489,16 +490,16 @@ class _Message extends StatelessWidget {
 }
 
 /// Sleep + waking HR for today (SPEC §7); feeds the bad-day rule (§5.5).
-class _Readiness extends ConsumerStatefulWidget {
-  const _Readiness(this.date, {required this.light});
+class ReadinessCard extends ConsumerStatefulWidget {
+  const ReadinessCard(this.date, {super.key, required this.light});
   final String date;
   final bool light;
 
   @override
-  ConsumerState<_Readiness> createState() => _ReadinessState();
+  ConsumerState<ReadinessCard> createState() => _ReadinessState();
 }
 
-class _ReadinessState extends ConsumerState<_Readiness> {
+class _ReadinessState extends ConsumerState<ReadinessCard> {
   final _sleep = TextEditingController(), _hr = TextEditingController();
   bool _loaded = false;
 
@@ -573,6 +574,31 @@ class _ReadinessState extends ConsumerState<_Readiness> {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Resume session (started 06:34)?" for a session left open (05 "Interruption and recovery").
+class _ResumeCard extends ConsumerWidget {
+  const _ResumeCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(unfinishedSessionProvider).value;
+    if (s == null) return const SizedBox.shrink();
+    return Card(
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      margin: const EdgeInsets.only(top: 8),
+      child: ListTile(
+        leading: const Icon(Icons.play_circle),
+        title: Text(
+          'Resume session (started ${DateFormat.Hm().format(s.startedAt)})?',
+        ),
+        trailing: FilledButton(
+          onPressed: () => context.go('/today/workout/${s.workoutId}'),
+          child: const Text('Resume'),
         ),
       ),
     );

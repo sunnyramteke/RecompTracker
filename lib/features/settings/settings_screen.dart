@@ -21,6 +21,7 @@ import '../../notifications/notifications.dart';
 import '../../plan/plan.dart';
 import '../../plan/plan_loader.dart';
 import '../../ui/theme/theme_mode.dart';
+import '../workout/workout_summary.dart' show fmtKg;
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -33,6 +34,7 @@ class SettingsScreen extends ConsumerWidget {
     final settings = ref.watch(appSettingsProvider);
     final put = ref.read(appSettingsProvider.notifier).put;
     final eq = ref.watch(equipmentSettingsProvider);
+    final plates = ref.watch(plateSettingsProvider);
     final nights = (settings[kClassNights] ?? '').split(',');
     Widget field(String label, String key, String initial) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -74,6 +76,28 @@ class SettingsScreen extends ConsumerWidget {
               eq.dumbbells.join(', '),
             ),
             field('Cable stack step, kg', kCableStep, '${eq.cableStep}'),
+            field('Barbell weight, kg', kBarKg, fmtKg(plates.bar)),
+            field(
+              'Plates per side, kg (comma separated)',
+              kPlates,
+              plates.plates.map(fmtKg).join(', '),
+            ),
+            ListTile(title: Text('Workout player', style: header)),
+            SwitchListTile(
+              title: const Text('Auto-advance to the next exercise'),
+              value: settings[kAutoAdvance] != '0',
+              onChanged: (on) => put(kAutoAdvance, on ? '1' : '0'),
+            ),
+            SwitchListTile(
+              title: const Text('Sound when rest ends'),
+              value: settings[kRestSound] != '0',
+              onChanged: (on) => put(kRestSound, on ? '1' : '0'),
+            ),
+            SwitchListTile(
+              title: const Text('Keep screen on during a session'),
+              value: settings[kKeepAwake] != '0',
+              onChanged: (on) => put(kKeepAwake, on ? '1' : '0'),
+            ),
             SwitchListTile(
               title: const Text('Beta-blocker'),
               subtitle: const Text('Turns the waking-HR bad-day test off'),

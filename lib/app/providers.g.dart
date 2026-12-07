@@ -535,6 +535,180 @@ final class EquipmentSettingsProvider
 
 String _$equipmentSettingsHash() => r'93f957bffb6789199ae735eae7b50cd89c35e13f';
 
+/// Bar weight and available plates for the plate calculator (05 §5).
+
+@ProviderFor(plateSettings)
+final plateSettingsProvider = PlateSettingsProvider._();
+
+/// Bar weight and available plates for the plate calculator (05 §5).
+
+final class PlateSettingsProvider
+    extends
+        $FunctionalProvider<
+          ({double bar, List<double> plates}),
+          ({double bar, List<double> plates}),
+          ({double bar, List<double> plates})
+        >
+    with $Provider<({double bar, List<double> plates})> {
+  /// Bar weight and available plates for the plate calculator (05 §5).
+  PlateSettingsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'plateSettingsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$plateSettingsHash();
+
+  @$internal
+  @override
+  $ProviderElement<({double bar, List<double> plates})> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ({double bar, List<double> plates}) create(Ref ref) {
+    return plateSettings(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(({double bar, List<double> plates}) value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<({double bar, List<double> plates})>(
+        value,
+      ),
+    );
+  }
+}
+
+String _$plateSettingsHash() => r'ea4096a8f67faf663a30d7bf8eb7e8c23bd52c59';
+
+@ProviderFor(autoAdvance)
+final autoAdvanceProvider = AutoAdvanceProvider._();
+
+final class AutoAdvanceProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  AutoAdvanceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'autoAdvanceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$autoAdvanceHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return autoAdvance(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$autoAdvanceHash() => r'3748a08d385d48b9c7b1bf0476f67a9f3ec044bb';
+
+@ProviderFor(restSound)
+final restSoundProvider = RestSoundProvider._();
+
+final class RestSoundProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  RestSoundProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'restSoundProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$restSoundHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return restSound(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$restSoundHash() => r'12b71fa0ec95a4c5ead60542987ffc21148edb59';
+
+@ProviderFor(keepAwake)
+final keepAwakeProvider = KeepAwakeProvider._();
+
+final class KeepAwakeProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  KeepAwakeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'keepAwakeProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$keepAwakeHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return keepAwake(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$keepAwakeHash() => r'266254a43f16cbf422d9e7c7c030cf3e64cb4949';
+
 @ProviderFor(betaBlocker)
 final betaBlockerProvider = BetaBlockerProvider._();
 

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -22,7 +22,12 @@ late AppDatabase db;
 late Content content; // preloaded: `compute` needs real time, not fake-async
 
 /// Pumps the app with the clock at 07:00 IST on [iso]; [seen] = disclaimer already acknowledged.
-Future<void> pumpAt(WidgetTester tester, String iso, bool seen) async {
+Future<void> pumpAt(
+  WidgetTester tester,
+  String iso,
+  bool seen, {
+  WorkoutSessionData? unfinished,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -38,6 +43,9 @@ Future<void> pumpAt(WidgetTester tester, String iso, bool seen) async {
         supplementLogsProvider.overrideWith((ref, _) => Stream.value(const [])),
         dayLogProvider.overrideWith((ref, _) => Stream.value(null)),
         lastSmokeProvider.overrideWith((ref) => Stream.value(null)),
+        unfinishedSessionProvider.overrideWith(
+          (ref) => Stream.value(unfinished),
+        ),
         allDailyProvider.overrideWith((ref) => Stream.value(const [])),
         measurementsProvider.overrideWith((ref) => Stream.value(const [])),
         testsProvider.overrideWith((ref) => Stream.value(const [])),
@@ -109,13 +117,57 @@ void main() {
     );
   });
 
+  /// Polls [query] outside fake-async until it returns a non-empty list.
+  Future<List<T>> poll<T>(
+    WidgetTester tester,
+    Future<List<T>> Function() query,
+  ) async => (await tester.runAsync(() async {
+    for (var i = 0; i < 40; i++) {
+      final r = await query();
+      if (r.isNotEmpty) return r;
+      await Future.delayed(const Duration(milliseconds: 50));
+    }
+    return <T>[];
+  }))!;
+
+  Future<void> beginSession(WidgetTester tester) async {
+    await tester.tap(find.text('Start session'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Warm-up done'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('pre-session sheet: estimate, list; skip warm-up needs 2 taps', (
+    tester,
+  ) async {
+    await pumpAt(tester, '2026-12-21', true); // P1_FBA
+    await tester.tap(find.text('Start workout').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('About '), findsOneWidget);
+    expect(find.byType(Dismissible), findsWidgets);
+    await tester.tap(find.text('Start session'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Skip warm-up'));
+    await tester.pump();
+    expect(find.byTooltip('Mark set 1 done'), findsNothing);
+    await tester.tap(find.text('Tap again to skip'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Mark set 1 done'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(
+      () => Future.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  });
+
   testWidgets('workout player: save a set → logged, rest timer runs', (
     tester,
   ) async {
     await pumpAt(tester, '2026-12-21', true); // P1_FBA
     await tester.tap(find.text('Start workout').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save set'));
+    await beginSession(tester);
+    await tester.tap(find.byTooltip('Mark set 1 done'));
     final rows = (await tester.runAsync(() async {
       for (var i = 0; i < 40; i++) {
         final r = await db.select(db.setLog).get();
@@ -142,12 +194,190 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   });
 
+  /// Unmounts and lets drift's stream-cleanup timers run.
+  Future<void> unmount(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(
+      () => Future.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+
+  testWidgets('3-set exercise logs in 3 taps, then the pager advances', (
+    tester,
+  ) async {
+    await pumpAt(tester, '2026-12-21', true); // P1_FBA: goblet squat 3 × 8–10
+    await tester.tap(find.text('Start workout').first);
+    await tester.pumpAndSettle();
+    await beginSession(tester);
+    var taps = 0;
+    for (var n = 1; n <= 3; n++) {
+      await tester.tap(find.byTooltip('Mark set $n done'));
+      taps++;
+      final rows = await poll(tester, () async {
+        final r = await db.select(db.setLog).get();
+        return r.length >= n ? r : <SetLogData>[];
+      });
+      expect(rows.length, n);
+      for (var i = 0; i < 3; i++) {
+        await tester.runAsync(
+          () => Future.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+    expect(taps, 3);
+    await tester.pump(const Duration(milliseconds: 700)); // 600 ms auto-advance
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('2 / 8'), findsOneWidget);
+    await tester.tap(find.text('Skip').hitTestable());
+    await unmount(tester);
+  });
+
+  testWidgets('upper circuit shows rounds and rests between them', (
+    tester,
+  ) async {
+    await pumpAt(tester, '2026-12-22', true); // Tue: run-walk + core + circuit
+    router.go('/today/workout/P1_UPPER_CIRCUIT');
+    await tester.pumpAndSettle();
+    await beginSession(tester);
+    expect(find.text('Round 1 of 3'), findsOneWidget);
+    expect(find.text('60 s rest between rounds'), findsOneWidget);
+    await tester.tap(find.byTooltip('Mark set 1 done'));
+    await poll(tester, () => db.select(db.setLog).get());
+    for (var i = 0; i < 3; i++) {
+      await tester.runAsync(
+        () => Future.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(
+      find.textContaining('Rest '),
+      findsNothing,
+    ); // no rest inside a round
+    await unmount(tester);
+  });
+
+  testWidgets('beating history shows a PB badge and stores the PB', (
+    tester,
+  ) async {
+    // Earlier session: goblet squat 5 kg × 5. Suggestion holds 5 kg at 10 reps.
+    await tester.runAsync(() async {
+      final old = await db.startSession(
+        WorkoutSessionCompanion.insert(
+          date: '2026-12-14',
+          workoutId: 'P1_FBA',
+          phase: 1,
+          week: 2,
+          startedAt: DateTime.parse('2026-12-14T07:00:00+05:30'),
+        ),
+      );
+      await db.addSet(
+        SetLogCompanion.insert(
+          sessionId: old,
+          exerciseId: 'goblet_squat',
+          setNo: 1,
+          weightKg: const Value(5),
+          reps: const Value(5),
+        ),
+      );
+    });
+    await pumpAt(tester, '2026-12-21', true);
+    await tester.tap(find.text('Start workout').first);
+    await tester.pumpAndSettle();
+    await beginSession(tester);
+    await tester.runAsync(
+      () => Future.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+    await tester.tap(find.byTooltip('Mark set 1 done'));
+    // No DB polling here: the PB scan is a chain of awaits that only advances while pumping.
+    for (var i = 0; i < 8; i++) {
+      await tester.runAsync(
+        () => Future.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final pbs = (await tester.runAsync(
+      () => db.select(db.personalBest).get(),
+    ))!;
+    expect(pbs.map((p) => p.kind), containsAll(['e1rm', 'repsAtWeight']));
+    expect(find.text('PB'), findsOneWidget);
+    await tester.tap(find.text('Skip').hitTestable());
+    await unmount(tester);
+  });
+
+  testWidgets('Finish shows the summary; Done saves note and energy', (
+    tester,
+  ) async {
+    await pumpAt(tester, '2026-12-21', true);
+    await tester.tap(find.text('Start workout').first);
+    await tester.pumpAndSettle();
+    await beginSession(tester);
+    await tester.tap(find.byTooltip('Mark set 1 done'));
+    await poll(tester, () => db.select(db.setLog).get());
+    await tester.runAsync(
+      () => Future.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Finish'));
+    await poll(
+      tester,
+      () async => [
+        for (final r in await db.select(db.workoutSession).get())
+          if (r.finishedAt != null) r,
+      ],
+    );
+    await tester.runAsync(
+      () => Future.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+    expect(find.text('Workout done'), findsOneWidget);
+    expect(find.textContaining('1/'), findsOneWidget); // sets done / planned
+    expect(find.text('Next time'), findsOneWidget);
+    await tester.dragUntilVisible(
+      find.text('Done'),
+      find.byType(ListView),
+      const Offset(0, -300),
+    );
+    await tester.enterText(find.byType(TextField), 'felt strong');
+    await tester.tap(find.text('4'));
+    await tester.tap(find.text('Done'));
+    final rows = await poll(
+      tester,
+      () async => [
+        for (final r in await db.select(db.workoutSession).get())
+          if (r.energy != null) r,
+      ],
+    );
+    expect([rows.single.notes, rows.single.energy], ['felt strong', 4]);
+    await unmount(tester);
+  });
+
+  testWidgets('Today offers to resume an unfinished session', (tester) async {
+    final s = WorkoutSessionData(
+      id: 1,
+      date: '2026-12-21',
+      workoutId: 'P1_FBA',
+      phase: 1,
+      week: 3,
+      isDeload: false,
+      isLightDay: false,
+      startedAt: DateTime(2026, 12, 21, 6, 34),
+      energy: null,
+    );
+    await pumpAt(tester, '2026-12-21', true, unfinished: s);
+    expect(find.text('Resume session (started 06:34)?'), findsOneWidget);
+    await unmount(tester);
+  });
+
   testWidgets('player: first-time banner opens the guide and is gone after', (
     tester,
   ) async {
     await pumpAt(tester, '2026-12-21', true); // P1_FBA
     await tester.tap(find.text('Start workout').first);
     await tester.pumpAndSettle();
+    await beginSession(tester);
     expect(find.text('New exercise — see how'), findsOneWidget);
     await tester.tap(find.byTooltip('Exercise guide'));
     // The photo flip never settles; pump past the sheet animation instead.
@@ -157,7 +387,10 @@ void main() {
     await tester.tapAt(const Offset(10, 10)); // barrier: close the sheet
     await tester.pumpAndSettle();
     expect(find.text('New exercise — see how'), findsNothing);
-    expect(find.text('Save set'), findsOneWidget); // player state kept
+    expect(
+      find.byTooltip('Mark set 1 done'),
+      findsOneWidget,
+    ); // player state kept
     await tester.pumpWidget(const SizedBox()); // unmount; flush drift timers
     await tester.runAsync(
       () => Future.delayed(const Duration(milliseconds: 100)),
@@ -174,7 +407,8 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('Start workout').first);
     await tester.pumpAndSettle();
-    expect(find.text('Save set'), findsOneWidget);
+    await beginSession(tester);
+    expect(find.byTooltip('Mark set 1 done'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(
@@ -182,19 +416,6 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
   });
-
-  /// Polls [query] outside fake-async until it returns a non-empty list.
-  Future<List<T>> poll<T>(
-    WidgetTester tester,
-    Future<List<T>> Function() query,
-  ) async => (await tester.runAsync(() async {
-    for (var i = 0; i < 40; i++) {
-      final r = await query();
-      if (r.isNotEmpty) return r;
-      await Future.delayed(const Duration(milliseconds: 50));
-    }
-    return <T>[];
-  }))!;
 
   testWidgets('Today: tick a meal and log a cigarette → rows written', (
     tester,
