@@ -18,6 +18,10 @@ import '../../plan/plan.dart';
 import '../meals/meals_screen.dart';
 import 'smoking_card.dart';
 
+// Built once: intl formatters parse their pattern on construction.
+final _dateFmt = DateFormat('EEEE d MMMM yyyy');
+final _numFmt = NumberFormat.decimalPattern();
+
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
 
@@ -66,7 +70,7 @@ class _Today extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
-        Text(DateFormat('EEEE d MMMM yyyy').format(date), style: text.titleMedium),
+        Text(_dateFmt.format(date), style: text.titleMedium),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 4, children: [
           Chip(label: Text('Week ${day.week}')),
@@ -113,8 +117,8 @@ class _Today extends ConsumerWidget {
           _Counter(
             key,
             Icons.directions_walk,
-            (v) => '${NumberFormat.decimalPattern().format(v)} of '
-                '${NumberFormat.decimalPattern().format(stepsTarget(plan, day.week, stepOffset: ref.watch(stepOffsetProvider)))} steps',
+            (v) => '${_numFmt.format(v)} of '
+                '${_numFmt.format(stepsTarget(plan, day.week, stepOffset: ref.watch(stepOffsetProvider)))} steps',
             (db) => db.dailyLog.steps,
             (r) => r.steps,
             1000,

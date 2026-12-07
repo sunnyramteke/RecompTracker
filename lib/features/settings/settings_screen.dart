@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -186,11 +187,15 @@ Future<void> _export(BuildContext context, WidgetRef ref) async {
   final data = await db.exportAll();
   final stamp = dateKey(ref.read(todayProvider));
   final dir = await Directory('${(await getTemporaryDirectory()).path}/recomp_export_$stamp').create(recursive: true);
+  final columns = {for (final t in db.allTables) t.actualTableName: [for (final c in t.$columns) c.name]};
+  // Encoding a year of rows takes long enough to drop frames, so it runs off the UI isolate.
+  final (json, csvs) = await Isolate.run(() => (
+        const JsonEncoder.withIndent(' ').convert(data),
+        {for (final MapEntry(key: name, value: cols) in columns.entries) name: toCsv(cols, data[name]!)},
+      ));
   final files = [
-    await File('${dir.path}/recomp_$stamp.json').writeAsString(const JsonEncoder.withIndent(' ').convert(data)),
-    for (final t in db.allTables)
-      await File('${dir.path}/${t.actualTableName}.csv')
-          .writeAsString(toCsv([for (final c in t.$columns) c.name], data[t.actualTableName]!)),
+    await File('${dir.path}/recomp_$stamp.json').writeAsString(json),
+    for (final MapEntry(key: name, value: csv) in csvs.entries) await File('${dir.path}/$name.csv').writeAsString(csv),
   ];
   await SharePlus.instance.share(ShareParams(
     subject: 'Recomp Tracker export $stamp',

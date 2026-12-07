@@ -49,21 +49,28 @@ class _PlayerState extends ConsumerState<_Player> {
   int _amount = 0;
   double? _rpe;
   Timer? _timer;
-  int _rest = 0;
+  // Rest ticks rebuild only the bottom bar, not the whole player.
+  final _rest = ValueNotifier(0);
+  // First name wins, as the old linear scan did.
+  late final _names = <String, String>{
+    for (final w in widget.plan.workouts.values.toList().reversed)
+      for (final e in w.exercises.reversed) e.id: e.name,
+  };
 
   @override
   void dispose() {
     _timer?.cancel();
+    _rest.dispose();
     super.dispose();
   }
 
   void _startRest(int seconds) {
     _timer?.cancel();
-    setState(() => _rest = seconds);
+    _rest.value = seconds;
     if (seconds <= 0) return;
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      setState(() => _rest--);
-      if (_rest <= 0) {
+      _rest.value--;
+      if (_rest.value <= 0) {
         t.cancel();
         HapticFeedback.vibrate();
       }
@@ -86,9 +93,7 @@ class _PlayerState extends ConsumerState<_Player> {
     ];
   }
 
-  String _name(String id) =>
-      widget.plan.workouts.values.expand((w) => w.exercises).where((e) => e.id == id).firstOrNull?.name ??
-      id.replaceAll('_', ' ');
+  String _name(String id) => _names[id] ?? id.replaceAll('_', ' ');
 
   /// Substitute id logged earlier in this session, else the one picked this visit.
   String _effectiveId(Exercise e, List<SetLogData> sets) =>
@@ -146,18 +151,21 @@ class _PlayerState extends ConsumerState<_Player> {
 
     return Scaffold(
       appBar: AppBar(title: Text(w.workout.name)),
-      bottomNavigationBar: _rest > 0
-          ? BottomAppBar(
-              child: Row(children: [
-                const Icon(Icons.timer),
-                const SizedBox(width: 8),
-                Text('Rest ${_rest ~/ 60}:${(_rest % 60).toString().padLeft(2, '0')}', style: text.titleMedium),
-                const Spacer(),
-                TextButton(onPressed: () => _startRest(_rest + 15), child: const Text('+15 s')),
-                TextButton(onPressed: () => _startRest(0), child: const Text('Skip')),
-              ]),
-            )
-          : null,
+      bottomNavigationBar: ValueListenableBuilder(
+        valueListenable: _rest,
+        builder: (context, rest, _) => rest > 0
+            ? BottomAppBar(
+                child: Row(children: [
+                  const Icon(Icons.timer),
+                  const SizedBox(width: 8),
+                  Text('Rest ${rest ~/ 60}:${(rest % 60).toString().padLeft(2, '0')}', style: text.titleMedium),
+                  const Spacer(),
+                  TextButton(onPressed: () => _startRest(rest + 15), child: const Text('+15 s')),
+                  TextButton(onPressed: () => _startRest(0), child: const Text('Skip')),
+                ]),
+              )
+            : const SizedBox.shrink(),
+      ),
       body: ListView(padding: const EdgeInsets.all(12), children: [
         if (session.phase3) const _Note('Phase 3 changes apply — see the Plan tab.'),
         if (ref.watch(lightDayProvider))

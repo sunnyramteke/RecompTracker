@@ -30,4 +30,4 @@ Flutter (stable), Riverpod with codegen, Drift, freezed + json_serializable, go_
 
 ## Current milestone
 
-M5 (SPEC §12): plan import, data export, run timer, polish. M1–M4 are done.
+M5 (SPEC §12):  done.

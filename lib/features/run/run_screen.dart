@@ -38,6 +38,7 @@ class _RunScreenState extends ConsumerState<RunScreen> {
   final _total = Stopwatch();
   final _segment = Stopwatch();
   Timer? _ticker;
+  (int, int)? _shown; // (total s, segment s) last painted
   int _index = 0;
   final _distance = TextEditingController();
   final _minutes = TextEditingController();
@@ -72,9 +73,14 @@ class _RunScreenState extends ConsumerState<RunScreen> {
     setState(() {});
   }
 
+  // Polls at 250 ms for a prompt segment cue but rebuilds only when a shown second changes.
   void _tick() {
     final left = _remaining;
-    if (left != null && left <= 0) _next();
+    final advanced = left != null && left <= 0;
+    if (advanced) _next();
+    final shown = (_total.elapsed.inSeconds, _segment.elapsed.inSeconds);
+    if (!advanced && shown == _shown) return;
+    _shown = shown;
     setState(() {});
   }
 
