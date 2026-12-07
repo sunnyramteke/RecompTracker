@@ -140,16 +140,16 @@ class MealSlotTile extends ConsumerWidget {
 }
 
 /// Pick foods for a slot; each tap on + adds a serving. Pops the chosen food ids.
-class SwapDialog extends StatefulWidget {
+class SwapDialog extends ConsumerStatefulWidget {
   const SwapDialog(this.plan, this.initial, {super.key});
   final Plan plan;
   final List<String> initial;
 
   @override
-  State<SwapDialog> createState() => _SwapDialogState();
+  ConsumerState<SwapDialog> createState() => _SwapDialogState();
 }
 
-class _SwapDialogState extends State<SwapDialog> {
+class _SwapDialogState extends ConsumerState<SwapDialog> {
   late final _counts = <String, int>{
     for (final id in widget.initial)
       id: widget.initial.where((x) => x == id).length,
@@ -163,6 +163,13 @@ class _SwapDialogState extends State<SwapDialog> {
           (e) => e.value.name.toLowerCase().contains(_filter.toLowerCase()),
         )
         .toList();
+    final recipes = ref.watch(contentProvider).value?.recipes;
+    // 02 Swaps: an option with a recipe shows its cooking time
+    String time(String id) {
+      final min = recipes?.recipes[recipes.foods[id]?.recipeId]?.timeMin;
+      return min == null ? '' : ' · ⏱ $min min';
+    }
+
     final total = sumMacros([
       for (final MapEntry(key: id, value: n) in _counts.entries)
         for (var i = 0; i < n; i++) foodMacros(widget.plan.foods[id]!),
@@ -188,7 +195,7 @@ class _SwapDialogState extends State<SwapDialog> {
                       dense: true,
                       title: Text(food.name),
                       subtitle: Text(
-                        '${food.kcal.round()} kcal · P ${food.proteinG} g',
+                        '${food.kcal.round()} kcal · P ${food.proteinG} g${time(id)}',
                       ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
