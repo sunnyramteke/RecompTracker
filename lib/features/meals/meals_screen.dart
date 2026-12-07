@@ -267,6 +267,11 @@ class MealsScreen extends StatelessWidget {
           icon: const Icon(Icons.kitchen),
           onPressed: () => context.go('/food/batch'),
         ),
+        IconButton(
+          tooltip: 'Shopping',
+          icon: const Icon(Icons.shopping_cart),
+          onPressed: () => context.go('/food/shopping'),
+        ),
       ],
     ),
     body: PlanBuilder(builder: (context, plan) => _Meals(plan)),

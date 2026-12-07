@@ -218,9 +218,9 @@ Tasks
 Phone test: Food → Recipes: "This week" first; filters Breakfast/Lunch/Dinner/Snack/Batch-cookable/Under 15 min. Food → Batch cook lists chicken curry × 4, dal tadka × 5, hung curd × 5 for a week-1–30 menu. Swapping a food shows each option's recipe time.
 
 Tasks
-- [ ] Recipe list with meal-time filters derived from `mealPlan` slots [02 C].
-- [ ] `engine/batch_cook.dart` (servings = occurrences in the 7-day menu, incl. week-31 additions) with the golden counts above [02 D].
-- [ ] Recipe time on swap options [02 Swaps].
+- [x] Recipe list with meal-time filters derived from `mealPlan` slots [02 C]. _pre / mm / eve / late slots count as Snack; "Under 15 min" includes 15._
+- [x] `engine/batch_cook.dart` (servings = occurrences in the 7-day menu, incl. week-31 additions) with the golden counts above [02 D]. _Real data gives chicken curry × 4, dal tadka × 5, hung curd × 5. On Sunday the screen shows the coming week._
+- [x] Recipe time on swap options [02 Swaps].
 
 ---
 

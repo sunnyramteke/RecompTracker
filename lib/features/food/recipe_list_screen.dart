@@ -83,7 +83,7 @@ class _RecipeListState extends ConsumerState<RecipeListScreen> {
         ].join(' · '),
       ),
       trailing: const Icon(Icons.chevron_right),
-      onTap: () => context.go('/food/recipe/${x.id}'),
+      onTap: () => context.push('/food/recipe/${x.id}'),
     );
 
     return Column(

@@ -60,7 +60,7 @@ class BatchCookScreen extends ConsumerWidget {
         for (final b in items)
           AppCard(
             accent: accent,
-            onTap: () => context.go('/food/recipe/${b.recipe.id}'),
+            onTap: () => context.push('/food/recipe/${b.recipe.id}'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
