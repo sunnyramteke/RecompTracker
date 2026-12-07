@@ -173,6 +173,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   });
 
+  testWidgets('Run: LONG_RUN_OR_SPORT offers a sport and writes activity_log', (tester) async {
+    await pumpAt(tester, '2026-12-26', true); // Saturday, week 3
+    router.go('/today/run?kind=long&set=Long%20easy%20run&sport=1');
+    await tester.pumpAndSettle();
+    expect(find.text('Sport'), findsOneWidget);
+    await tester.tap(find.text('Sport'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Minutes played'), '45');
+    await tester.tap(find.text('Save sport'));
+    final rows = await poll(tester, () => db.select(db.activityLog).get());
+    expect((rows.single.date, rows.single.type, rows.single.minutes), ('2026-12-26', 'sport', 45));
+    expect(await db.select(db.runLog).get(), isEmpty);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(milliseconds: 100));
+  });
+
   testWidgets('Daily log: out-of-range weight shows a friendly error', (tester) async {
     await pumpAt(tester, '2026-12-07', true);
     await tester.tap(find.text('Daily log'));

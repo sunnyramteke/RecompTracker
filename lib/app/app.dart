@@ -41,6 +41,7 @@ final router = GoRouter(
                 builder: (_, state) => RunScreen(
                   kind: RunKind.values.byName(state.uri.queryParameters['kind']!),
                   description: state.uri.queryParameters['set'] ?? '',
+                  orSport: state.uri.queryParameters['sport'] == '1',
                 ),
               ),
             ],

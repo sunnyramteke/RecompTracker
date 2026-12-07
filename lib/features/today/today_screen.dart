@@ -308,7 +308,7 @@ class _PartTile extends StatelessWidget {
             trailing: const Icon(Icons.timer),
             onTap: () => context.go(Uri(
               path: '/today/run',
-              queryParameters: {'kind': run.kind.name, 'set': run.description},
+              queryParameters: {'kind': run.kind.name, 'set': run.description, if (run.orSport) 'sport': '1'},
             ).toString()),
           ),
         ActivityPart(:final label) => ListTile(leading: const Icon(Icons.sports_soccer), title: Text(label)),

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recomp_tracker/data/database.dart';
+import 'package:recomp_tracker/data/debug_seed.dart';
 
 void main() {
   late AppDatabase db;
@@ -107,5 +108,31 @@ void main() {
       ]),
       'a,b\r\n"x,y",\r\n"say ""hi""","l1\nl2"',
     );
+  });
+
+  test('clearPlanOverrides deactivates active rows and keeps them', () async {
+    for (final (kind, active) in [('kcal', true), ('steps', true), ('kcal', false)]) {
+      await db.into(db.planOverride).insert(
+          PlanOverrideCompanion.insert(date: '2026-12-20', kind: kind, delta: -100, active: Value(active)));
+    }
+    expect(await db.clearPlanOverrides(), 2);
+    final rows = await db.select(db.planOverride).get();
+    expect(rows, hasLength(3));
+    expect(rows.any((r) => r.active), isFalse);
+    expect(await db.clearPlanOverrides(), 0);
+  });
+
+  test('seedDebugData fills 28 days, enough weigh-ins for a check-in, and re-seeding does not duplicate', () async {
+    final today = DateTime.utc(2027, 1, 4);
+    await seedDebugData(db, today);
+    await seedDebugData(db, today);
+    final daily = await db.select(db.dailyLog).get();
+    expect(daily, hasLength(28));
+    expect(daily.map((d) => d.date).reduce((a, b) => a.compareTo(b) < 0 ? a : b), '2026-12-07');
+    expect(daily.map((d) => d.date).reduce((a, b) => a.compareTo(b) > 0 ? a : b), '2027-01-03');
+    expect(daily.every((d) => d.weightKg != null), isTrue);
+    expect(await db.select(db.workoutSession).get(), hasLength(10)); // days 0,3,..,27
+    expect(await db.select(db.setLog).get(), hasLength(30));
+    expect(await db.select(db.measurement).get(), hasLength(2));
   });
 }

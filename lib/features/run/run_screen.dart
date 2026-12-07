@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../app/providers.dart';
 import '../../data/database.dart';
@@ -23,9 +24,10 @@ const runLogType = {
 /// Interval timer + manual entry (SPEC §7 Run). Segments come from [runSegments];
 /// without any it is a plain stopwatch.
 class RunScreen extends ConsumerStatefulWidget {
-  const RunScreen({super.key, required this.kind, required this.description});
+  const RunScreen({super.key, required this.kind, required this.description, this.orSport = false});
   final RunKind kind;
   final String description;
+  final bool orSport; // LONG_RUN_OR_SPORT: offer a sport instead of the run
 
   @override
   ConsumerState<RunScreen> createState() => _RunScreenState();
@@ -33,8 +35,9 @@ class RunScreen extends ConsumerStatefulWidget {
 
 class _RunScreenState extends ConsumerState<RunScreen> {
   late final segments = runSegments(widget.description);
-  // Stopwatch is monotonic and keeps counting while the screen is off.
-  // shortcut: no foreground service, so the segment cue only fires while the app is alive.
+  // shortcut: a wake lock keeps the screen on while timing instead of a foreground service,
+  // so cues stop if the user locks the phone; upgrade if that bites on real runs.
+  bool _sport = false;
   final _total = Stopwatch();
   final _segment = Stopwatch();
   Timer? _ticker;
@@ -46,6 +49,7 @@ class _RunScreenState extends ConsumerState<RunScreen> {
 
   @override
   void dispose() {
+    _keepAwake(false);
     _ticker?.cancel();
     _distance.dispose();
     _minutes.dispose();
@@ -60,7 +64,12 @@ class _RunScreenState extends ConsumerState<RunScreen> {
     return s == null ? null : s - _segment.elapsed.inSeconds;
   }
 
+  // A failed wake lock only costs the screen-on convenience, so it never blocks the timer.
+  void _keepAwake(bool on) =>
+      WakelockPlus.toggle(enable: on).catchError((Object e) => debugPrint('Wake lock: $e'));
+
   void _toggle() {
+    _keepAwake(!_total.isRunning);
     if (_total.isRunning) {
       _total.stop();
       _segment.stop();
@@ -91,6 +100,7 @@ class _RunScreenState extends ConsumerState<RunScreen> {
     _segment.reset();
     _index++;
     if (_done) {
+      _keepAwake(false);
       _total.stop();
       _segment.stop();
       _ticker?.cancel();
@@ -103,6 +113,18 @@ class _RunScreenState extends ConsumerState<RunScreen> {
   String _clock(int seconds) {
     final s = seconds.abs();
     return '${seconds < 0 ? '-' : ''}${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _saveSport() async {
+    final minutes = int.tryParse(_minutes.text);
+    if (minutes == null || minutes <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter the minutes played')));
+      return;
+    }
+    final db = ref.read(databaseProvider);
+    await db.into(db.activityLog).insert(
+        ActivityLogCompanion.insert(date: dateKey(ref.read(todayProvider)), type: 'sport', minutes: Value(minutes)));
+    if (mounted) Navigator.of(context).pop();
   }
 
   Future<void> _save() async {
@@ -124,6 +146,17 @@ class _RunScreenState extends ConsumerState<RunScreen> {
     if (mounted) Navigator.of(context).pop();
   }
 
+  List<Widget> _sportForm(TextTheme text) => [
+        Text('Log sport', style: text.titleMedium),
+        TextField(
+          controller: _minutes,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(labelText: 'Minutes played'),
+        ),
+        const SizedBox(height: 16),
+        FilledButton(onPressed: _saveSport, child: const Text('Save sport')),
+      ];
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -136,6 +169,19 @@ class _RunScreenState extends ConsumerState<RunScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Run')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
+        if (widget.orSport)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: false, label: Text('Run'), icon: Icon(Icons.directions_run)),
+                ButtonSegment(value: true, label: Text('Sport'), icon: Icon(Icons.sports_soccer)),
+              ],
+              selected: {_sport},
+              onSelectionChanged: (v) => setState(() => _sport = v.first),
+            ),
+          ),
+        if (_sport) ..._sportForm(text) else ...[
         Text(widget.description, style: text.titleMedium),
         const SizedBox(height: 24),
         Center(child: Text(current, style: text.headlineSmall)),
@@ -184,6 +230,7 @@ class _RunScreenState extends ConsumerState<RunScreen> {
         TextField(controller: _notes, decoration: const InputDecoration(labelText: 'Notes')),
         const SizedBox(height: 16),
         FilledButton(onPressed: _save, child: const Text('Save run')),
+        ],
       ]),
     );
   }

@@ -14,6 +14,8 @@ import '../../app/app.dart';
 import '../../app/providers.dart';
 import '../../core/clock.dart';
 import '../../data/database.dart';
+import '../../data/debug_seed.dart';
+import '../../engine/plan_clock.dart';
 import '../../engine/reminders.dart';
 import '../../notifications/notifications.dart';
 import '../../plan/plan.dart';
@@ -126,8 +128,19 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: const Text('All tables as JSON + one CSV per table'),
             onTap: () => _export(context, ref),
           ),
+          ListTile(
+            leading: const Icon(Icons.undo),
+            title: const Text('Clear plan overrides'),
+            subtitle: const Text('Undo accepted check-in adjustments (kcal, steps)'),
+            onTap: () => _clearOverrides(context, ref),
+          ),
           if (kDebugMode) ...[
             ListTile(title: Text('Debug', style: header)),
+            ListTile(
+              title: const Text('Seed 28 days of fake data'),
+              subtitle: const Text('Overwrites daily logs for the 28 days before the current date'),
+              onTap: () => _seed(context, ref, plan),
+            ),
             ListTile(
               title: const Text('Simulated date'),
               subtitle: Text(simulated == null ? 'Off (real date)' : DateFormat('yyyy-MM-dd').format(simulated)),
@@ -155,6 +168,32 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+Future<void> _clearOverrides(BuildContext context, WidgetRef ref) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Clear plan overrides?'),
+      content: const Text('Calorie and step targets go back to the plan. Your logs and past check-ins are kept.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Clear')),
+      ],
+    ),
+  );
+  if (ok != true) return;
+  final n = await ref.read(databaseProvider).clearPlanOverrides();
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(n == 0 ? 'No overrides were active' : 'Cleared $n override(s)')));
+  }
+}
+
+Future<void> _seed(BuildContext context, WidgetRef ref, Plan plan) async {
+  final today = ref.read(todayProvider);
+  final day = planDay(plan, today);
+  await seedDebugData(ref.read(databaseProvider), today, phase: day.phase?.id ?? 1, week: day.week);
+  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Seeded 28 days')));
 }
 
 Future<void> _importPlan(BuildContext context, WidgetRef ref, Plan current) async {

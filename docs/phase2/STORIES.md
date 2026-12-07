@@ -16,14 +16,14 @@ Derived from `docs/phase2/00_INDEX.md` and feature files 01–09 (file numbers i
 ### US-24 Finish Phase 1
 **As** the user, **I want** the leftover Phase 1 gaps closed, **so that** Phase 2 builds on a complete, releasable app.
 
-Phone test: release APK installs over the debug build without losing data. Saturday in week 3: the run card offers "Long run" or "Sport"; picking a sport logs it. Run-walk cues still sound with the screen off. Settings → Clear overrides removes accepted adjustments after confirmation. Walk through SPEC §13 and §14 on the phone.
+Phone test: export data, uninstall the debug build, install the release APK (see `docs/RELEASE.md`; a different signing key cannot update in place). Saturday in week 3: the run card has a Run / Sport switch; Sport + minutes logs to `activity_log`. During a run-walk the screen stays on and cues keep sounding. Settings → Clear plan overrides asks to confirm, then Today's kcal target returns to the plan. Walk through SPEC §13 and §14 on the phone.
 
 Tasks
-- [ ] Release signing config (keystore outside the repo, `key.properties` git-ignored) and `flutter build apk --release` [US-23].
-- [ ] Settings → "Clear plan overrides" with a confirm dialog; deletes `plan_override` rows only [US-21].
-- [ ] `LONG_RUN_OR_SPORT` picker on Today's run card; sport choice writes `activity_log` (first writer of that table) [US-20].
-- [ ] `wakelock_plus` during the run timer so cues fire with the screen off [US-20].
-- [ ] Debug-only seeder (Settings → Debug): ~28 days of daily logs, sessions and a measurement, so check-in and Progress can be tested [US-17].
+- [x] Release signing config (keystore outside the repo, `key.properties` git-ignored) and `flutter build apk --release` [US-23]. _Verified with a throwaway keystore; real keystore is yours to create (`docs/RELEASE.md`)._
+- [x] Settings → "Clear plan overrides" with a confirm dialog; sets `plan_override.active = false`, rows kept for history and export [US-21].
+- [x] `LONG_RUN_OR_SPORT` Run / Sport switch on the run screen; sport + minutes writes `activity_log` (first writer of that table). The sport's name is not stored (table has no column) [US-20].
+- [x] `wakelock_plus` during the run timer: keeps the screen on while timing. Cues still stop if the phone is locked (no foreground service) [US-20].
+- [x] Debug-only seeder (Settings → Debug): 28 days of daily logs, goblet-squat sessions and two waist measurements, so check-in and Progress can be tested [US-17].
 - [ ] User: SPEC §13/§14 phone walkthrough; record results under M5 in `docs/USER_STORIES.md`.
 
 ---

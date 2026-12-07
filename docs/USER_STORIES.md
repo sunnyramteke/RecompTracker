@@ -254,7 +254,7 @@ Tasks
 - [x] Boundary tests at −1.5, −1.0, −0.6, −0.4 and the ≥ 10 weigh-ins gate [§13].
 - [x] 1,700 kcal floor → "talk to your doctor" [§5.6].
 - [x] Wizard UI; writes `measurement`, `performance_test`, `photo_summary`, `checkin`, `plan_override`.
-- [ ] Debug seeder for ~28 days of fake data (debug builds only). _Not built; carried to Phase 2 (P2-00)._
+- [ ] Debug seeder for ~28 days of fake data (debug builds only). _Done in US-24._
 
 ### US-18 Share the check-in report
 **As** the user, **I want** one tap to generate the report text, **so that** I can send it to my coach or an AI.
@@ -286,9 +286,9 @@ _Reviewed 2026-12-07: `flutter analyze` clean, `flutter test` 104/104 pass. Open
 Phone test: phase 1 run-walk plays a vibration or sound cue at each segment; works with the screen off; manual distance and time entry saved to `run_log`. Saturday picker offers long run or sport; test week shows the 5 km time trial.
 
 Tasks
-- [ ] Segment parser for run-walk and interval entries; timer with audio/vibration and foreground service or wakelock. _Parser, timer and cues done; no wakelock/foreground service, so cues may stop with the screen off. Carried to P2-00._
+- [ ] Segment parser for run-walk and interval entries; timer with audio/vibration and foreground service or wakelock. _Done in US-24 (wake lock keeps the screen on; no foreground service)._
 - [x] Manual entry form; `run_log` and `activity_log` writes.
-- [ ] `LONG_RUN_OR_SPORT` picker. _Today only shows "or a sport"; no picker, `activity_log` never written. Carried to P2-00._
+- [ ] `LONG_RUN_OR_SPORT` picker. _Done in US-24._
 
 ### US-21 Replace the plan with a newer one
 **As** the user, **I want** to import a new `plan.json`, **so that** the plan can change without losing logs.
@@ -298,7 +298,7 @@ Phone test: import a file with higher `meta.version`: Today updates immediately 
 Tasks
 - [x] File picker; validation per §10 step 2; save to the documents folder.
 - [x] Hot-swap the plan provider; never touch the DB; overrides stay unless cleared.
-- [ ] Setting to clear overrides. _Not built. Carried to P2-00._
+- [ ] Setting to clear overrides. _Done in US-24._
 
 ### US-22 Export my data
 **As** the user, **I want** to export everything, **so that** I have a backup and data for check-ins.
@@ -317,7 +317,7 @@ Phone test: dark mode, large font size, and a full day of use at the simulated d
 Tasks
 - [ ] Empty/loading/error states on every screen. _App-level only. Folded into Phase 2 design system (08)._
 - [x] "Stop and call doctor" reachable from Today in every state [§14].
-- [ ] Release signing and `flutter build apk --release`. _Still debug-signed. Carried to P2-00._
+- [ ] Release signing and `flutter build apk --release`. _Done in US-24._
 - [ ] Final walk through §13 and §14 on the phone. _Needs the user on a device. Carried to P2-00._
 
 ---

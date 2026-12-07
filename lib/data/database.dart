@@ -273,6 +273,10 @@ class AppDatabase extends _$AppDatabase {
     return bySession.values.take(limit).toList();
   }
 
+  /// Deactivates every accepted adjustment (rows stay for history and export). Returns how many changed.
+  Future<int> clearPlanOverrides() =>
+      (update(planOverride)..where((t) => t.active.equals(true))).write(const PlanOverrideCompanion(active: Value(false)));
+
   // ---- export (SPEC §11) ----
   /// Every table's rows as stored (SQL column names; bools 0/1, timestamps unix seconds).
   Future<Map<String, List<Map<String, Object?>>>> exportAll() async => {
