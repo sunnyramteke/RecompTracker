@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -9,6 +10,7 @@ import '../data/database.dart';
 import '../engine/progression.dart';
 import '../plan/plan.dart';
 import '../plan/plan_loader.dart';
+import '../ui/theme/theme_mode.dart';
 
 part 'providers.g.dart';
 
@@ -69,6 +71,14 @@ const kCableStep = 'cable_step';
 const kBetaBlocker = 'beta_blocker';
 const kRack = 'rack_available';
 const kClassNights = 'class_nights'; // csv Mon..Sun
+
+/// shortcut: re-evaluated on settings change and app resume (todayProvider), not by a timer;
+/// an app left open across 20:00 flips at its next resume.
+@riverpod
+ThemeMode themeMode(Ref ref) {
+  ref.watch(todayProvider);
+  return themeModeFor(ref.watch(appSettingsProvider)[kThemeMode], ref.watch(clockProvider).now());
+}
 
 /// Ids of supplements whose Settings condition switch is on.
 @riverpod

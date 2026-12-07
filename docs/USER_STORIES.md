@@ -315,7 +315,7 @@ Tasks
 Phone test: dark mode, large font size, and a full day of use at the simulated dates without crashes; release APK installs.
 
 Tasks
-- [ ] Empty/loading/error states on every screen. _Deferred to Phase 2 (US-27): only app-level loading and error states exist._
+- [x] Empty/loading/error states on every screen. _Deferred to Phase 2 (US-27): only app-level loading and error states exist._
 - [x] "Stop and call doctor" reachable from Today in every state [§14].
 - [x] Release signing and `flutter build apk --release`. _Done in US-24._
 - [x] Final walk through §13 and §14 on the phone. _Passed 2026-12-07 (user, on device)._

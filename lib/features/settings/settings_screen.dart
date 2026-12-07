@@ -20,6 +20,7 @@ import '../../engine/reminders.dart';
 import '../../notifications/notifications.dart';
 import '../../plan/plan.dart';
 import '../../plan/plan_loader.dart';
+import '../../ui/theme/theme_mode.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -48,6 +49,15 @@ class SettingsScreen extends ConsumerWidget {
       body: PlanBuilder(
         builder: (context, plan) => ListView(children: [
           const ListTile(leading: Icon(Icons.info_outline), title: Text(disclaimer)),
+          ListTile(
+            title: const Text('Theme'),
+            subtitle: const Text('Auto = dark from 20:00 to 06:00'),
+            trailing: DropdownButton<String>(
+              value: themeModes.contains(settings[kThemeMode]) ? settings[kThemeMode] : 'system',
+              onChanged: (v) => put(kThemeMode, v!),
+              items: [for (final m in themeModes) DropdownMenuItem(value: m, child: Text(m))],
+            ),
+          ),
           ListTile(title: Text('Equipment', style: header)),
           field('Dumbbell sizes, kg (comma separated)', kDumbbells, eq.dumbbells.join(', ')),
           field('Cable stack step, kg', kCableStep, '${eq.cableStep}'),

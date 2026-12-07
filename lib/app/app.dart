@@ -14,6 +14,7 @@ import '../features/today/today_screen.dart';
 import '../features/workout/workout_player.dart';
 import '../notifications/notifications.dart';
 import '../plan/plan.dart';
+import '../ui/theme/app_theme.dart';
 import 'providers.dart';
 
 const disclaimer = 'This app follows a general plan and does not replace your doctor.';
@@ -70,19 +71,17 @@ final router = GoRouter(
   ],
 );
 
-class RecompApp extends StatelessWidget {
+class RecompApp extends ConsumerWidget {
   const RecompApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    ThemeData theme(Brightness b) => ThemeData(colorSchemeSeed: Colors.teal, brightness: b);
-    return MaterialApp.router(
-      title: 'Recomp Tracker',
-      theme: theme(Brightness.light),
-      darkTheme: theme(Brightness.dark),
-      routerConfig: router,
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
+        title: 'Recomp Tracker',
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        themeMode: ref.watch(themeModeProvider),
+        routerConfig: router,
+      );
 }
 
 class AppShell extends ConsumerStatefulWidget {

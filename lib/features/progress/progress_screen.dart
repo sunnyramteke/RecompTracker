@@ -9,6 +9,7 @@ import '../../core/clock.dart';
 import '../../engine/checkin.dart';
 import '../../engine/plan_clock.dart';
 import '../../plan/plan.dart';
+import '../../ui/theme/app_theme.dart';
 
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key});
@@ -50,24 +51,26 @@ class _Progress extends ConsumerWidget {
     final latestWeight = daily.where((d) => d.weightKg != null).lastOrNull?.weightKg;
     final hrs = {for (final d in daily) if (d.wakingHr != null) d.date: d.wakingHr!.toDouble()};
     final milestone = nextMilestone(plan.milestones, week);
+    final primary = Theme.of(context).colorScheme.primary;
+    final palette = _palette(context);
 
     return ListView(padding: const EdgeInsets.all(12), children: [
       _Chart('Weight (kg) — daily and 7-day average', [
-        _Line(spots(weights.entries, (e) => e.key, (e) => e.value), Colors.grey, dots: true),
+        _Line(spots(weights.entries, (e) => e.key, (e) => e.value), Theme.of(context).colorScheme.outline, dots: true),
         _Line([
           for (final e in weights.entries)
             if (windowMean(weights, parseDate(e.key), days: 7, min: 1) case final m?) FlSpot(x(e.key), m),
-        ], Colors.teal),
+        ], primary),
       ]),
-      _Chart('Waist (cm)', [_Line(spots(ms, (m) => m.date, (m) => m.waistCm), Colors.teal, dots: true)]),
+      _Chart('Waist (cm)', [_Line(spots(ms, (m) => m.date, (m) => m.waistCm), primary, dots: true)]),
       _Chart('Estimated 1RM (kg)', [
-        for (final (i, id) in mainLifts.indexed) _Line(lifts[id]!, _palette[i], dots: true),
+        for (final (i, id) in mainLifts.indexed) _Line(lifts[id]!, palette[i], dots: true),
       ], legend: const ['Squat', 'Deadlift', 'Bench']),
       _Chart('Pull-ups (best reps)', [
-        _Line([for (final e in pullups.entries) FlSpot(x(e.key), e.value.toDouble())], Colors.teal, dots: true),
+        _Line([for (final e in pullups.entries) FlSpot(x(e.key), e.value.toDouble())], primary, dots: true),
       ]),
-      _Chart('5 km time (min)', [_Line(spots(tests, (t) => t.date, (t) => t.fiveKMin), Colors.teal, dots: true)]),
-      _Chart('Cigarettes per day', [_Line(spots(daily, (d) => d.date, (d) => d.cigarettes), Colors.teal, dots: true)]),
+      _Chart('5 km time (min)', [_Line(spots(tests, (t) => t.date, (t) => t.fiveKMin), primary, dots: true)]),
+      _Chart('Cigarettes per day', [_Line(spots(daily, (d) => d.date, (d) => d.cigarettes), primary, dots: true)]),
       if (milestone != null)
         _Milestones(
           milestone['week'] as num,
@@ -85,7 +88,8 @@ class _Progress extends ConsumerWidget {
   }
 }
 
-const _palette = [Colors.teal, Colors.orange, Colors.indigo];
+List<Color> _palette(BuildContext context) =>
+    [Theme.of(context).colorScheme.primary, context.accents.food, context.accents.training];
 
 class _Line {
   const _Line(this.spots, this.color, {this.dots = false});
@@ -111,7 +115,7 @@ class _Chart extends StatelessWidget {
           Text(title, style: Theme.of(context).textTheme.titleSmall),
           if (legend != null)
             Wrap(spacing: 12, children: [
-              for (final (i, l) in legend!.indexed) Text(l, style: TextStyle(color: _palette[i], fontSize: 12)),
+              for (final (i, l) in legend!.indexed) Text(l, style: TextStyle(color: _palette(context)[i], fontSize: 12)),
             ]),
           const SizedBox(height: 8),
           SizedBox(
@@ -155,8 +159,8 @@ class _Milestones extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     Color of(MilestoneStatus s) => switch (s) {
-          MilestoneStatus.met => Colors.green,
-          MilestoneStatus.close => Colors.orange,
+          MilestoneStatus.met => context.accents.success,
+          MilestoneStatus.close => context.accents.warning,
           MilestoneStatus.behind => colors.error,
           MilestoneStatus.unknown => colors.outline,
         };

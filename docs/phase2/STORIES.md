@@ -36,19 +36,19 @@ Tasks
 Phone test: switch the system between light and dark: every screen follows; after 20:00 the app goes dark when "Theme: auto" is set. Numbers don't jiggle as they change (tabular figures).
 
 Tasks
-- [ ] `lib/ui/theme/`: `ColorScheme.fromSeed(#2E7D6B)`, `AppAccents` `ThemeExtension` (training, food, habits, success, warning, danger) for both themes [08 Theme].
-- [ ] Type scale from the table; tabular figures helper; `AppSpace` constants; radii and tonal surfaces [08 Typography, Spacing].
-- [ ] Theme setting: system / light / dark / auto-after-20:00.
-- [ ] Remove hard-coded colours outside `lib/ui/theme/` (replace the Phase 1 `Colors.teal` seed).
+- [x] `lib/ui/theme/`: `ColorScheme.fromSeed(#2E7D6B)`, `AppAccents` `ThemeExtension` (training, food, habits, success, warning, danger) for both themes [08 Theme].
+- [x] Type scale from the table; tabular figures helper; `AppSpace` constants; radii and tonal surfaces [08 Typography, Spacing].
+- [x] Theme setting: system / light / dark / auto-after-20:00. _Auto = dark 20:00–06:00 IST, else system; re-evaluated on settings change and app resume, not by a timer._
+- [x] Remove hard-coded colours outside `lib/ui/theme/` (replace the Phase 1 `Colors.teal` seed).
 
 ### US-26 Component kit
 **As** the developer, **I want** shared components with golden tests, **so that** every Phase 2 screen is built from the same tested pieces.
 
 Tasks
-- [ ] `lib/ui/`: `AppCard`, `NextUpCard`, `RingStat`, `Stepper` (long-press repeat), `SetRow`, `RestTimerBar`, `BadgeChip`, `StepList`, `EmptyState`, `StopCard`. `ImageFlip` arrives in US-29 [08 Components].
-- [ ] Motion constants (150/250/400 ms, `easeOutCubic`); skip non-essential motion when `MediaQuery.disableAnimations` (widget test) [08 Motion].
-- [ ] `AppHaptics` for the four events in the haptics table [08 Haptics].
-- [ ] Golden test per component in both themes.
+- [x] `lib/ui/`: `AppCard`, `NextUpCard`, `RingStat`, `Stepper` (long-press repeat), `SetRow`, `RestTimerBar`, `BadgeChip`, `StepList`, `EmptyState`, `StopCard`. `ImageFlip` arrives in US-29 [08 Components].
+- [x] Motion constants (150/250/400 ms, `easeOutCubic`); skip non-essential motion when `MediaQuery.disableAnimations` (widget test) [08 Motion].
+- [x] `AppHaptics` for the four events in the haptics table [08 Haptics].
+- [x] Golden test per component in both themes.
 
 ### US-27 Five-tab navigation and screen states
 **As** the user, **I want** Today · Train · Food · Progress · More tabs, **so that** I always know where things are.

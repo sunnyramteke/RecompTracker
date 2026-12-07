@@ -107,23 +107,20 @@ abstract class _$SimulatedDate extends $Notifier<DateTime?> {
   }
 }
 
-/// Today's plan date in Asia/Kolkata.
-// shortcut: computed when first read, so it does not roll over at midnight while
-// the app stays open; add a resume/midnight invalidate when M3 notifications land.
+/// Today's plan date in Asia/Kolkata. The app shell invalidates it on resume, so
+/// the date rolls over when the app comes back to the foreground.
 
 @ProviderFor(today)
 final todayProvider = TodayProvider._();
 
-/// Today's plan date in Asia/Kolkata.
-// shortcut: computed when first read, so it does not roll over at midnight while
-// the app stays open; add a resume/midnight invalidate when M3 notifications land.
+/// Today's plan date in Asia/Kolkata. The app shell invalidates it on resume, so
+/// the date rolls over when the app comes back to the foreground.
 
 final class TodayProvider
     extends $FunctionalProvider<DateTime, DateTime, DateTime>
     with $Provider<DateTime> {
-  /// Today's plan date in Asia/Kolkata.
-  // shortcut: computed when first read, so it does not roll over at midnight while
-  // the app stays open; add a resume/midnight invalidate when M3 notifications land.
+  /// Today's plan date in Asia/Kolkata. The app shell invalidates it on resume, so
+  /// the date rolls over when the app comes back to the foreground.
   TodayProvider._()
     : super(
         from: null,
@@ -347,6 +344,55 @@ abstract class _$AppSettings extends $Notifier<Map<String, String>> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// shortcut: re-evaluated on settings change and app resume (todayProvider), not by a timer;
+/// an app left open across 20:00 flips at its next resume.
+
+@ProviderFor(themeMode)
+final themeModeProvider = ThemeModeProvider._();
+
+/// shortcut: re-evaluated on settings change and app resume (todayProvider), not by a timer;
+/// an app left open across 20:00 flips at its next resume.
+
+final class ThemeModeProvider
+    extends $FunctionalProvider<ThemeMode, ThemeMode, ThemeMode>
+    with $Provider<ThemeMode> {
+  /// shortcut: re-evaluated on settings change and app resume (todayProvider), not by a timer;
+  /// an app left open across 20:00 flips at its next resume.
+  ThemeModeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'themeModeProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$themeModeHash();
+
+  @$internal
+  @override
+  $ProviderElement<ThemeMode> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ThemeMode create(Ref ref) {
+    return themeMode(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ThemeMode value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ThemeMode>(value),
+    );
+  }
+}
+
+String _$themeModeHash() => r'fa4d2f87209a6e734c2fd2826729e0fea8b9d336';
 
 /// Ids of supplements whose Settings condition switch is on.
 
