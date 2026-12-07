@@ -30,8 +30,8 @@ Flutter (stable), Riverpod with codegen, Drift, freezed + json_serializable, go_
 
 ## Current milestone
 
-Phase 1 (M1–M5, SPEC §12): done, except the SPEC §13/§14 phone walkthrough (last task of US-24).
-Phase 2: US-24 code done; next story US-25.
+Phase 1 (M1–M5, SPEC §12): complete (2026-12-07).
+Phase 2: US-24 done; next story US-25.
 
 - `docs/phase2/00_INDEX.md` — Phase 2 feature specs; build in the order listed there.
 - `docs/phase2/STORIES.md` — Phase 2 stories and tasks (US-24 onward); tick tasks as they land.

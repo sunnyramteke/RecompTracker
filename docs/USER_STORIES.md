@@ -318,7 +318,7 @@ Tasks
 - [ ] Empty/loading/error states on every screen. _App-level only. Folded into Phase 2 design system (08)._
 - [x] "Stop and call doctor" reachable from Today in every state [§14].
 - [ ] Release signing and `flutter build apk --release`. _Done in US-24._
-- [ ] Final walk through §13 and §14 on the phone. _Needs the user on a device. Carried to P2-00._
+- [x] Final walk through §13 and §14 on the phone. _Passed 2026-12-07 (user, on device)._
 
 ---
 

@@ -24,7 +24,7 @@ Tasks
 - [x] `LONG_RUN_OR_SPORT` Run / Sport switch on the run screen; sport + minutes writes `activity_log` (first writer of that table). The sport's name is not stored (table has no column) [US-20].
 - [x] `wakelock_plus` during the run timer: keeps the screen on while timing. Cues still stop if the phone is locked (no foreground service) [US-20].
 - [x] Debug-only seeder (Settings → Debug): 28 days of daily logs, goblet-squat sessions and two waist measurements, so check-in and Progress can be tested [US-17].
-- [ ] User: SPEC §13/§14 phone walkthrough; record results under M5 in `docs/USER_STORIES.md`.
+- [x] User: SPEC §13/§14 phone walkthrough; passed 2026-12-07, recorded under M5 in `docs/USER_STORIES.md`.
 
 ---
 
