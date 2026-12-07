@@ -18,7 +18,9 @@ import '../../plan/plan.dart';
 import '../../ui/ui.dart';
 import '../exercise/exercise_guide.dart';
 import '../exercise/exercise_library_screen.dart';
+import '../habits/sleep_fields.dart';
 import '../meals/meals_screen.dart';
+import '../progress/weekly_summary_card.dart';
 import 'smoking_card.dart';
 
 // Built once: intl formatters parse their pattern on construction.
@@ -122,8 +124,10 @@ class _Today extends ConsumerWidget {
             'Photo analysis due — paste the PHOTO_SUMMARY line at check-in',
           ),
         const _ResumeCard(),
+        const WeeklySummaryTodayCard(),
         _DoctorCard(supplements),
         ReadinessCard(key, light: lightDay),
+        SleepFields(key),
         Align(
           alignment: Alignment.centerRight,
           child: TextButton.icon(

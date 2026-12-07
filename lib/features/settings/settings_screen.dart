@@ -21,6 +21,8 @@ import '../../notifications/notifications.dart';
 import '../../plan/plan.dart';
 import '../../plan/plan_loader.dart';
 import '../../ui/theme/theme_mode.dart';
+import '../habits/habit_settings.dart';
+import '../habits/smoking_settings.dart';
 import '../workout/workout_summary.dart' show fmtKg;
 
 class SettingsScreen extends ConsumerWidget {
@@ -150,6 +152,8 @@ class SettingsScreen extends ConsumerWidget {
                   child: const Text('Re-enable'),
                 ),
               ),
+            const SmokingSettingsSection(),
+            const HabitSettingsSection(),
             ListTile(title: Text('Reminder times', style: header)),
             for (final MapEntry(key: id, value: fallback)
                 in defaultReminderTimes.entries)

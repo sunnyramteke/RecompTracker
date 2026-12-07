@@ -121,6 +121,28 @@ class $DailyLogTable extends DailyLog
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _bedtimeMeta = const VerificationMeta(
+    'bedtime',
+  );
+  @override
+  late final GeneratedColumn<String> bedtime = GeneratedColumn<String>(
+    'bedtime',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _wakeTimeMeta = const VerificationMeta(
+    'wakeTime',
+  );
+  @override
+  late final GeneratedColumn<String> wakeTime = GeneratedColumn<String>(
+    'wake_time',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     date,
@@ -134,6 +156,8 @@ class $DailyLogTable extends DailyLog
     kcal,
     energy_1_10,
     notes,
+    bedtime,
+    wakeTime,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -218,6 +242,18 @@ class $DailyLogTable extends DailyLog
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
+    if (data.containsKey('bedtime')) {
+      context.handle(
+        _bedtimeMeta,
+        bedtime.isAcceptableOrUnknown(data['bedtime']!, _bedtimeMeta),
+      );
+    }
+    if (data.containsKey('wake_time')) {
+      context.handle(
+        _wakeTimeMeta,
+        wakeTime.isAcceptableOrUnknown(data['wake_time']!, _wakeTimeMeta),
+      );
+    }
     return context;
   }
 
@@ -271,6 +307,14 @@ class $DailyLogTable extends DailyLog
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       ),
+      bedtime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bedtime'],
+      ),
+      wakeTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}wake_time'],
+      ),
     );
   }
 
@@ -292,6 +336,8 @@ class DailyLogData extends DataClass implements Insertable<DailyLogData> {
   final int? kcal;
   final int? energy_1_10;
   final String? notes;
+  final String? bedtime;
+  final String? wakeTime;
   const DailyLogData({
     required this.date,
     this.weightKg,
@@ -304,6 +350,8 @@ class DailyLogData extends DataClass implements Insertable<DailyLogData> {
     this.kcal,
     this.energy_1_10,
     this.notes,
+    this.bedtime,
+    this.wakeTime,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -339,6 +387,12 @@ class DailyLogData extends DataClass implements Insertable<DailyLogData> {
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
     }
+    if (!nullToAbsent || bedtime != null) {
+      map['bedtime'] = Variable<String>(bedtime);
+    }
+    if (!nullToAbsent || wakeTime != null) {
+      map['wake_time'] = Variable<String>(wakeTime);
+    }
     return map;
   }
 
@@ -373,6 +427,12 @@ class DailyLogData extends DataClass implements Insertable<DailyLogData> {
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
+      bedtime: bedtime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bedtime),
+      wakeTime: wakeTime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(wakeTime),
     );
   }
 
@@ -393,6 +453,8 @@ class DailyLogData extends DataClass implements Insertable<DailyLogData> {
       kcal: serializer.fromJson<int?>(json['kcal']),
       energy_1_10: serializer.fromJson<int?>(json['energy_1_10']),
       notes: serializer.fromJson<String?>(json['notes']),
+      bedtime: serializer.fromJson<String?>(json['bedtime']),
+      wakeTime: serializer.fromJson<String?>(json['wakeTime']),
     );
   }
   @override
@@ -410,6 +472,8 @@ class DailyLogData extends DataClass implements Insertable<DailyLogData> {
       'kcal': serializer.toJson<int?>(kcal),
       'energy_1_10': serializer.toJson<int?>(energy_1_10),
       'notes': serializer.toJson<String?>(notes),
+      'bedtime': serializer.toJson<String?>(bedtime),
+      'wakeTime': serializer.toJson<String?>(wakeTime),
     };
   }
 
@@ -425,6 +489,8 @@ class DailyLogData extends DataClass implements Insertable<DailyLogData> {
     Value<int?> kcal = const Value.absent(),
     Value<int?> energy_1_10 = const Value.absent(),
     Value<String?> notes = const Value.absent(),
+    Value<String?> bedtime = const Value.absent(),
+    Value<String?> wakeTime = const Value.absent(),
   }) => DailyLogData(
     date: date ?? this.date,
     weightKg: weightKg.present ? weightKg.value : this.weightKg,
@@ -437,6 +503,8 @@ class DailyLogData extends DataClass implements Insertable<DailyLogData> {
     kcal: kcal.present ? kcal.value : this.kcal,
     energy_1_10: energy_1_10.present ? energy_1_10.value : this.energy_1_10,
     notes: notes.present ? notes.value : this.notes,
+    bedtime: bedtime.present ? bedtime.value : this.bedtime,
+    wakeTime: wakeTime.present ? wakeTime.value : this.wakeTime,
   );
   DailyLogData copyWithCompanion(DailyLogCompanion data) {
     return DailyLogData(
@@ -457,6 +525,8 @@ class DailyLogData extends DataClass implements Insertable<DailyLogData> {
           ? data.energy_1_10.value
           : this.energy_1_10,
       notes: data.notes.present ? data.notes.value : this.notes,
+      bedtime: data.bedtime.present ? data.bedtime.value : this.bedtime,
+      wakeTime: data.wakeTime.present ? data.wakeTime.value : this.wakeTime,
     );
   }
 
@@ -473,7 +543,9 @@ class DailyLogData extends DataClass implements Insertable<DailyLogData> {
           ..write('proteinHit: $proteinHit, ')
           ..write('kcal: $kcal, ')
           ..write('energy_1_10: $energy_1_10, ')
-          ..write('notes: $notes')
+          ..write('notes: $notes, ')
+          ..write('bedtime: $bedtime, ')
+          ..write('wakeTime: $wakeTime')
           ..write(')'))
         .toString();
   }
@@ -491,6 +563,8 @@ class DailyLogData extends DataClass implements Insertable<DailyLogData> {
     kcal,
     energy_1_10,
     notes,
+    bedtime,
+    wakeTime,
   );
   @override
   bool operator ==(Object other) =>
@@ -506,7 +580,9 @@ class DailyLogData extends DataClass implements Insertable<DailyLogData> {
           other.proteinHit == this.proteinHit &&
           other.kcal == this.kcal &&
           other.energy_1_10 == this.energy_1_10 &&
-          other.notes == this.notes);
+          other.notes == this.notes &&
+          other.bedtime == this.bedtime &&
+          other.wakeTime == this.wakeTime);
 }
 
 class DailyLogCompanion extends UpdateCompanion<DailyLogData> {
@@ -521,6 +597,8 @@ class DailyLogCompanion extends UpdateCompanion<DailyLogData> {
   final Value<int?> kcal;
   final Value<int?> energy_1_10;
   final Value<String?> notes;
+  final Value<String?> bedtime;
+  final Value<String?> wakeTime;
   final Value<int> rowid;
   const DailyLogCompanion({
     this.date = const Value.absent(),
@@ -534,6 +612,8 @@ class DailyLogCompanion extends UpdateCompanion<DailyLogData> {
     this.kcal = const Value.absent(),
     this.energy_1_10 = const Value.absent(),
     this.notes = const Value.absent(),
+    this.bedtime = const Value.absent(),
+    this.wakeTime = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   DailyLogCompanion.insert({
@@ -548,6 +628,8 @@ class DailyLogCompanion extends UpdateCompanion<DailyLogData> {
     this.kcal = const Value.absent(),
     this.energy_1_10 = const Value.absent(),
     this.notes = const Value.absent(),
+    this.bedtime = const Value.absent(),
+    this.wakeTime = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : date = Value(date);
   static Insertable<DailyLogData> custom({
@@ -562,6 +644,8 @@ class DailyLogCompanion extends UpdateCompanion<DailyLogData> {
     Expression<int>? kcal,
     Expression<int>? energy_1_10,
     Expression<String>? notes,
+    Expression<String>? bedtime,
+    Expression<String>? wakeTime,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -576,6 +660,8 @@ class DailyLogCompanion extends UpdateCompanion<DailyLogData> {
       if (kcal != null) 'kcal': kcal,
       if (energy_1_10 != null) 'energy_1_10': energy_1_10,
       if (notes != null) 'notes': notes,
+      if (bedtime != null) 'bedtime': bedtime,
+      if (wakeTime != null) 'wake_time': wakeTime,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -592,6 +678,8 @@ class DailyLogCompanion extends UpdateCompanion<DailyLogData> {
     Value<int?>? kcal,
     Value<int?>? energy_1_10,
     Value<String?>? notes,
+    Value<String?>? bedtime,
+    Value<String?>? wakeTime,
     Value<int>? rowid,
   }) {
     return DailyLogCompanion(
@@ -606,6 +694,8 @@ class DailyLogCompanion extends UpdateCompanion<DailyLogData> {
       kcal: kcal ?? this.kcal,
       energy_1_10: energy_1_10 ?? this.energy_1_10,
       notes: notes ?? this.notes,
+      bedtime: bedtime ?? this.bedtime,
+      wakeTime: wakeTime ?? this.wakeTime,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -646,6 +736,12 @@ class DailyLogCompanion extends UpdateCompanion<DailyLogData> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (bedtime.present) {
+      map['bedtime'] = Variable<String>(bedtime.value);
+    }
+    if (wakeTime.present) {
+      map['wake_time'] = Variable<String>(wakeTime.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -666,6 +762,8 @@ class DailyLogCompanion extends UpdateCompanion<DailyLogData> {
           ..write('kcal: $kcal, ')
           ..write('energy_1_10: $energy_1_10, ')
           ..write('notes: $notes, ')
+          ..write('bedtime: $bedtime, ')
+          ..write('wakeTime: $wakeTime, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6827,6 +6925,987 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
   }
 }
 
+class $CigaretteLogTable extends CigaretteLog
+    with TableInfo<$CigaretteLogTable, CigaretteLogData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CigaretteLogTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _triggerMeta = const VerificationMeta(
+    'trigger',
+  );
+  @override
+  late final GeneratedColumn<String> trigger = GeneratedColumn<String>(
+    'trigger',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, date, at, trigger];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cigarette_log';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CigaretteLogData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('trigger')) {
+      context.handle(
+        _triggerMeta,
+        trigger.isAcceptableOrUnknown(data['trigger']!, _triggerMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CigaretteLogData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CigaretteLogData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+      trigger: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trigger'],
+      ),
+    );
+  }
+
+  @override
+  $CigaretteLogTable createAlias(String alias) {
+    return $CigaretteLogTable(attachedDatabase, alias);
+  }
+}
+
+class CigaretteLogData extends DataClass
+    implements Insertable<CigaretteLogData> {
+  final int id;
+  final String date;
+  final DateTime at;
+  final String? trigger;
+  const CigaretteLogData({
+    required this.id,
+    required this.date,
+    required this.at,
+    this.trigger,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['date'] = Variable<String>(date);
+    map['at'] = Variable<DateTime>(at);
+    if (!nullToAbsent || trigger != null) {
+      map['trigger'] = Variable<String>(trigger);
+    }
+    return map;
+  }
+
+  CigaretteLogCompanion toCompanion(bool nullToAbsent) {
+    return CigaretteLogCompanion(
+      id: Value(id),
+      date: Value(date),
+      at: Value(at),
+      trigger: trigger == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trigger),
+    );
+  }
+
+  factory CigaretteLogData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CigaretteLogData(
+      id: serializer.fromJson<int>(json['id']),
+      date: serializer.fromJson<String>(json['date']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      trigger: serializer.fromJson<String?>(json['trigger']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'date': serializer.toJson<String>(date),
+      'at': serializer.toJson<DateTime>(at),
+      'trigger': serializer.toJson<String?>(trigger),
+    };
+  }
+
+  CigaretteLogData copyWith({
+    int? id,
+    String? date,
+    DateTime? at,
+    Value<String?> trigger = const Value.absent(),
+  }) => CigaretteLogData(
+    id: id ?? this.id,
+    date: date ?? this.date,
+    at: at ?? this.at,
+    trigger: trigger.present ? trigger.value : this.trigger,
+  );
+  CigaretteLogData copyWithCompanion(CigaretteLogCompanion data) {
+    return CigaretteLogData(
+      id: data.id.present ? data.id.value : this.id,
+      date: data.date.present ? data.date.value : this.date,
+      at: data.at.present ? data.at.value : this.at,
+      trigger: data.trigger.present ? data.trigger.value : this.trigger,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CigaretteLogData(')
+          ..write('id: $id, ')
+          ..write('date: $date, ')
+          ..write('at: $at, ')
+          ..write('trigger: $trigger')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, date, at, trigger);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CigaretteLogData &&
+          other.id == this.id &&
+          other.date == this.date &&
+          other.at == this.at &&
+          other.trigger == this.trigger);
+}
+
+class CigaretteLogCompanion extends UpdateCompanion<CigaretteLogData> {
+  final Value<int> id;
+  final Value<String> date;
+  final Value<DateTime> at;
+  final Value<String?> trigger;
+  const CigaretteLogCompanion({
+    this.id = const Value.absent(),
+    this.date = const Value.absent(),
+    this.at = const Value.absent(),
+    this.trigger = const Value.absent(),
+  });
+  CigaretteLogCompanion.insert({
+    this.id = const Value.absent(),
+    required String date,
+    required DateTime at,
+    this.trigger = const Value.absent(),
+  }) : date = Value(date),
+       at = Value(at);
+  static Insertable<CigaretteLogData> custom({
+    Expression<int>? id,
+    Expression<String>? date,
+    Expression<DateTime>? at,
+    Expression<String>? trigger,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (date != null) 'date': date,
+      if (at != null) 'at': at,
+      if (trigger != null) 'trigger': trigger,
+    });
+  }
+
+  CigaretteLogCompanion copyWith({
+    Value<int>? id,
+    Value<String>? date,
+    Value<DateTime>? at,
+    Value<String?>? trigger,
+  }) {
+    return CigaretteLogCompanion(
+      id: id ?? this.id,
+      date: date ?? this.date,
+      at: at ?? this.at,
+      trigger: trigger ?? this.trigger,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (trigger.present) {
+      map['trigger'] = Variable<String>(trigger.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CigaretteLogCompanion(')
+          ..write('id: $id, ')
+          ..write('date: $date, ')
+          ..write('at: $at, ')
+          ..write('trigger: $trigger')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CravingLogTable extends CravingLog
+    with TableInfo<$CravingLogTable, CravingLogData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CravingLogTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _resistedMeta = const VerificationMeta(
+    'resisted',
+  );
+  @override
+  late final GeneratedColumn<bool> resisted = GeneratedColumn<bool>(
+    'resisted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("resisted" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _actionMeta = const VerificationMeta('action');
+  @override
+  late final GeneratedColumn<String> action = GeneratedColumn<String>(
+    'action',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, date, at, resisted, action];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'craving_log';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CravingLogData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('resisted')) {
+      context.handle(
+        _resistedMeta,
+        resisted.isAcceptableOrUnknown(data['resisted']!, _resistedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_resistedMeta);
+    }
+    if (data.containsKey('action')) {
+      context.handle(
+        _actionMeta,
+        action.isAcceptableOrUnknown(data['action']!, _actionMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CravingLogData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CravingLogData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+      resisted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}resisted'],
+      )!,
+      action: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}action'],
+      ),
+    );
+  }
+
+  @override
+  $CravingLogTable createAlias(String alias) {
+    return $CravingLogTable(attachedDatabase, alias);
+  }
+}
+
+class CravingLogData extends DataClass implements Insertable<CravingLogData> {
+  final int id;
+  final String date;
+  final DateTime at;
+  final bool resisted;
+  final String? action;
+  const CravingLogData({
+    required this.id,
+    required this.date,
+    required this.at,
+    required this.resisted,
+    this.action,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['date'] = Variable<String>(date);
+    map['at'] = Variable<DateTime>(at);
+    map['resisted'] = Variable<bool>(resisted);
+    if (!nullToAbsent || action != null) {
+      map['action'] = Variable<String>(action);
+    }
+    return map;
+  }
+
+  CravingLogCompanion toCompanion(bool nullToAbsent) {
+    return CravingLogCompanion(
+      id: Value(id),
+      date: Value(date),
+      at: Value(at),
+      resisted: Value(resisted),
+      action: action == null && nullToAbsent
+          ? const Value.absent()
+          : Value(action),
+    );
+  }
+
+  factory CravingLogData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CravingLogData(
+      id: serializer.fromJson<int>(json['id']),
+      date: serializer.fromJson<String>(json['date']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      resisted: serializer.fromJson<bool>(json['resisted']),
+      action: serializer.fromJson<String?>(json['action']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'date': serializer.toJson<String>(date),
+      'at': serializer.toJson<DateTime>(at),
+      'resisted': serializer.toJson<bool>(resisted),
+      'action': serializer.toJson<String?>(action),
+    };
+  }
+
+  CravingLogData copyWith({
+    int? id,
+    String? date,
+    DateTime? at,
+    bool? resisted,
+    Value<String?> action = const Value.absent(),
+  }) => CravingLogData(
+    id: id ?? this.id,
+    date: date ?? this.date,
+    at: at ?? this.at,
+    resisted: resisted ?? this.resisted,
+    action: action.present ? action.value : this.action,
+  );
+  CravingLogData copyWithCompanion(CravingLogCompanion data) {
+    return CravingLogData(
+      id: data.id.present ? data.id.value : this.id,
+      date: data.date.present ? data.date.value : this.date,
+      at: data.at.present ? data.at.value : this.at,
+      resisted: data.resisted.present ? data.resisted.value : this.resisted,
+      action: data.action.present ? data.action.value : this.action,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CravingLogData(')
+          ..write('id: $id, ')
+          ..write('date: $date, ')
+          ..write('at: $at, ')
+          ..write('resisted: $resisted, ')
+          ..write('action: $action')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, date, at, resisted, action);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CravingLogData &&
+          other.id == this.id &&
+          other.date == this.date &&
+          other.at == this.at &&
+          other.resisted == this.resisted &&
+          other.action == this.action);
+}
+
+class CravingLogCompanion extends UpdateCompanion<CravingLogData> {
+  final Value<int> id;
+  final Value<String> date;
+  final Value<DateTime> at;
+  final Value<bool> resisted;
+  final Value<String?> action;
+  const CravingLogCompanion({
+    this.id = const Value.absent(),
+    this.date = const Value.absent(),
+    this.at = const Value.absent(),
+    this.resisted = const Value.absent(),
+    this.action = const Value.absent(),
+  });
+  CravingLogCompanion.insert({
+    this.id = const Value.absent(),
+    required String date,
+    required DateTime at,
+    required bool resisted,
+    this.action = const Value.absent(),
+  }) : date = Value(date),
+       at = Value(at),
+       resisted = Value(resisted);
+  static Insertable<CravingLogData> custom({
+    Expression<int>? id,
+    Expression<String>? date,
+    Expression<DateTime>? at,
+    Expression<bool>? resisted,
+    Expression<String>? action,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (date != null) 'date': date,
+      if (at != null) 'at': at,
+      if (resisted != null) 'resisted': resisted,
+      if (action != null) 'action': action,
+    });
+  }
+
+  CravingLogCompanion copyWith({
+    Value<int>? id,
+    Value<String>? date,
+    Value<DateTime>? at,
+    Value<bool>? resisted,
+    Value<String?>? action,
+  }) {
+    return CravingLogCompanion(
+      id: id ?? this.id,
+      date: date ?? this.date,
+      at: at ?? this.at,
+      resisted: resisted ?? this.resisted,
+      action: action ?? this.action,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (resisted.present) {
+      map['resisted'] = Variable<bool>(resisted.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(action.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CravingLogCompanion(')
+          ..write('id: $id, ')
+          ..write('date: $date, ')
+          ..write('at: $at, ')
+          ..write('resisted: $resisted, ')
+          ..write('action: $action')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WeeklySummaryTable extends WeeklySummary
+    with TableInfo<$WeeklySummaryTable, WeeklySummaryData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WeeklySummaryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _weekMeta = const VerificationMeta('week');
+  @override
+  late final GeneratedColumn<int> week = GeneratedColumn<int>(
+    'week',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _jsonMeta = const VerificationMeta('json');
+  @override
+  late final GeneratedColumn<String> json = GeneratedColumn<String>(
+    'json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dismissedMeta = const VerificationMeta(
+    'dismissed',
+  );
+  @override
+  late final GeneratedColumn<bool> dismissed = GeneratedColumn<bool>(
+    'dismissed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dismissed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, week, json, createdAt, dismissed];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'weekly_summary';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WeeklySummaryData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('week')) {
+      context.handle(
+        _weekMeta,
+        week.isAcceptableOrUnknown(data['week']!, _weekMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_weekMeta);
+    }
+    if (data.containsKey('json')) {
+      context.handle(
+        _jsonMeta,
+        json.isAcceptableOrUnknown(data['json']!, _jsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jsonMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('dismissed')) {
+      context.handle(
+        _dismissedMeta,
+        dismissed.isAcceptableOrUnknown(data['dismissed']!, _dismissedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WeeklySummaryData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WeeklySummaryData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      week: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}week'],
+      )!,
+      json: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}json'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      dismissed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dismissed'],
+      )!,
+    );
+  }
+
+  @override
+  $WeeklySummaryTable createAlias(String alias) {
+    return $WeeklySummaryTable(attachedDatabase, alias);
+  }
+}
+
+class WeeklySummaryData extends DataClass
+    implements Insertable<WeeklySummaryData> {
+  final int id;
+  final int week;
+  final String json;
+  final DateTime createdAt;
+  final bool dismissed;
+  const WeeklySummaryData({
+    required this.id,
+    required this.week,
+    required this.json,
+    required this.createdAt,
+    required this.dismissed,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['week'] = Variable<int>(week);
+    map['json'] = Variable<String>(json);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['dismissed'] = Variable<bool>(dismissed);
+    return map;
+  }
+
+  WeeklySummaryCompanion toCompanion(bool nullToAbsent) {
+    return WeeklySummaryCompanion(
+      id: Value(id),
+      week: Value(week),
+      json: Value(json),
+      createdAt: Value(createdAt),
+      dismissed: Value(dismissed),
+    );
+  }
+
+  factory WeeklySummaryData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WeeklySummaryData(
+      id: serializer.fromJson<int>(json['id']),
+      week: serializer.fromJson<int>(json['week']),
+      json: serializer.fromJson<String>(json['json']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      dismissed: serializer.fromJson<bool>(json['dismissed']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'week': serializer.toJson<int>(week),
+      'json': serializer.toJson<String>(json),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'dismissed': serializer.toJson<bool>(dismissed),
+    };
+  }
+
+  WeeklySummaryData copyWith({
+    int? id,
+    int? week,
+    String? json,
+    DateTime? createdAt,
+    bool? dismissed,
+  }) => WeeklySummaryData(
+    id: id ?? this.id,
+    week: week ?? this.week,
+    json: json ?? this.json,
+    createdAt: createdAt ?? this.createdAt,
+    dismissed: dismissed ?? this.dismissed,
+  );
+  WeeklySummaryData copyWithCompanion(WeeklySummaryCompanion data) {
+    return WeeklySummaryData(
+      id: data.id.present ? data.id.value : this.id,
+      week: data.week.present ? data.week.value : this.week,
+      json: data.json.present ? data.json.value : this.json,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      dismissed: data.dismissed.present ? data.dismissed.value : this.dismissed,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WeeklySummaryData(')
+          ..write('id: $id, ')
+          ..write('week: $week, ')
+          ..write('json: $json, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('dismissed: $dismissed')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, week, json, createdAt, dismissed);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WeeklySummaryData &&
+          other.id == this.id &&
+          other.week == this.week &&
+          other.json == this.json &&
+          other.createdAt == this.createdAt &&
+          other.dismissed == this.dismissed);
+}
+
+class WeeklySummaryCompanion extends UpdateCompanion<WeeklySummaryData> {
+  final Value<int> id;
+  final Value<int> week;
+  final Value<String> json;
+  final Value<DateTime> createdAt;
+  final Value<bool> dismissed;
+  const WeeklySummaryCompanion({
+    this.id = const Value.absent(),
+    this.week = const Value.absent(),
+    this.json = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.dismissed = const Value.absent(),
+  });
+  WeeklySummaryCompanion.insert({
+    this.id = const Value.absent(),
+    required int week,
+    required String json,
+    required DateTime createdAt,
+    this.dismissed = const Value.absent(),
+  }) : week = Value(week),
+       json = Value(json),
+       createdAt = Value(createdAt);
+  static Insertable<WeeklySummaryData> custom({
+    Expression<int>? id,
+    Expression<int>? week,
+    Expression<String>? json,
+    Expression<DateTime>? createdAt,
+    Expression<bool>? dismissed,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (week != null) 'week': week,
+      if (json != null) 'json': json,
+      if (createdAt != null) 'created_at': createdAt,
+      if (dismissed != null) 'dismissed': dismissed,
+    });
+  }
+
+  WeeklySummaryCompanion copyWith({
+    Value<int>? id,
+    Value<int>? week,
+    Value<String>? json,
+    Value<DateTime>? createdAt,
+    Value<bool>? dismissed,
+  }) {
+    return WeeklySummaryCompanion(
+      id: id ?? this.id,
+      week: week ?? this.week,
+      json: json ?? this.json,
+      createdAt: createdAt ?? this.createdAt,
+      dismissed: dismissed ?? this.dismissed,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (week.present) {
+      map['week'] = Variable<int>(week.value);
+    }
+    if (json.present) {
+      map['json'] = Variable<String>(json.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (dismissed.present) {
+      map['dismissed'] = Variable<bool>(dismissed.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WeeklySummaryCompanion(')
+          ..write('id: $id, ')
+          ..write('week: $week, ')
+          ..write('json: $json, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('dismissed: $dismissed')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6847,6 +7926,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PlanOverrideTable planOverride = $PlanOverrideTable(this);
   late final $PersonalBestTable personalBest = $PersonalBestTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $CigaretteLogTable cigaretteLog = $CigaretteLogTable(this);
+  late final $CravingLogTable cravingLog = $CravingLogTable(this);
+  late final $WeeklySummaryTable weeklySummary = $WeeklySummaryTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6867,6 +7949,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     planOverride,
     personalBest,
     settings,
+    cigaretteLog,
+    cravingLog,
+    weeklySummary,
   ];
 }
 
@@ -6882,6 +7967,8 @@ typedef $$DailyLogTableCreateCompanionBuilder = DailyLogCompanion Function({
   Value<int?> kcal,
   Value<int?> energy_1_10,
   Value<String?> notes,
+  Value<String?> bedtime,
+  Value<String?> wakeTime,
   Value<int> rowid,
 });
 typedef $$DailyLogTableUpdateCompanionBuilder = DailyLogCompanion Function({
@@ -6896,6 +7983,8 @@ typedef $$DailyLogTableUpdateCompanionBuilder = DailyLogCompanion Function({
   Value<int?> kcal,
   Value<int?> energy_1_10,
   Value<String?> notes,
+  Value<String?> bedtime,
+  Value<String?> wakeTime,
   Value<int> rowid,
 });
 
@@ -6960,6 +8049,16 @@ class $$DailyLogTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
     column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bedtime => $composableBuilder(
+    column: $table.bedtime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get wakeTime => $composableBuilder(
+    column: $table.wakeTime,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7027,6 +8126,16 @@ class $$DailyLogTableOrderingComposer
     column: $table.notes,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get bedtime => $composableBuilder(
+    column: $table.bedtime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get wakeTime => $composableBuilder(
+    column: $table.wakeTime,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DailyLogTableAnnotationComposer
@@ -7076,6 +8185,12 @@ class $$DailyLogTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get bedtime =>
+      $composableBuilder(column: $table.bedtime, builder: (column) => column);
+
+  GeneratedColumn<String> get wakeTime =>
+      $composableBuilder(column: $table.wakeTime, builder: (column) => column);
 }
 
 class $$DailyLogTableTableManager
@@ -7120,6 +8235,8 @@ class $$DailyLogTableTableManager
                 Value<int?> kcal = const Value.absent(),
                 Value<int?> energy_1_10 = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<String?> bedtime = const Value.absent(),
+                Value<String?> wakeTime = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DailyLogCompanion(
                 date: date,
@@ -7133,6 +8250,8 @@ class $$DailyLogTableTableManager
                 kcal: kcal,
                 energy_1_10: energy_1_10,
                 notes: notes,
+                bedtime: bedtime,
+                wakeTime: wakeTime,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7148,6 +8267,8 @@ class $$DailyLogTableTableManager
                 Value<int?> kcal = const Value.absent(),
                 Value<int?> energy_1_10 = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<String?> bedtime = const Value.absent(),
+                Value<String?> wakeTime = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DailyLogCompanion.insert(
                 date: date,
@@ -7161,6 +8282,8 @@ class $$DailyLogTableTableManager
                 kcal: kcal,
                 energy_1_10: energy_1_10,
                 notes: notes,
+                bedtime: bedtime,
+                wakeTime: wakeTime,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -10743,6 +11866,598 @@ typedef $$SettingsTableProcessedTableManager =
       Setting,
       PrefetchHooks Function()
     >;
+typedef $$CigaretteLogTableCreateCompanionBuilder =
+    CigaretteLogCompanion Function({
+      Value<int> id,
+      required String date,
+      required DateTime at,
+      Value<String?> trigger,
+    });
+typedef $$CigaretteLogTableUpdateCompanionBuilder =
+    CigaretteLogCompanion Function({
+      Value<int> id,
+      Value<String> date,
+      Value<DateTime> at,
+      Value<String?> trigger,
+    });
+
+class $$CigaretteLogTableFilterComposer
+    extends Composer<_$AppDatabase, $CigaretteLogTable> {
+  $$CigaretteLogTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trigger => $composableBuilder(
+    column: $table.trigger,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CigaretteLogTableOrderingComposer
+    extends Composer<_$AppDatabase, $CigaretteLogTable> {
+  $$CigaretteLogTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trigger => $composableBuilder(
+    column: $table.trigger,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CigaretteLogTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CigaretteLogTable> {
+  $$CigaretteLogTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<String> get trigger =>
+      $composableBuilder(column: $table.trigger, builder: (column) => column);
+}
+
+class $$CigaretteLogTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CigaretteLogTable,
+          CigaretteLogData,
+          $$CigaretteLogTableFilterComposer,
+          $$CigaretteLogTableOrderingComposer,
+          $$CigaretteLogTableAnnotationComposer,
+          $$CigaretteLogTableCreateCompanionBuilder,
+          $$CigaretteLogTableUpdateCompanionBuilder,
+          (
+            CigaretteLogData,
+            BaseReferences<_$AppDatabase, $CigaretteLogTable, CigaretteLogData>,
+          ),
+          CigaretteLogData,
+          PrefetchHooks Function()
+        > {
+  $$CigaretteLogTableTableManager(_$AppDatabase db, $CigaretteLogTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CigaretteLogTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CigaretteLogTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CigaretteLogTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> date = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<String?> trigger = const Value.absent(),
+              }) => CigaretteLogCompanion(
+                id: id,
+                date: date,
+                at: at,
+                trigger: trigger,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String date,
+                required DateTime at,
+                Value<String?> trigger = const Value.absent(),
+              }) => CigaretteLogCompanion.insert(
+                id: id,
+                date: date,
+                at: at,
+                trigger: trigger,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CigaretteLogTable, CigaretteLogData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CigaretteLogTable,
+                    CigaretteLogData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CigaretteLogTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CigaretteLogTable,
+      CigaretteLogData,
+      $$CigaretteLogTableFilterComposer,
+      $$CigaretteLogTableOrderingComposer,
+      $$CigaretteLogTableAnnotationComposer,
+      $$CigaretteLogTableCreateCompanionBuilder,
+      $$CigaretteLogTableUpdateCompanionBuilder,
+      (
+        CigaretteLogData,
+        BaseReferences<_$AppDatabase, $CigaretteLogTable, CigaretteLogData>,
+      ),
+      CigaretteLogData,
+      PrefetchHooks Function()
+    >;
+typedef $$CravingLogTableCreateCompanionBuilder = CravingLogCompanion Function({
+  Value<int> id,
+  required String date,
+  required DateTime at,
+  required bool resisted,
+  Value<String?> action,
+});
+typedef $$CravingLogTableUpdateCompanionBuilder = CravingLogCompanion Function({
+  Value<int> id,
+  Value<String> date,
+  Value<DateTime> at,
+  Value<bool> resisted,
+  Value<String?> action,
+});
+
+class $$CravingLogTableFilterComposer
+    extends Composer<_$AppDatabase, $CravingLogTable> {
+  $$CravingLogTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get resisted => $composableBuilder(
+    column: $table.resisted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CravingLogTableOrderingComposer
+    extends Composer<_$AppDatabase, $CravingLogTable> {
+  $$CravingLogTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get resisted => $composableBuilder(
+    column: $table.resisted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CravingLogTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CravingLogTable> {
+  $$CravingLogTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<bool> get resisted =>
+      $composableBuilder(column: $table.resisted, builder: (column) => column);
+
+  GeneratedColumn<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => column);
+}
+
+class $$CravingLogTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CravingLogTable,
+          CravingLogData,
+          $$CravingLogTableFilterComposer,
+          $$CravingLogTableOrderingComposer,
+          $$CravingLogTableAnnotationComposer,
+          $$CravingLogTableCreateCompanionBuilder,
+          $$CravingLogTableUpdateCompanionBuilder,
+          (
+            CravingLogData,
+            BaseReferences<_$AppDatabase, $CravingLogTable, CravingLogData>,
+          ),
+          CravingLogData,
+          PrefetchHooks Function()
+        > {
+  $$CravingLogTableTableManager(_$AppDatabase db, $CravingLogTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CravingLogTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CravingLogTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CravingLogTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> date = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<bool> resisted = const Value.absent(),
+                Value<String?> action = const Value.absent(),
+              }) => CravingLogCompanion(
+                id: id,
+                date: date,
+                at: at,
+                resisted: resisted,
+                action: action,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String date,
+                required DateTime at,
+                required bool resisted,
+                Value<String?> action = const Value.absent(),
+              }) => CravingLogCompanion.insert(
+                id: id,
+                date: date,
+                at: at,
+                resisted: resisted,
+                action: action,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CravingLogTable, CravingLogData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CravingLogTable,
+                    CravingLogData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CravingLogTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CravingLogTable,
+      CravingLogData,
+      $$CravingLogTableFilterComposer,
+      $$CravingLogTableOrderingComposer,
+      $$CravingLogTableAnnotationComposer,
+      $$CravingLogTableCreateCompanionBuilder,
+      $$CravingLogTableUpdateCompanionBuilder,
+      (
+        CravingLogData,
+        BaseReferences<_$AppDatabase, $CravingLogTable, CravingLogData>,
+      ),
+      CravingLogData,
+      PrefetchHooks Function()
+    >;
+typedef $$WeeklySummaryTableCreateCompanionBuilder =
+    WeeklySummaryCompanion Function({
+      Value<int> id,
+      required int week,
+      required String json,
+      required DateTime createdAt,
+      Value<bool> dismissed,
+    });
+typedef $$WeeklySummaryTableUpdateCompanionBuilder =
+    WeeklySummaryCompanion Function({
+      Value<int> id,
+      Value<int> week,
+      Value<String> json,
+      Value<DateTime> createdAt,
+      Value<bool> dismissed,
+    });
+
+class $$WeeklySummaryTableFilterComposer
+    extends Composer<_$AppDatabase, $WeeklySummaryTable> {
+  $$WeeklySummaryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get week => $composableBuilder(
+    column: $table.week,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dismissed => $composableBuilder(
+    column: $table.dismissed,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WeeklySummaryTableOrderingComposer
+    extends Composer<_$AppDatabase, $WeeklySummaryTable> {
+  $$WeeklySummaryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get week => $composableBuilder(
+    column: $table.week,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dismissed => $composableBuilder(
+    column: $table.dismissed,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WeeklySummaryTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WeeklySummaryTable> {
+  $$WeeklySummaryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get week =>
+      $composableBuilder(column: $table.week, builder: (column) => column);
+
+  GeneratedColumn<String> get json =>
+      $composableBuilder(column: $table.json, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get dismissed =>
+      $composableBuilder(column: $table.dismissed, builder: (column) => column);
+}
+
+class $$WeeklySummaryTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WeeklySummaryTable,
+          WeeklySummaryData,
+          $$WeeklySummaryTableFilterComposer,
+          $$WeeklySummaryTableOrderingComposer,
+          $$WeeklySummaryTableAnnotationComposer,
+          $$WeeklySummaryTableCreateCompanionBuilder,
+          $$WeeklySummaryTableUpdateCompanionBuilder,
+          (
+            WeeklySummaryData,
+            BaseReferences<
+              _$AppDatabase,
+              $WeeklySummaryTable,
+              WeeklySummaryData
+            >,
+          ),
+          WeeklySummaryData,
+          PrefetchHooks Function()
+        > {
+  $$WeeklySummaryTableTableManager(_$AppDatabase db, $WeeklySummaryTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WeeklySummaryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WeeklySummaryTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WeeklySummaryTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> week = const Value.absent(),
+                Value<String> json = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<bool> dismissed = const Value.absent(),
+              }) => WeeklySummaryCompanion(
+                id: id,
+                week: week,
+                json: json,
+                createdAt: createdAt,
+                dismissed: dismissed,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int week,
+                required String json,
+                required DateTime createdAt,
+                Value<bool> dismissed = const Value.absent(),
+              }) => WeeklySummaryCompanion.insert(
+                id: id,
+                week: week,
+                json: json,
+                createdAt: createdAt,
+                dismissed: dismissed,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WeeklySummaryTable, WeeklySummaryData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WeeklySummaryTable,
+                    WeeklySummaryData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WeeklySummaryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WeeklySummaryTable,
+      WeeklySummaryData,
+      $$WeeklySummaryTableFilterComposer,
+      $$WeeklySummaryTableOrderingComposer,
+      $$WeeklySummaryTableAnnotationComposer,
+      $$WeeklySummaryTableCreateCompanionBuilder,
+      $$WeeklySummaryTableUpdateCompanionBuilder,
+      (
+        WeeklySummaryData,
+        BaseReferences<_$AppDatabase, $WeeklySummaryTable, WeeklySummaryData>,
+      ),
+      WeeklySummaryData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10777,4 +12492,10 @@ class $AppDatabaseManager {
       $$PersonalBestTableTableManager(_db, _db.personalBest);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
+  $$CigaretteLogTableTableManager get cigaretteLog =>
+      $$CigaretteLogTableTableManager(_db, _db.cigaretteLog);
+  $$CravingLogTableTableManager get cravingLog =>
+      $$CravingLogTableTableManager(_db, _db.cravingLog);
+  $$WeeklySummaryTableTableManager get weeklySummary =>
+      $$WeeklySummaryTableTableManager(_db, _db.weeklySummary);
 }

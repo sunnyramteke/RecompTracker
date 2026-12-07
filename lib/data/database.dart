@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../core/clock.dart';
 import '../engine/personal_best.dart';
 import '../engine/progression.dart';
 
@@ -20,8 +21,36 @@ class DailyLog extends Table {
   IntColumn get kcal => integer().nullable()();
   IntColumn get energy_1_10 => integer().nullable()();
   TextColumn get notes => text().nullable()();
+  TextColumn get bedtime => text().nullable()(); // 'HH:mm' (07 Sleep)
+  TextColumn get wakeTime => text().nullable()(); // 'HH:mm'
   @override
   Set<Column> get primaryKey => {date};
+}
+
+/// One cigarette (07 Storage). `daily_log.cigarettes` stays as the day's cached
+/// total, written only through [AppDatabase.logCigarette] and friends.
+class CigaretteLog extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get date => text()(); // plan calendar date of [at]
+  DateTimeColumn get at => dateTime()();
+  TextColumn get trigger => text().nullable()(); // tea | meal | stress | boredom | friends | other
+}
+
+class CravingLog extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get date => text()();
+  DateTimeColumn get at => dateTime()();
+  BoolColumn get resisted => boolean()();
+  TextColumn get action => text().nullable()(); // water | squats | walk
+}
+
+/// The Monday summary of plan week [week] (06); [json] is the engine's output.
+class WeeklySummary extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get week => integer().unique()();
+  TextColumn get json => text()();
+  DateTimeColumn get createdAt => dateTime()();
+  BoolColumn get dismissed => boolean().withDefault(const Constant(false))();
 }
 
 class WorkoutSession extends Table {
@@ -183,13 +212,16 @@ class Settings extends Table {
     PlanOverride,
     PersonalBest,
     Settings,
+    CigaretteLog,
+    CravingLog,
+    WeeklySummary,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'recomp'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -199,6 +231,20 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(personalBest);
         await m.addColumn(workoutSession, workoutSession.energy);
         await m.addColumn(setLog, setLog.loggedAt);
+      }
+      if (from < 3) {
+        await m.createTable(cigaretteLog);
+        await m.createTable(cravingLog);
+        await m.createTable(weeklySummary);
+        await m.addColumn(dailyLog, dailyLog.bedtime);
+        await m.addColumn(dailyLog, dailyLog.wakeTime);
+        // Phase 1 daily counts become one entry each at 12:00 IST (06:30 UTC).
+        await customStatement(
+          'WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 200) '
+          'INSERT INTO cigarette_log (date, at, "trigger") '
+          "SELECT d.date, CAST(strftime('%s', d.date || ' 06:30:00') AS INTEGER), NULL "
+          'FROM daily_log d JOIN n ON n.i <= d.cigarettes ORDER BY d.date',
+        );
       }
     },
   );
@@ -254,6 +300,117 @@ class AppDatabase extends _$AppDatabase {
         .map((r) => r.read(last))
         .watchSingle();
   }
+
+  // ---- cigarettes and cravings (07) ----
+  /// Logs one cigarette and bumps the day's cached total. Returns the entry id
+  /// (for [setCigaretteTrigger], asked after the tap).
+  Future<int> logCigarette(String date, DateTime at, {String? trigger}) =>
+      transaction(() async {
+        final id = await into(cigaretteLog).insert(
+          CigaretteLogCompanion.insert(
+            date: date,
+            at: at,
+            trigger: Value(trigger),
+          ),
+        );
+        await addToDaily(date, dailyLog.cigarettes, 1);
+        return id;
+      });
+
+  Future<void> setCigaretteTrigger(int id, String? trigger) =>
+      (update(cigaretteLog)..where((t) => t.id.equals(id))).write(
+        CigaretteLogCompanion(trigger: Value(trigger)),
+      );
+
+  /// Removes the day's newest cigarette, if any.
+  Future<void> undoCigarette(String date) => transaction(() async {
+    final last =
+        await (select(cigaretteLog)
+              ..where((t) => t.date.equals(date))
+              ..orderBy([(t) => OrderingTerm.desc(t.id)])
+              ..limit(1))
+            .getSingleOrNull();
+    if (last == null) return;
+    await (delete(cigaretteLog)..where((t) => t.id.equals(last.id))).go();
+    await addToDaily(date, dailyLog.cigarettes, -1);
+  });
+
+  /// Sets the day's total to [count] (daily-log form): adds entries at 12:00
+  /// IST with no trigger, or removes the newest ones. Null clears the day.
+  Future<void> setCigarettes(String date, int? count) => transaction(() async {
+    final have =
+        await (select(cigaretteLog)
+              ..where((t) => t.date.equals(date))
+              ..orderBy([(t) => OrderingTerm.desc(t.id)]))
+            .get();
+    final want = count ?? 0;
+    if (have.length > want) {
+      await (delete(cigaretteLog)..where(
+            (t) => t.id.isIn(have.take(have.length - want).map((e) => e.id)),
+          ))
+          .go();
+    }
+    final noon = parseDate(date).add(const Duration(hours: 6, minutes: 30));
+    for (var i = have.length; i < want; i++) {
+      await into(cigaretteLog).insert(
+        CigaretteLogCompanion.insert(date: date, at: noon),
+      );
+    }
+    await upsertDaily(date, DailyLogCompanion(cigarettes: Value(count)));
+  });
+
+  /// Cigarettes with `from <= date <= to`, oldest first.
+  Stream<List<CigaretteLogData>> watchCigarettesBetween(String from, String to) =>
+      (select(cigaretteLog)
+            ..where((t) => t.date.isBetweenValues(from, to))
+            ..orderBy([(t) => OrderingTerm.asc(t.at)]))
+          .watch();
+
+  Future<int> logCraving(
+    String date,
+    DateTime at, {
+    required bool resisted,
+    String? action,
+  }) => into(cravingLog).insert(
+    CravingLogCompanion.insert(
+      date: date,
+      at: at,
+      resisted: resisted,
+      action: Value(action),
+    ),
+  );
+
+  Stream<List<CravingLogData>> watchCravingsBetween(String from, String to) =>
+      (select(cravingLog)
+            ..where((t) => t.date.isBetweenValues(from, to))
+            ..orderBy([(t) => OrderingTerm.asc(t.at)]))
+          .watch();
+
+  // ---- weekly summary (06) ----
+  /// Stores the summary of plan week [week]; regenerating replaces it and
+  /// keeps its dismissed flag.
+  Future<void> putWeeklySummary(int week, String json, DateTime createdAt) =>
+      into(weeklySummary).insert(
+        WeeklySummaryCompanion.insert(
+          week: week,
+          json: json,
+          createdAt: createdAt,
+        ),
+        onConflict: DoUpdate(
+          (_) => WeeklySummaryCompanion(json: Value(json)),
+          target: [weeklySummary.week],
+        ),
+      );
+
+  /// Newest week first.
+  Stream<List<WeeklySummaryData>> watchWeeklySummaries() =>
+      (select(weeklySummary)..orderBy([(t) => OrderingTerm.desc(t.week)]))
+          .watch();
+
+  Future<void> dismissWeeklySummary(int week) =>
+      (update(weeklySummary)..where((t) => t.week.equals(week))).write(
+        const WeeklySummaryCompanion(dismissed: Value(true)),
+      );
 
   // ---- meals and supplements: one row per date + slot / supplement ----
   Stream<List<MealLogData>> watchMeals(String date) =>

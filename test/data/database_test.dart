@@ -231,6 +231,12 @@ void main() {
               'weight_kg REAL, reps INTEGER, seconds INTEGER, rpe REAL, '
               'is_substitute INTEGER NOT NULL DEFAULT 0)',
             );
+            raw.execute( // later migrations touch it
+              'CREATE TABLE daily_log (date TEXT NOT NULL PRIMARY KEY, weight_kg REAL, '
+              'waking_hr INTEGER, sleep_h REAL, steps INTEGER, water_l REAL, '
+              'cigarettes INTEGER, protein_hit INTEGER, kcal INTEGER, '
+              'energy_1_10 INTEGER, notes TEXT)',
+            );
             raw.execute(
               "INSERT INTO workout_session VALUES (1,'2026-12-07','P1_FBA',1,1,0,0,1796000000,NULL,'hi')",
             );
@@ -249,6 +255,88 @@ void main() {
       await old.close();
     },
   );
+
+  test(
+    'v2 → v3 migration turns daily cigarette counts into entries at 12:00, totals unchanged',
+    () async {
+      final old = AppDatabase(
+        NativeDatabase.memory(
+          setup: (raw) {
+            raw.execute(
+              'CREATE TABLE daily_log (date TEXT NOT NULL PRIMARY KEY, weight_kg REAL, '
+              'waking_hr INTEGER, sleep_h REAL, steps INTEGER, water_l REAL, '
+              'cigarettes INTEGER, protein_hit INTEGER, kcal INTEGER, '
+              'energy_1_10 INTEGER, notes TEXT)',
+            );
+            raw.execute(
+              "INSERT INTO daily_log (date, cigarettes) VALUES "
+              "('2026-12-07', 9), ('2026-12-08', 0), ('2026-12-09', NULL), ('2026-12-10', 3)",
+            );
+            raw.execute('PRAGMA user_version = 2');
+          },
+        ),
+      );
+      final logs = await old.watchCigarettesBetween('2026-12-01', '2026-12-31').first;
+      final perDay = <String, int>{};
+      for (final l in logs) {
+        perDay[l.date] = (perDay[l.date] ?? 0) + 1;
+      }
+      expect(perDay, {'2026-12-07': 9, '2026-12-10': 3});
+      expect(logs.every((l) => l.trigger == null), isTrue);
+      expect(logs.first.at.toUtc(), DateTime.utc(2026, 12, 7, 6, 30)); // 12:00 IST
+      final days = await old.select(old.dailyLog).get();
+      expect({for (final d in days) d.date: d.cigarettes}, {
+        '2026-12-07': 9,
+        '2026-12-08': 0,
+        '2026-12-09': null,
+        '2026-12-10': 3,
+      });
+      expect([days.first.bedtime, days.first.wakeTime], [null, null]);
+      expect(await old.watchWeeklySummaries().first, isEmpty);
+      await old.close();
+    },
+  );
+
+  test('logCigarette / undo / setCigarettes keep the log and the daily total in step', () async {
+    const d = '2026-12-07';
+    Future<(int, int?)> state() async => (
+      (await db.watchCigarettesBetween(d, d).first).length,
+      (await db.watchDay(d).first)?.cigarettes,
+    );
+    final id = await db.logCigarette(d, DateTime.utc(2026, 12, 7, 3));
+    await db.logCigarette(d, DateTime.utc(2026, 12, 7, 4));
+    await db.setCigaretteTrigger(id, 'tea');
+    expect(await state(), (2, 2));
+    expect((await db.watchCigarettesBetween(d, d).first).first.trigger, 'tea');
+    await db.undoCigarette(d);
+    expect(await state(), (1, 1));
+    await db.setCigarettes(d, 4);
+    expect(await state(), (4, 4));
+    await db.setCigarettes(d, 0);
+    expect(await state(), (0, 0));
+    await db.undoCigarette(d); // nothing to undo
+    expect(await state(), (0, 0));
+  });
+
+  test('weekly summary: one row per week, regenerate keeps dismissed', () async {
+    final t = DateTime.utc(2026, 12, 14);
+    await db.putWeeklySummary(1, '{"a":1}', t);
+    await db.dismissWeeklySummary(1);
+    await db.putWeeklySummary(1, '{"a":2}', t);
+    await db.putWeeklySummary(2, '{}', t);
+    final rows = await db.watchWeeklySummaries().first;
+    expect(rows.map((r) => (r.week, r.json, r.dismissed)), [
+      (2, '{}', false),
+      (1, '{"a":2}', true),
+    ]);
+  });
+
+  test('cravings are stored by date', () async {
+    await db.logCraving('2026-12-07', DateTime.utc(2026, 12, 7, 5), resisted: true, action: 'water');
+    await db.logCraving('2026-12-08', DateTime.utc(2026, 12, 8, 5), resisted: false);
+    final c = await db.watchCravingsBetween('2026-12-07', '2026-12-07').first;
+    expect(c.map((e) => (e.resisted, e.action)), [(true, 'water')]);
+  });
 
   test(
     'personal bests are stored with their set and removed with it',

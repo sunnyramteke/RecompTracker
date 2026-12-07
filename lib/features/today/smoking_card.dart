@@ -53,12 +53,13 @@ class SmokingCard extends ConsumerWidget {
                 icon: const Icon(Icons.remove),
                 onPressed: count == 0
                     ? null
-                    : () => db.addToDaily(date, db.dailyLog.cigarettes, -1),
+                    : () => db.undoCigarette(date),
               ),
               IconButton.filledTonal(
                 tooltip: 'Log a cigarette',
                 icon: const Icon(Icons.add),
-                onPressed: () => db.addToDaily(date, db.dailyLog.cigarettes, 1),
+                onPressed: () =>
+                    db.logCigarette(date, ref.read(clockProvider).now()),
               ),
             ],
           ),

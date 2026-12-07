@@ -6,6 +6,8 @@ import '../features/checkin/checkin_screen.dart';
 import '../features/daily_log/daily_log_screen.dart';
 import '../features/exercise/exercise_guide.dart';
 import '../features/exercise/exercise_library_screen.dart';
+import '../features/habits/craving_screen.dart';
+import '../features/habits/smoking_screen.dart';
 import '../features/meals/meals_screen.dart';
 import '../features/more/more_screen.dart';
 import '../features/plan_browser/plan_browser_screen.dart';
@@ -107,6 +109,17 @@ final router = GoRouter(
               builder: (_, _) => const MoreScreen(),
               routes: [
                 GoRoute(path: 'log', builder: (_, _) => const DailyLogScreen()),
+                GoRoute(
+                  path: 'smoking',
+                  builder: (_, _) => const SmokingScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'craving',
+                      parentNavigatorKey: _rootKey, // full screen
+                      builder: (_, _) => const CravingScreen(),
+                    ),
+                  ],
+                ),
                 GoRoute(
                   path: 'checkin',
                   builder: (_, _) => const CheckInScreen(),

@@ -11,6 +11,7 @@ class MoreScreen extends StatelessWidget {
       children: [
         for (final (icon, label, path) in const [
           (Icons.edit_note, 'Daily log', '/more/log'),
+          (Icons.smoke_free, 'Smoking', '/more/smoking'),
           (Icons.fact_check, 'Check-in', '/more/checkin'),
           (Icons.menu_book, 'Plan', '/more/plan'),
           (Icons.settings, 'Settings', '/more/settings'),

@@ -71,21 +71,20 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
     double? d(String k) => double.tryParse(_c[k]!.text.trim());
     int? i(String k) => int.tryParse(_c[k]!.text.trim());
     final notes = _c['notes']!.text.trim();
-    await ref
-        .read(databaseProvider)
-        .upsertDaily(
-          dateKey(_date),
-          DailyLogCompanion(
-            weightKg: Value(d('weight')),
-            wakingHr: Value(i('hr')),
-            sleepH: Value(d('sleep')),
-            steps: Value(i('steps')),
-            waterL: Value(d('water')),
-            cigarettes: Value(i('cigs')),
-            energy_1_10: Value(i('energy')),
-            notes: Value(notes.isEmpty ? null : notes),
-          ),
-        );
+    final db = ref.read(databaseProvider);
+    await db.upsertDaily(
+      dateKey(_date),
+      DailyLogCompanion(
+        weightKg: Value(d('weight')),
+        wakingHr: Value(i('hr')),
+        sleepH: Value(d('sleep')),
+        steps: Value(i('steps')),
+        waterL: Value(d('water')),
+        energy_1_10: Value(i('energy')),
+        notes: Value(notes.isEmpty ? null : notes),
+      ),
+    );
+    await db.setCigarettes(dateKey(_date), i('cigs')); // keeps cigarette_log in step
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Saved ${DateFormat('d MMM').format(_date)}')),
