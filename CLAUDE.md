@@ -30,4 +30,10 @@ Flutter (stable), Riverpod with codegen, Drift, freezed + json_serializable, go_
 
 ## Current milestone
 
-M5 (SPEC §12):  done.
+Phase 1 (M1–M5, SPEC §12): done, except the carry-over items in US-24.
+Phase 2: not started. Next story: US-24, then US-25.
+
+- `docs/phase2/00_INDEX.md` — Phase 2 feature specs; build in the order listed there.
+- `docs/phase2/STORIES.md` — Phase 2 stories and tasks (US-24 onward); tick tasks as they land.
+- `assets/content/*.json` — exercise library and recipes; never edit them to make code pass.
+- `docs/phase2/reference/shopping_reference.py` — generate shopping-list test fixtures from it.

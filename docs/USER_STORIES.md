@@ -242,17 +242,19 @@ Tasks
 
 ## M4 — Check-in, report, progress
 
+_Code lives in `lib/engine/checkin.dart` (adjustments, report, milestones), not separate files. Report is covered by a line-by-line test, not a golden file._
+
 ### US-17 Two-week check-in with a suggestion
 **As** the user, **I want** a wizard that collects measurements and tells me what to adjust, **so that** the plan adapts to my results.
 
 Phone test: with seeded data, wizard runs measurements → tests (every 4 weeks) → `PHOTO_SUMMARY` paste (every 8 weeks) → result. Suggestion appears with accept/skip; skipping changes nothing; accepting adds a `plan_override` and changes the kcal target on Today. Fewer than 10 weigh-ins in a window shows "not enough data".
 
 Tasks
-- [ ] `engine/adjustments.dart`: weeks 1–30 table in order, weeks 31–52 rule, extra flags [§5.7].
-- [ ] Boundary tests at −1.5, −1.0, −0.6, −0.4 and the ≥ 10 weigh-ins gate [§13].
-- [ ] 1,700 kcal floor → "talk to your doctor" [§5.6].
-- [ ] Wizard UI; writes `measurement`, `performance_test`, `photo_summary`, `checkin`, `plan_override`.
-- [ ] Debug seeder for ~28 days of fake data (debug builds only).
+- [x] `engine/adjustments.dart`: weeks 1–30 table in order, weeks 31–52 rule, extra flags [§5.7].
+- [x] Boundary tests at −1.5, −1.0, −0.6, −0.4 and the ≥ 10 weigh-ins gate [§13].
+- [x] 1,700 kcal floor → "talk to your doctor" [§5.6].
+- [x] Wizard UI; writes `measurement`, `performance_test`, `photo_summary`, `checkin`, `plan_override`.
+- [ ] Debug seeder for ~28 days of fake data (debug builds only). _Not built; carried to Phase 2 (P2-00)._
 
 ### US-18 Share the check-in report
 **As** the user, **I want** one tap to generate the report text, **so that** I can send it to my coach or an AI.
@@ -260,8 +262,8 @@ Tasks
 Phone test: the final wizard step produces text in the SPEC §8 format and opens the share sheet.
 
 Tasks
-- [ ] `engine/report.dart` producing §8 text; golden test.
-- [ ] Share via `share_plus`.
+- [x] `engine/report.dart` producing §8 text; golden test.
+- [x] Share via `share_plus`.
 
 ### US-19 See progress and milestones
 **As** the user, **I want** charts and a milestone table, **so that** I can see whether I'm on track.
@@ -269,12 +271,14 @@ Tasks
 Phone test: weight (daily + 7-day average), waist, e1RM for squat/deadlift/bench/pull-ups, 5 km time and cigarettes per day charts render, including with gaps. Milestone table shows met / close (within 10%) / behind.
 
 Tasks
-- [ ] `features/progress/` with fl_chart; gap-tolerant series.
-- [ ] `engine/milestones.dart` [§5.10] with tests.
+- [x] `features/progress/` with fl_chart; gap-tolerant series.
+- [x] `engine/milestones.dart` [§5.10] with tests.
 
 ---
 
 ## M5 — Import, export, runs, polish
+
+_Reviewed 2026-12-07: `flutter analyze` clean, `flutter test` 104/104 pass. Open items below are carried into `docs/phase2/STORIES.md` (P2-00)._
 
 ### US-20 Run timer
 **As** the user, **I want** an interval timer for run-walk and intervals, **so that** I can run without watching the clock.
@@ -282,9 +286,9 @@ Tasks
 Phone test: phase 1 run-walk plays a vibration or sound cue at each segment; works with the screen off; manual distance and time entry saved to `run_log`. Saturday picker offers long run or sport; test week shows the 5 km time trial.
 
 Tasks
-- [ ] Segment parser for run-walk and interval entries; timer with audio/vibration and foreground service or wakelock.
-- [ ] Manual entry form; `run_log` and `activity_log` writes.
-- [ ] `LONG_RUN_OR_SPORT` picker.
+- [ ] Segment parser for run-walk and interval entries; timer with audio/vibration and foreground service or wakelock. _Parser, timer and cues done; no wakelock/foreground service, so cues may stop with the screen off. Carried to P2-00._
+- [x] Manual entry form; `run_log` and `activity_log` writes.
+- [ ] `LONG_RUN_OR_SPORT` picker. _Today only shows "or a sport"; no picker, `activity_log` never written. Carried to P2-00._
 
 ### US-21 Replace the plan with a newer one
 **As** the user, **I want** to import a new `plan.json`, **so that** the plan can change without losing logs.
@@ -292,9 +296,9 @@ Tasks
 Phone test: import a file with higher `meta.version`: Today updates immediately and logs remain. Import an invalid file or one with the same or lower version: rejected with a clear reason, old plan still active.
 
 Tasks
-- [ ] File picker; validation per §10 step 2; save to the documents folder.
-- [ ] Hot-swap the plan provider; never touch the DB; overrides stay unless cleared.
-- [ ] Setting to clear overrides.
+- [x] File picker; validation per §10 step 2; save to the documents folder.
+- [x] Hot-swap the plan provider; never touch the DB; overrides stay unless cleared.
+- [ ] Setting to clear overrides. _Not built. Carried to P2-00._
 
 ### US-22 Export my data
 **As** the user, **I want** to export everything, **so that** I have a backup and data for check-ins.
@@ -302,8 +306,8 @@ Tasks
 Phone test: Settings → Export data opens the share sheet with one JSON file plus one CSV per table; files open correctly.
 
 Tasks
-- [ ] Exporter over all tables [§11]; zip or multi-file share.
-- [ ] Tests on CSV escaping (notes with commas/newlines).
+- [x] Exporter over all tables [§11]; zip or multi-file share.
+- [x] Tests on CSV escaping (notes with commas/newlines).
 
 ### US-23 Polish and release
 **As** the user, **I want** a stable, accessible build, **so that** I can rely on it daily.
@@ -311,10 +315,10 @@ Tasks
 Phone test: dark mode, large font size, and a full day of use at the simulated dates without crashes; release APK installs.
 
 Tasks
-- [ ] Empty/loading/error states on every screen.
-- [ ] "Stop and call doctor" reachable from Today in every state [§14].
-- [ ] Release signing and `flutter build apk --release`.
-- [ ] Final walk through §13 and §14 on the phone.
+- [ ] Empty/loading/error states on every screen. _App-level only. Folded into Phase 2 design system (08)._
+- [x] "Stop and call doctor" reachable from Today in every state [§14].
+- [ ] Release signing and `flutter build apk --release`. _Still debug-signed. Carried to P2-00._
+- [ ] Final walk through §13 and §14 on the phone. _Needs the user on a device. Carried to P2-00._
 
 ---
 

@@ -1,0 +1,2515 @@
+{
+  "version": 1,
+  "units": {
+    "g": "grams",
+    "ml": "millilitres",
+    "pc": "pieces",
+    "slice": "slices",
+    "bunch": "bunches"
+  },
+  "ingredients": {
+    "atta": {
+      "id": "atta",
+      "name": "Whole wheat atta",
+      "localName": "Gehu atta",
+      "category": "grains",
+      "unit": "g",
+      "packSizes": [
+        1000,
+        5000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "jowar_flour": {
+      "id": "jowar_flour",
+      "name": "Jowar flour",
+      "localName": "Jowar pith",
+      "category": "grains",
+      "unit": "g",
+      "packSizes": [
+        500,
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "rice": {
+      "id": "rice",
+      "name": "Rice (sona masoori / kolam)",
+      "localName": "Tandul",
+      "category": "grains",
+      "unit": "g",
+      "packSizes": [
+        1000,
+        5000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "brown_rice": {
+      "id": "brown_rice",
+      "name": "Brown rice",
+      "localName": "",
+      "category": "grains",
+      "unit": "g",
+      "packSizes": [
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "oats": {
+      "id": "oats",
+      "name": "Rolled oats",
+      "localName": "",
+      "category": "grains",
+      "unit": "g",
+      "packSizes": [
+        500,
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "poha": {
+      "id": "poha",
+      "name": "Poha (medium/thick)",
+      "localName": "Pohe",
+      "category": "grains",
+      "unit": "g",
+      "packSizes": [
+        500,
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "rava": {
+      "id": "rava",
+      "name": "Rava / sooji",
+      "localName": "Rava",
+      "category": "grains",
+      "unit": "g",
+      "packSizes": [
+        500,
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "besan": {
+      "id": "besan",
+      "name": "Besan (gram flour)",
+      "localName": "Besan",
+      "category": "grains",
+      "unit": "g",
+      "packSizes": [
+        500,
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "bread_ww": {
+      "id": "bread_ww",
+      "name": "Whole wheat bread",
+      "localName": "",
+      "category": "bakery",
+      "unit": "slice",
+      "packSizes": [
+        20
+      ],
+      "looseStep": null,
+      "shelfLife": "fresh",
+      "minor": false
+    },
+    "idli_batter": {
+      "id": "idli_batter",
+      "name": "Idli/dosa batter",
+      "localName": "",
+      "category": "dairy_fresh",
+      "unit": "g",
+      "packSizes": [
+        500,
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "fresh",
+      "minor": false
+    },
+    "toor_dal": {
+      "id": "toor_dal",
+      "name": "Toor dal",
+      "localName": "Tur dal",
+      "category": "pulses",
+      "unit": "g",
+      "packSizes": [
+        500,
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "moong_dal": {
+      "id": "moong_dal",
+      "name": "Moong dal (yellow split)",
+      "localName": "Mug dal",
+      "category": "pulses",
+      "unit": "g",
+      "packSizes": [
+        500,
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "whole_moong": {
+      "id": "whole_moong",
+      "name": "Whole green moong",
+      "localName": "Hirve mug",
+      "category": "pulses",
+      "unit": "g",
+      "packSizes": [
+        500
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "rajma": {
+      "id": "rajma",
+      "name": "Rajma (or kabuli chana)",
+      "localName": "",
+      "category": "pulses",
+      "unit": "g",
+      "packSizes": [
+        500,
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "roasted_chana": {
+      "id": "roasted_chana",
+      "name": "Roasted chana",
+      "localName": "Phutane",
+      "category": "pulses",
+      "unit": "g",
+      "packSizes": [
+        200,
+        500
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "soya_chunks": {
+      "id": "soya_chunks",
+      "name": "Soya chunks",
+      "localName": "",
+      "category": "pulses",
+      "unit": "g",
+      "packSizes": [
+        200,
+        500
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "chicken_breast": {
+      "id": "chicken_breast",
+      "name": "Boneless chicken breast",
+      "localName": "",
+      "category": "meat_fish",
+      "unit": "g",
+      "packSizes": null,
+      "looseStep": 50,
+      "shelfLife": "fresh",
+      "minor": false
+    },
+    "fish": {
+      "id": "fish",
+      "name": "Fish fillet/steaks (surmai, rohu, bangda)",
+      "localName": "Masa",
+      "category": "meat_fish",
+      "unit": "g",
+      "packSizes": null,
+      "looseStep": 50,
+      "shelfLife": "fresh",
+      "minor": false
+    },
+    "egg": {
+      "id": "egg",
+      "name": "Eggs",
+      "localName": "Andi",
+      "category": "eggs",
+      "unit": "pc",
+      "packSizes": [
+        6,
+        12,
+        30
+      ],
+      "looseStep": null,
+      "shelfLife": "short",
+      "minor": false
+    },
+    "paneer": {
+      "id": "paneer",
+      "name": "Paneer",
+      "localName": "",
+      "category": "dairy_fresh",
+      "unit": "g",
+      "packSizes": [
+        200,
+        500
+      ],
+      "looseStep": null,
+      "shelfLife": "fresh",
+      "minor": false
+    },
+    "tofu": {
+      "id": "tofu",
+      "name": "Tofu (firm)",
+      "localName": "",
+      "category": "dairy_fresh",
+      "unit": "g",
+      "packSizes": [
+        200,
+        400
+      ],
+      "looseStep": null,
+      "shelfLife": "fresh",
+      "minor": false
+    },
+    "whey": {
+      "id": "whey",
+      "name": "Whey protein",
+      "localName": "",
+      "category": "supplements",
+      "unit": "g",
+      "packSizes": [
+        1000,
+        2000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "milk": {
+      "id": "milk",
+      "name": "Toned milk",
+      "localName": "Doodh",
+      "category": "dairy_fresh",
+      "unit": "ml",
+      "packSizes": [
+        500,
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "fresh",
+      "minor": false
+    },
+    "curd": {
+      "id": "curd",
+      "name": "Curd (dahi)",
+      "localName": "Dahi",
+      "category": "dairy_fresh",
+      "unit": "g",
+      "packSizes": [
+        400,
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "fresh",
+      "minor": false
+    },
+    "hung_curd": {
+      "id": "hung_curd",
+      "name": "Hung curd / Greek yoghurt",
+      "localName": "Chakka",
+      "category": "dairy_fresh",
+      "unit": "g",
+      "packSizes": [
+        100,
+        400
+      ],
+      "looseStep": null,
+      "shelfLife": "fresh",
+      "minor": false
+    },
+    "ghee": {
+      "id": "ghee",
+      "name": "Ghee",
+      "localName": "Toop",
+      "category": "oils",
+      "unit": "g",
+      "packSizes": [
+        200,
+        500
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "onion": {
+      "id": "onion",
+      "name": "Onion",
+      "localName": "Kanda",
+      "category": "produce",
+      "unit": "g",
+      "packSizes": null,
+      "looseStep": 250,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "tomato": {
+      "id": "tomato",
+      "name": "Tomato",
+      "localName": "Tomato",
+      "category": "produce",
+      "unit": "g",
+      "packSizes": null,
+      "looseStep": 250,
+      "shelfLife": "fresh",
+      "minor": false
+    },
+    "potato": {
+      "id": "potato",
+      "name": "Potato",
+      "localName": "Batata",
+      "category": "produce",
+      "unit": "g",
+      "packSizes": null,
+      "looseStep": 250,
+      "shelfLife": "short",
+      "minor": false
+    },
+    "sweet_potato": {
+      "id": "sweet_potato",
+      "name": "Sweet potato",
+      "localName": "Ratale",
+      "category": "produce",
+      "unit": "g",
+      "packSizes": null,
+      "looseStep": 250,
+      "shelfLife": "short",
+      "minor": false
+    },
+    "mixed_veg": {
+      "id": "mixed_veg",
+      "name": "Seasonal sabzi vegetables (bhindi, gobi, beans, palak, methi, lauki, capsicum)",
+      "localName": "Bhaji",
+      "category": "produce",
+      "unit": "g",
+      "packSizes": null,
+      "looseStep": 250,
+      "shelfLife": "fresh",
+      "minor": false
+    },
+    "cucumber": {
+      "id": "cucumber",
+      "name": "Cucumber",
+      "localName": "Kakdi",
+      "category": "produce",
+      "unit": "g",
+      "packSizes": null,
+      "looseStep": 250,
+      "shelfLife": "fresh",
+      "minor": false
+    },
+    "carrot": {
+      "id": "carrot",
+      "name": "Carrot",
+      "localName": "Gajar",
+      "category": "produce",
+      "unit": "g",
+      "packSizes": null,
+      "looseStep": 250,
+      "shelfLife": "short",
+      "minor": false
+    },
+    "capsicum": {
+      "id": "capsicum",
+      "name": "Capsicum",
+      "localName": "Dhobli mirchi",
+      "category": "produce",
+      "unit": "g",
+      "packSizes": null,
+      "looseStep": 100,
+      "shelfLife": "fresh",
+      "minor": false
+    },
+    "green_peas": {
+      "id": "green_peas",
+      "name": "Green peas (frozen ok)",
+      "localName": "Vatane",
+      "category": "produce",
+      "unit": "g",
+      "packSizes": [
+        200,
+        500
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": true
+    },
+    "lemon": {
+      "id": "lemon",
+      "name": "Lemon",
+      "localName": "Limbu",
+      "category": "produce",
+      "unit": "pc",
+      "packSizes": null,
+      "looseStep": 1,
+      "shelfLife": "short",
+      "minor": true
+    },
+    "ginger": {
+      "id": "ginger",
+      "name": "Ginger",
+      "localName": "Ale",
+      "category": "produce",
+      "unit": "g",
+      "packSizes": null,
+      "looseStep": 50,
+      "shelfLife": "short",
+      "minor": true
+    },
+    "garlic": {
+      "id": "garlic",
+      "name": "Garlic",
+      "localName": "Lasun",
+      "category": "produce",
+      "unit": "g",
+      "packSizes": null,
+      "looseStep": 50,
+      "shelfLife": "long",
+      "minor": true
+    },
+    "green_chilli": {
+      "id": "green_chilli",
+      "name": "Green chillies",
+      "localName": "Hirvi mirchi",
+      "category": "produce",
+      "unit": "g",
+      "packSizes": null,
+      "looseStep": 50,
+      "shelfLife": "short",
+      "minor": true
+    },
+    "coriander": {
+      "id": "coriander",
+      "name": "Coriander leaves",
+      "localName": "Kothimbir",
+      "category": "produce",
+      "unit": "bunch",
+      "packSizes": [
+        1
+      ],
+      "looseStep": null,
+      "shelfLife": "fresh",
+      "minor": true
+    },
+    "curry_leaves": {
+      "id": "curry_leaves",
+      "name": "Curry leaves",
+      "localName": "Kadipatta",
+      "category": "produce",
+      "unit": "bunch",
+      "packSizes": [
+        1
+      ],
+      "looseStep": null,
+      "shelfLife": "fresh",
+      "minor": true
+    },
+    "banana": {
+      "id": "banana",
+      "name": "Banana",
+      "localName": "Keli",
+      "category": "fruit",
+      "unit": "pc",
+      "packSizes": null,
+      "looseStep": 1,
+      "shelfLife": "fresh",
+      "minor": false
+    },
+    "seasonal_fruit": {
+      "id": "seasonal_fruit",
+      "name": "Seasonal fruit (guava, orange, papaya, apple)",
+      "localName": "",
+      "category": "fruit",
+      "unit": "g",
+      "packSizes": null,
+      "looseStep": 250,
+      "shelfLife": "fresh",
+      "minor": false
+    },
+    "coconut": {
+      "id": "coconut",
+      "name": "Grated coconut (fresh or desiccated)",
+      "localName": "Khobra",
+      "category": "produce",
+      "unit": "g",
+      "packSizes": [
+        100,
+        200
+      ],
+      "looseStep": null,
+      "shelfLife": "short",
+      "minor": true
+    },
+    "almonds": {
+      "id": "almonds",
+      "name": "Almonds",
+      "localName": "Badam",
+      "category": "nuts",
+      "unit": "g",
+      "packSizes": [
+        100,
+        250,
+        500
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "peanuts": {
+      "id": "peanuts",
+      "name": "Raw peanuts",
+      "localName": "Shengdana",
+      "category": "nuts",
+      "unit": "g",
+      "packSizes": [
+        250,
+        500
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "peanut_butter": {
+      "id": "peanut_butter",
+      "name": "Peanut butter (unsweetened)",
+      "localName": "",
+      "category": "nuts",
+      "unit": "g",
+      "packSizes": [
+        340,
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "makhana": {
+      "id": "makhana",
+      "name": "Makhana (fox nuts)",
+      "localName": "",
+      "category": "nuts",
+      "unit": "g",
+      "packSizes": [
+        100,
+        250
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "dates": {
+      "id": "dates",
+      "name": "Dates",
+      "localName": "Khajur",
+      "category": "nuts",
+      "unit": "pc",
+      "packSizes": [
+        20,
+        40
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "oil": {
+      "id": "oil",
+      "name": "Cooking oil (groundnut / mustard / rice bran)",
+      "localName": "Tel",
+      "category": "oils",
+      "unit": "ml",
+      "packSizes": [
+        500,
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "sugar": {
+      "id": "sugar",
+      "name": "Sugar",
+      "localName": "Sakhar",
+      "category": "pantry",
+      "unit": "g",
+      "packSizes": [
+        500,
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "jaggery": {
+      "id": "jaggery",
+      "name": "Jaggery",
+      "localName": "Gul",
+      "category": "pantry",
+      "unit": "g",
+      "packSizes": [
+        500
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "honey": {
+      "id": "honey",
+      "name": "Honey",
+      "localName": "Madh",
+      "category": "pantry",
+      "unit": "g",
+      "packSizes": [
+        250,
+        500
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "tea_leaves": {
+      "id": "tea_leaves",
+      "name": "Tea leaves",
+      "localName": "Chaha patti",
+      "category": "pantry",
+      "unit": "g",
+      "packSizes": [
+        250,
+        500
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "isabgol": {
+      "id": "isabgol",
+      "name": "Isabgol (psyllium husk)",
+      "localName": "",
+      "category": "pantry",
+      "unit": "g",
+      "packSizes": [
+        100,
+        200
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "tamarind": {
+      "id": "tamarind",
+      "name": "Tamarind",
+      "localName": "Chinch",
+      "category": "pantry",
+      "unit": "g",
+      "packSizes": [
+        100,
+        200
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "kokum": {
+      "id": "kokum",
+      "name": "Kokum",
+      "localName": "Amsul",
+      "category": "pantry",
+      "unit": "pc",
+      "packSizes": [
+        50
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "salt": {
+      "id": "salt",
+      "name": "Salt",
+      "localName": "Meeth",
+      "category": "spices",
+      "unit": "g",
+      "packSizes": [
+        1000
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "turmeric": {
+      "id": "turmeric",
+      "name": "Turmeric powder",
+      "localName": "Halad",
+      "category": "spices",
+      "unit": "g",
+      "packSizes": [
+        100,
+        200
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "chilli_powder": {
+      "id": "chilli_powder",
+      "name": "Red chilli powder",
+      "localName": "Tikhat",
+      "category": "spices",
+      "unit": "g",
+      "packSizes": [
+        100,
+        200
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "garam_masala": {
+      "id": "garam_masala",
+      "name": "Garam masala / goda masala",
+      "localName": "",
+      "category": "spices",
+      "unit": "g",
+      "packSizes": [
+        50,
+        100
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "cumin": {
+      "id": "cumin",
+      "name": "Cumin seeds",
+      "localName": "Jire",
+      "category": "spices",
+      "unit": "g",
+      "packSizes": [
+        100
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "mustard_seeds": {
+      "id": "mustard_seeds",
+      "name": "Mustard seeds",
+      "localName": "Mohari",
+      "category": "spices",
+      "unit": "g",
+      "packSizes": [
+        100
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "coriander_powder": {
+      "id": "coriander_powder",
+      "name": "Coriander powder",
+      "localName": "Dhane pood",
+      "category": "spices",
+      "unit": "g",
+      "packSizes": [
+        100
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "sambar_powder": {
+      "id": "sambar_powder",
+      "name": "Sambar powder",
+      "localName": "",
+      "category": "spices",
+      "unit": "g",
+      "packSizes": [
+        100
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "chaat_masala": {
+      "id": "chaat_masala",
+      "name": "Chaat masala",
+      "localName": "",
+      "category": "spices",
+      "unit": "g",
+      "packSizes": [
+        100
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "tandoori_masala": {
+      "id": "tandoori_masala",
+      "name": "Tandoori masala",
+      "localName": "",
+      "category": "spices",
+      "unit": "g",
+      "packSizes": [
+        100
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    },
+    "hing": {
+      "id": "hing",
+      "name": "Hing (asafoetida)",
+      "localName": "Hing",
+      "category": "spices",
+      "unit": "g",
+      "packSizes": [
+        50
+      ],
+      "looseStep": null,
+      "shelfLife": "long",
+      "minor": false
+    }
+  },
+  "foods": {
+    "banana": {
+      "foodId": "banana",
+      "ingredients": [
+        {
+          "id": "banana",
+          "qty": 1
+        }
+      ],
+      "recipeId": null,
+      "prep": null
+    },
+    "almonds10": {
+      "foodId": "almonds10",
+      "ingredients": [
+        {
+          "id": "almonds",
+          "qty": 12
+        }
+      ],
+      "recipeId": null,
+      "prep": "Soak overnight in water."
+    },
+    "oats50": {
+      "foodId": "oats50",
+      "ingredients": [
+        {
+          "id": "oats",
+          "qty": 50
+        }
+      ],
+      "recipeId": "oats_bowl",
+      "prep": null
+    },
+    "milk250": {
+      "foodId": "milk250",
+      "ingredients": [
+        {
+          "id": "milk",
+          "qty": 250
+        }
+      ],
+      "recipeId": null,
+      "prep": null
+    },
+    "milk200": {
+      "foodId": "milk200",
+      "ingredients": [
+        {
+          "id": "milk",
+          "qty": 200
+        }
+      ],
+      "recipeId": null,
+      "prep": null
+    },
+    "whey": {
+      "foodId": "whey",
+      "ingredients": [
+        {
+          "id": "whey",
+          "qty": 30
+        }
+      ],
+      "recipeId": null,
+      "prep": null
+    },
+    "egg": {
+      "foodId": "egg",
+      "ingredients": [
+        {
+          "id": "egg",
+          "qty": 1
+        }
+      ],
+      "recipeId": null,
+      "prep": "Boil 9 min, or bhurji with the day's sabzi."
+    },
+    "eggwhite": {
+      "foodId": "eggwhite",
+      "ingredients": [
+        {
+          "id": "egg",
+          "qty": 1
+        }
+      ],
+      "recipeId": null,
+      "prep": "Use the white only."
+    },
+    "roti": {
+      "foodId": "roti",
+      "ingredients": [
+        {
+          "id": "atta",
+          "qty": 30
+        }
+      ],
+      "recipeId": "phulka",
+      "prep": null
+    },
+    "bhakri": {
+      "foodId": "bhakri",
+      "ingredients": [
+        {
+          "id": "jowar_flour",
+          "qty": 50
+        }
+      ],
+      "recipeId": "jowar_bhakri",
+      "prep": null
+    },
+    "rice150": {
+      "foodId": "rice150",
+      "ingredients": [
+        {
+          "id": "rice",
+          "qty": 50
+        }
+      ],
+      "recipeId": "plain_rice",
+      "prep": null
+    },
+    "brownrice150": {
+      "foodId": "brownrice150",
+      "ingredients": [
+        {
+          "id": "brown_rice",
+          "qty": 50
+        }
+      ],
+      "recipeId": "plain_rice",
+      "prep": null
+    },
+    "dal": {
+      "foodId": "dal",
+      "ingredients": [
+        {
+          "id": "toor_dal",
+          "qty": 30
+        },
+        {
+          "id": "onion",
+          "qty": 20
+        },
+        {
+          "id": "tomato",
+          "qty": 30
+        },
+        {
+          "id": "garlic",
+          "qty": 3
+        },
+        {
+          "id": "oil",
+          "qty": 5
+        },
+        {
+          "id": "cumin",
+          "qty": 1
+        },
+        {
+          "id": "mustard_seeds",
+          "qty": 1
+        },
+        {
+          "id": "turmeric",
+          "qty": 0.5
+        },
+        {
+          "id": "hing",
+          "qty": 0.1
+        },
+        {
+          "id": "salt",
+          "qty": 2
+        },
+        {
+          "id": "coriander",
+          "qty": 0.1
+        }
+      ],
+      "recipeId": "dal_tadka",
+      "prep": null
+    },
+    "rajma": {
+      "foodId": "rajma",
+      "ingredients": [
+        {
+          "id": "rajma",
+          "qty": 40
+        },
+        {
+          "id": "onion",
+          "qty": 40
+        },
+        {
+          "id": "tomato",
+          "qty": 60
+        },
+        {
+          "id": "ginger",
+          "qty": 3
+        },
+        {
+          "id": "garlic",
+          "qty": 3
+        },
+        {
+          "id": "oil",
+          "qty": 5
+        },
+        {
+          "id": "cumin",
+          "qty": 1
+        },
+        {
+          "id": "chilli_powder",
+          "qty": 1
+        },
+        {
+          "id": "coriander_powder",
+          "qty": 1
+        },
+        {
+          "id": "garam_masala",
+          "qty": 0.5
+        },
+        {
+          "id": "salt",
+          "qty": 2
+        }
+      ],
+      "recipeId": "rajma_chole",
+      "prep": null
+    },
+    "chicken150": {
+      "foodId": "chicken150",
+      "ingredients": [
+        {
+          "id": "chicken_breast",
+          "qty": 150
+        },
+        {
+          "id": "onion",
+          "qty": 50
+        },
+        {
+          "id": "tomato",
+          "qty": 60
+        },
+        {
+          "id": "ginger",
+          "qty": 4
+        },
+        {
+          "id": "garlic",
+          "qty": 4
+        },
+        {
+          "id": "curd",
+          "qty": 20
+        },
+        {
+          "id": "oil",
+          "qty": 5
+        },
+        {
+          "id": "turmeric",
+          "qty": 0.5
+        },
+        {
+          "id": "chilli_powder",
+          "qty": 1
+        },
+        {
+          "id": "coriander_powder",
+          "qty": 1
+        },
+        {
+          "id": "garam_masala",
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "qty": 2
+        },
+        {
+          "id": "coriander",
+          "qty": 0.1
+        }
+      ],
+      "recipeId": "chicken_curry",
+      "prep": null
+    },
+    "chicken120": {
+      "foodId": "chicken120",
+      "ingredients": [
+        {
+          "id": "chicken_breast",
+          "qty": 120
+        },
+        {
+          "id": "curd",
+          "qty": 30
+        },
+        {
+          "id": "lemon",
+          "qty": 0.25
+        },
+        {
+          "id": "ginger",
+          "qty": 3
+        },
+        {
+          "id": "garlic",
+          "qty": 3
+        },
+        {
+          "id": "tandoori_masala",
+          "qty": 3
+        },
+        {
+          "id": "oil",
+          "qty": 2
+        },
+        {
+          "id": "salt",
+          "qty": 1.5
+        }
+      ],
+      "recipeId": "tandoori_chicken",
+      "prep": null
+    },
+    "fish150": {
+      "foodId": "fish150",
+      "ingredients": [
+        {
+          "id": "fish",
+          "qty": 150
+        },
+        {
+          "id": "onion",
+          "qty": 40
+        },
+        {
+          "id": "tomato",
+          "qty": 40
+        },
+        {
+          "id": "ginger",
+          "qty": 3
+        },
+        {
+          "id": "garlic",
+          "qty": 3
+        },
+        {
+          "id": "kokum",
+          "qty": 2
+        },
+        {
+          "id": "coconut",
+          "qty": 5
+        },
+        {
+          "id": "oil",
+          "qty": 5
+        },
+        {
+          "id": "turmeric",
+          "qty": 0.5
+        },
+        {
+          "id": "chilli_powder",
+          "qty": 1.5
+        },
+        {
+          "id": "coriander_powder",
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "qty": 2
+        },
+        {
+          "id": "coriander",
+          "qty": 0.1
+        }
+      ],
+      "recipeId": "fish_curry",
+      "prep": null
+    },
+    "paneer75": {
+      "foodId": "paneer75",
+      "ingredients": [
+        {
+          "id": "paneer",
+          "qty": 75
+        },
+        {
+          "id": "onion",
+          "qty": 30
+        },
+        {
+          "id": "tomato",
+          "qty": 40
+        },
+        {
+          "id": "capsicum",
+          "qty": 30
+        },
+        {
+          "id": "oil",
+          "qty": 2.5
+        },
+        {
+          "id": "turmeric",
+          "qty": 0.3
+        },
+        {
+          "id": "chilli_powder",
+          "qty": 0.5
+        },
+        {
+          "id": "garam_masala",
+          "qty": 0.5
+        },
+        {
+          "id": "salt",
+          "qty": 1
+        }
+      ],
+      "recipeId": "paneer_bhurji",
+      "prep": null
+    },
+    "tofu100": {
+      "foodId": "tofu100",
+      "ingredients": [
+        {
+          "id": "tofu",
+          "qty": 100
+        },
+        {
+          "id": "onion",
+          "qty": 30
+        },
+        {
+          "id": "tomato",
+          "qty": 40
+        },
+        {
+          "id": "oil",
+          "qty": 2.5
+        },
+        {
+          "id": "turmeric",
+          "qty": 0.3
+        },
+        {
+          "id": "chilli_powder",
+          "qty": 0.5
+        },
+        {
+          "id": "salt",
+          "qty": 1
+        }
+      ],
+      "recipeId": "tofu_bhurji",
+      "prep": null
+    },
+    "soya30": {
+      "foodId": "soya30",
+      "ingredients": [
+        {
+          "id": "soya_chunks",
+          "qty": 30
+        },
+        {
+          "id": "onion",
+          "qty": 40
+        },
+        {
+          "id": "tomato",
+          "qty": 50
+        },
+        {
+          "id": "ginger",
+          "qty": 2
+        },
+        {
+          "id": "garlic",
+          "qty": 2
+        },
+        {
+          "id": "oil",
+          "qty": 5
+        },
+        {
+          "id": "garam_masala",
+          "qty": 1
+        },
+        {
+          "id": "chilli_powder",
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "qty": 1.5
+        }
+      ],
+      "recipeId": "soya_curry",
+      "prep": null
+    },
+    "curd200": {
+      "foodId": "curd200",
+      "ingredients": [
+        {
+          "id": "curd",
+          "qty": 200
+        }
+      ],
+      "recipeId": null,
+      "prep": null
+    },
+    "greek100": {
+      "foodId": "greek100",
+      "ingredients": [
+        {
+          "id": "hung_curd",
+          "qty": 100
+        }
+      ],
+      "recipeId": "hung_curd",
+      "prep": null
+    },
+    "sabzi": {
+      "foodId": "sabzi",
+      "ingredients": [
+        {
+          "id": "mixed_veg",
+          "qty": 150
+        },
+        {
+          "id": "onion",
+          "qty": 20
+        },
+        {
+          "id": "oil",
+          "qty": 5
+        },
+        {
+          "id": "mustard_seeds",
+          "qty": 0.5
+        },
+        {
+          "id": "turmeric",
+          "qty": 0.3
+        },
+        {
+          "id": "chilli_powder",
+          "qty": 0.5
+        },
+        {
+          "id": "salt",
+          "qty": 1.5
+        }
+      ],
+      "recipeId": "dry_sabzi",
+      "prep": null
+    },
+    "salad": {
+      "foodId": "salad",
+      "ingredients": [
+        {
+          "id": "cucumber",
+          "qty": 50
+        },
+        {
+          "id": "tomato",
+          "qty": 50
+        },
+        {
+          "id": "onion",
+          "qty": 25
+        },
+        {
+          "id": "carrot",
+          "qty": 25
+        },
+        {
+          "id": "lemon",
+          "qty": 0.25
+        },
+        {
+          "id": "salt",
+          "qty": 0.5
+        }
+      ],
+      "recipeId": null,
+      "prep": "Chop cucumber, tomato, onion and carrot; add lemon juice and a pinch of salt just before eating."
+    },
+    "poha": {
+      "foodId": "poha",
+      "ingredients": [
+        {
+          "id": "poha",
+          "qty": 60
+        },
+        {
+          "id": "onion",
+          "qty": 50
+        },
+        {
+          "id": "peanuts",
+          "qty": 10
+        },
+        {
+          "id": "green_peas",
+          "qty": 20
+        },
+        {
+          "id": "green_chilli",
+          "qty": 3
+        },
+        {
+          "id": "curry_leaves",
+          "qty": 0.1
+        },
+        {
+          "id": "lemon",
+          "qty": 0.25
+        },
+        {
+          "id": "oil",
+          "qty": 5
+        },
+        {
+          "id": "mustard_seeds",
+          "qty": 0.5
+        },
+        {
+          "id": "turmeric",
+          "qty": 0.3
+        },
+        {
+          "id": "sugar",
+          "qty": 2
+        },
+        {
+          "id": "salt",
+          "qty": 1.5
+        },
+        {
+          "id": "coriander",
+          "qty": 0.1
+        }
+      ],
+      "recipeId": "kanda_poha",
+      "prep": null
+    },
+    "upma": {
+      "foodId": "upma",
+      "ingredients": [
+        {
+          "id": "rava",
+          "qty": 60
+        },
+        {
+          "id": "mixed_veg",
+          "qty": 50
+        },
+        {
+          "id": "onion",
+          "qty": 30
+        },
+        {
+          "id": "green_chilli",
+          "qty": 2
+        },
+        {
+          "id": "curry_leaves",
+          "qty": 0.1
+        },
+        {
+          "id": "oil",
+          "qty": 5
+        },
+        {
+          "id": "mustard_seeds",
+          "qty": 0.5
+        },
+        {
+          "id": "salt",
+          "qty": 1.5
+        }
+      ],
+      "recipeId": "veg_upma",
+      "prep": null
+    },
+    "idli": {
+      "foodId": "idli",
+      "ingredients": [
+        {
+          "id": "idli_batter",
+          "qty": 45
+        }
+      ],
+      "recipeId": "idli",
+      "prep": null
+    },
+    "sambar": {
+      "foodId": "sambar",
+      "ingredients": [
+        {
+          "id": "toor_dal",
+          "qty": 15
+        },
+        {
+          "id": "mixed_veg",
+          "qty": 60
+        },
+        {
+          "id": "onion",
+          "qty": 15
+        },
+        {
+          "id": "tomato",
+          "qty": 20
+        },
+        {
+          "id": "tamarind",
+          "qty": 3
+        },
+        {
+          "id": "sambar_powder",
+          "qty": 4
+        },
+        {
+          "id": "oil",
+          "qty": 2.5
+        },
+        {
+          "id": "mustard_seeds",
+          "qty": 0.5
+        },
+        {
+          "id": "curry_leaves",
+          "qty": 0.1
+        },
+        {
+          "id": "hing",
+          "qty": 0.1
+        },
+        {
+          "id": "salt",
+          "qty": 1.5
+        }
+      ],
+      "recipeId": "sambar",
+      "prep": null
+    },
+    "dosa": {
+      "foodId": "dosa",
+      "ingredients": [
+        {
+          "id": "idli_batter",
+          "qty": 80
+        },
+        {
+          "id": "oil",
+          "qty": 5
+        }
+      ],
+      "recipeId": "plain_dosa",
+      "prep": null
+    },
+    "chutney": {
+      "foodId": "chutney",
+      "ingredients": [
+        {
+          "id": "coconut",
+          "qty": 15
+        },
+        {
+          "id": "peanuts",
+          "qty": 5
+        },
+        {
+          "id": "green_chilli",
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "qty": 0.5
+        }
+      ],
+      "recipeId": "coconut_peanut_chutney",
+      "prep": null
+    },
+    "pb16": {
+      "foodId": "pb16",
+      "ingredients": [
+        {
+          "id": "peanut_butter",
+          "qty": 16
+        }
+      ],
+      "recipeId": null,
+      "prep": null
+    },
+    "bread2": {
+      "foodId": "bread2",
+      "ingredients": [
+        {
+          "id": "bread_ww",
+          "qty": 2
+        }
+      ],
+      "recipeId": null,
+      "prep": null
+    },
+    "chana40": {
+      "foodId": "chana40",
+      "ingredients": [
+        {
+          "id": "roasted_chana",
+          "qty": 40
+        }
+      ],
+      "recipeId": null,
+      "prep": null
+    },
+    "sprouts": {
+      "foodId": "sprouts",
+      "ingredients": [
+        {
+          "id": "whole_moong",
+          "qty": 40
+        },
+        {
+          "id": "onion",
+          "qty": 20
+        },
+        {
+          "id": "tomato",
+          "qty": 30
+        },
+        {
+          "id": "cucumber",
+          "qty": 20
+        },
+        {
+          "id": "lemon",
+          "qty": 0.25
+        },
+        {
+          "id": "chaat_masala",
+          "qty": 1
+        },
+        {
+          "id": "salt",
+          "qty": 0.5
+        },
+        {
+          "id": "coriander",
+          "qty": 0.1
+        }
+      ],
+      "recipeId": "sprouts_chaat",
+      "prep": null
+    },
+    "fruit": {
+      "foodId": "fruit",
+      "ingredients": [
+        {
+          "id": "seasonal_fruit",
+          "qty": 150
+        }
+      ],
+      "recipeId": null,
+      "prep": null
+    },
+    "dates3": {
+      "foodId": "dates3",
+      "ingredients": [
+        {
+          "id": "dates",
+          "qty": 3
+        }
+      ],
+      "recipeId": null,
+      "prep": null
+    },
+    "sweetpotato": {
+      "foodId": "sweetpotato",
+      "ingredients": [
+        {
+          "id": "sweet_potato",
+          "qty": 150
+        },
+        {
+          "id": "chaat_masala",
+          "qty": 0.5
+        }
+      ],
+      "recipeId": "boiled_sweet_potato",
+      "prep": null
+    },
+    "potato150": {
+      "foodId": "potato150",
+      "ingredients": [
+        {
+          "id": "potato",
+          "qty": 150
+        }
+      ],
+      "recipeId": null,
+      "prep": null
+    },
+    "tea": {
+      "foodId": "tea",
+      "ingredients": [
+        {
+          "id": "milk",
+          "qty": 50
+        },
+        {
+          "id": "tea_leaves",
+          "qty": 2
+        },
+        {
+          "id": "sugar",
+          "qty": 2.5
+        }
+      ],
+      "recipeId": "masala_tea",
+      "prep": null
+    },
+    "isabgol": {
+      "foodId": "isabgol",
+      "ingredients": [
+        {
+          "id": "isabgol",
+          "qty": 5
+        }
+      ],
+      "recipeId": null,
+      "prep": null
+    },
+    "peanuts30": {
+      "foodId": "peanuts30",
+      "ingredients": [
+        {
+          "id": "peanuts",
+          "qty": 30
+        }
+      ],
+      "recipeId": null,
+      "prep": "Dry-roast in a pan 6-8 min, or buy roasted."
+    },
+    "makhana": {
+      "foodId": "makhana",
+      "ingredients": [
+        {
+          "id": "makhana",
+          "qty": 25
+        },
+        {
+          "id": "ghee",
+          "qty": 2.5
+        },
+        {
+          "id": "salt",
+          "qty": 0.3
+        }
+      ],
+      "recipeId": "roasted_makhana",
+      "prep": null
+    },
+    "jaggery10": {
+      "foodId": "jaggery10",
+      "ingredients": [
+        {
+          "id": "jaggery",
+          "qty": 10
+        }
+      ],
+      "recipeId": null,
+      "prep": null
+    },
+    "chilla": {
+      "foodId": "chilla",
+      "ingredients": [
+        {
+          "id": "besan",
+          "qty": 30
+        },
+        {
+          "id": "moong_dal",
+          "qty": 30
+        },
+        {
+          "id": "onion",
+          "qty": 20
+        },
+        {
+          "id": "tomato",
+          "qty": 20
+        },
+        {
+          "id": "green_chilli",
+          "qty": 2
+        },
+        {
+          "id": "oil",
+          "qty": 5
+        },
+        {
+          "id": "turmeric",
+          "qty": 0.3
+        },
+        {
+          "id": "salt",
+          "qty": 1
+        },
+        {
+          "id": "coriander",
+          "qty": 0.1
+        }
+      ],
+      "recipeId": "besan_moong_chilla",
+      "prep": null
+    },
+    "khichdi": {
+      "foodId": "khichdi",
+      "ingredients": [
+        {
+          "id": "rice",
+          "qty": 40
+        },
+        {
+          "id": "moong_dal",
+          "qty": 30
+        },
+        {
+          "id": "mixed_veg",
+          "qty": 50
+        },
+        {
+          "id": "ghee",
+          "qty": 5
+        },
+        {
+          "id": "cumin",
+          "qty": 1
+        },
+        {
+          "id": "turmeric",
+          "qty": 0.5
+        },
+        {
+          "id": "hing",
+          "qty": 0.1
+        },
+        {
+          "id": "salt",
+          "qty": 2
+        }
+      ],
+      "recipeId": "moong_khichdi",
+      "prep": null
+    },
+    "omelette": {
+      "foodId": "omelette",
+      "ingredients": [
+        {
+          "id": "egg",
+          "qty": 2
+        },
+        {
+          "id": "onion",
+          "qty": 20
+        },
+        {
+          "id": "tomato",
+          "qty": 20
+        },
+        {
+          "id": "capsicum",
+          "qty": 20
+        },
+        {
+          "id": "green_chilli",
+          "qty": 1
+        },
+        {
+          "id": "oil",
+          "qty": 5
+        },
+        {
+          "id": "salt",
+          "qty": 0.5
+        },
+        {
+          "id": "coriander",
+          "qty": 0.1
+        }
+      ],
+      "recipeId": "veg_omelette",
+      "prep": null
+    },
+    "mixedveg_raita": {
+      "foodId": "mixedveg_raita",
+      "ingredients": [
+        {
+          "id": "curd",
+          "qty": 100
+        },
+        {
+          "id": "cucumber",
+          "qty": 40
+        },
+        {
+          "id": "onion",
+          "qty": 10
+        },
+        {
+          "id": "cumin",
+          "qty": 0.5
+        },
+        {
+          "id": "salt",
+          "qty": 0.5
+        }
+      ],
+      "recipeId": "veg_raita",
+      "prep": null
+    },
+    "honey": {
+      "foodId": "honey",
+      "ingredients": [
+        {
+          "id": "honey",
+          "qty": 7
+        }
+      ],
+      "recipeId": null,
+      "prep": null
+    }
+  },
+  "recipes": {
+    "phulka": {
+      "id": "phulka",
+      "name": "Phulka (roti)",
+      "foodId": "roti",
+      "timeMin": 15,
+      "steps": [
+        "Mix atta with a pinch of salt and enough water to make a soft dough. Rest 15 min (or make the day's dough in the morning).",
+        "Divide into 30 g balls (about the size of a lime).",
+        "Roll thin and even, dusting with dry atta.",
+        "Cook on a hot tawa 20-30 s until spots appear, flip, cook 30 s.",
+        "Hold with tongs over the open flame until it puffs. No ghee."
+      ],
+      "batchCook": "Knead dough for 2 days and refrigerate in a closed box.",
+      "quickVersion": null,
+      "youtubeSearch": "Phulka (roti) recipe",
+      "note": null
+    },
+    "jowar_bhakri": {
+      "id": "jowar_bhakri",
+      "name": "Jowar bhakri",
+      "foodId": "bhakri",
+      "timeMin": 15,
+      "steps": [
+        "Mix 50 g jowar flour with a pinch of salt. Add warm water a little at a time and knead to a smooth dough.",
+        "Pat into a thin round on a floured plate using your palm (or roll between two plastic sheets).",
+        "Place on a hot tawa, brush the top with water.",
+        "When the bottom has dried, flip and cook the other side 1 min.",
+        "Toast over the open flame until it puffs slightly."
+      ],
+      "batchCook": null,
+      "quickVersion": "Make the dough just before cooking; jowar dough dries out if kept.",
+      "youtubeSearch": "Jowar bhakri recipe",
+      "note": null
+    },
+    "plain_rice": {
+      "id": "plain_rice",
+      "name": "Plain rice",
+      "foodId": "rice150",
+      "timeMin": 20,
+      "steps": [
+        "Rinse rice 2-3 times until the water runs clear.",
+        "Pressure-cook with 2 parts water to 1 part rice for 2 whistles (3 for brown rice). Let pressure release naturally.",
+        "Fluff with a fork. 50 g raw rice gives about 150 g cooked (1 katori)."
+      ],
+      "batchCook": "Cook 2 days at once; cool quickly, refrigerate, reheat with a splash of water.",
+      "quickVersion": null,
+      "youtubeSearch": "Plain rice recipe",
+      "note": null
+    },
+    "oats_bowl": {
+      "id": "oats_bowl",
+      "name": "Oats with milk",
+      "foodId": "oats50",
+      "timeMin": 5,
+      "steps": [
+        "Bring 200-250 ml toned milk (as the meal says) to a simmer.",
+        "Add 50 g oats and cook 3-4 min, stirring.",
+        "Take off the heat, cool 1 min, then stir in 1 scoop whey (adding it to boiling milk makes it lumpy).",
+        "Top with the fruit from the same meal."
+      ],
+      "batchCook": null,
+      "quickVersion": "Overnight oats: oats + cold milk in a jar in the fridge; add whey in the morning.",
+      "youtubeSearch": "Oats with milk recipe",
+      "note": null
+    },
+    "dal_tadka": {
+      "id": "dal_tadka",
+      "name": "Dal tadka",
+      "foodId": "dal",
+      "timeMin": 25,
+      "steps": [
+        "Rinse toor dal and pressure-cook with 3 times its volume of water, turmeric and a pinch of hing for 3 whistles.",
+        "Mash the cooked dal lightly.",
+        "Heat 1 tsp oil per serving. Add mustard and cumin seeds; when they splutter, add chopped garlic and onion and fry 2 min.",
+        "Add chopped tomato and cook until soft, about 3 min.",
+        "Pour in the dal, add salt and water to the consistency you like, and simmer 5 min.",
+        "Finish with chopped coriander."
+      ],
+      "batchCook": "Pressure-cook dal for 3 days; do the tadka fresh each day (2 min).",
+      "quickVersion": null,
+      "youtubeSearch": "Dal tadka recipe",
+      "note": null
+    },
+    "rajma_chole": {
+      "id": "rajma_chole",
+      "name": "Rajma or chole",
+      "foodId": "rajma",
+      "timeMin": 45,
+      "steps": [
+        "Soak 40 g rajma (or kabuli chana) per serving overnight, 8-10 hours.",
+        "Drain, pressure-cook with fresh water and salt: 6-7 whistles for rajma, 5 for chole.",
+        "Heat 1 tsp oil per serving, add cumin, then onion; fry until golden, 5 min.",
+        "Add ginger-garlic, fry 1 min, then tomato, chilli powder and coriander powder; cook until oil separates, 5 min.",
+        "Add the cooked beans with some cooking water. Simmer 10 min, mashing a few beans to thicken.",
+        "Finish with garam masala."
+      ],
+      "batchCook": "Cook 2-3 servings; keeps 3 days refrigerated, or freeze portions.",
+      "quickVersion": "Use 1 can of boiled rajma or chole, rinsed; skip steps 1-2.",
+      "youtubeSearch": "Rajma or chole recipe",
+      "note": null
+    },
+    "chicken_curry": {
+      "id": "chicken_curry",
+      "name": "Light chicken curry",
+      "foodId": "chicken150",
+      "timeMin": 35,
+      "steps": [
+        "Cut chicken breast into 3 cm pieces. Mix with curd, turmeric, chilli powder and a pinch of salt. Rest 15 min (or overnight in the fridge).",
+        "Heat 1 tsp oil per serving. Fry chopped onion until golden, 6-7 min.",
+        "Add ginger-garlic paste, fry 1 min. Add tomato, coriander powder and garam masala; cook until soft, 4-5 min.",
+        "Add the chicken and cook on high 3 min, stirring.",
+        "Add 100 ml water per serving, cover and simmer 10-12 min until the chicken is cooked through.",
+        "Check salt, finish with coriander leaves."
+      ],
+      "batchCook": "Marinate the week's chicken on Sunday in daily portions; cook fresh, or cook 2 days at once.",
+      "quickVersion": "Pressure-cook everything after step 3 for 1 whistle.",
+      "youtubeSearch": "Light chicken curry recipe",
+      "note": null
+    },
+    "tandoori_chicken": {
+      "id": "tandoori_chicken",
+      "name": "Grilled tandoori chicken",
+      "foodId": "chicken120",
+      "timeMin": 30,
+      "steps": [
+        "Cut chicken breast into strips or cubes.",
+        "Mix with thick curd, ginger-garlic, tandoori masala, lemon juice and salt. Marinate at least 30 min (overnight is best).",
+        "Heat a tawa or grill pan and brush with 1/2 tsp oil.",
+        "Cook the chicken 4-5 min per side on medium-high heat until charred and cooked through.",
+        "Squeeze lemon on top; serve with onion rings."
+      ],
+      "batchCook": "Marinate on Sunday for Wednesday's lunch.",
+      "quickVersion": null,
+      "youtubeSearch": "Grilled tandoori chicken recipe",
+      "note": null
+    },
+    "fish_curry": {
+      "id": "fish_curry",
+      "name": "Kokum fish curry",
+      "foodId": "fish150",
+      "timeMin": 25,
+      "steps": [
+        "Rub fish pieces with turmeric, chilli powder and salt. Rest 10 min.",
+        "Heat 1 tsp oil per serving. Fry onion until soft, 4 min; add ginger-garlic, fry 1 min.",
+        "Add tomato, coriander powder and the remaining chilli powder; cook 3 min.",
+        "Add 150 ml water, kokum and a teaspoon of grated coconut; bring to a boil.",
+        "Slide in the fish and simmer gently 6-8 min without stirring (shake the pan instead).",
+        "Finish with coriander leaves."
+      ],
+      "batchCook": null,
+      "quickVersion": "Pan-fry the marinated fish in 1 tsp oil, 3 min per side, and serve with lemon.",
+      "youtubeSearch": "Kokum fish curry recipe",
+      "note": null
+    },
+    "paneer_bhurji": {
+      "id": "paneer_bhurji",
+      "name": "Paneer bhurji",
+      "foodId": "paneer75",
+      "timeMin": 15,
+      "steps": [
+        "Crumble the paneer with your fingers.",
+        "Heat 1/2 tsp oil. Fry onion 2 min, then capsicum 2 min.",
+        "Add tomato, turmeric and chilli powder; cook until soft.",
+        "Add paneer, salt and garam masala; stir 2-3 min. Don't overcook or it turns rubbery."
+      ],
+      "batchCook": null,
+      "quickVersion": "Paneer tikka: toss cubes with curd and tandoori masala, cook on a hot tawa 2 min per side.",
+      "youtubeSearch": "Paneer bhurji recipe",
+      "note": null
+    },
+    "tofu_bhurji": {
+      "id": "tofu_bhurji",
+      "name": "Tofu bhurji",
+      "foodId": "tofu100",
+      "timeMin": 15,
+      "steps": [
+        "Press the tofu in a cloth for 5 min to remove water, then crumble.",
+        "Heat 1/2 tsp oil. Fry onion 2 min, add tomato, turmeric and chilli powder; cook until soft.",
+        "Add tofu and salt; stir-fry 4-5 min until lightly dry."
+      ],
+      "batchCook": null,
+      "quickVersion": null,
+      "youtubeSearch": "Tofu bhurji recipe",
+      "note": null
+    },
+    "soya_curry": {
+      "id": "soya_curry",
+      "name": "Soya chunk curry",
+      "foodId": "soya30",
+      "timeMin": 25,
+      "steps": [
+        "Boil soya chunks in salted water 5 min. Drain, rinse in cold water and squeeze out the water firmly.",
+        "Heat 1 tsp oil. Fry onion until golden, add ginger-garlic, fry 1 min.",
+        "Add tomato, chilli powder and garam masala; cook until soft.",
+        "Add the chunks and 100 ml water. Simmer 8-10 min until the gravy coats them."
+      ],
+      "batchCook": "Boil and squeeze a 200 g pack at once; keeps 3 days refrigerated.",
+      "quickVersion": null,
+      "youtubeSearch": "Soya chunk curry recipe",
+      "note": null
+    },
+    "hung_curd": {
+      "id": "hung_curd",
+      "name": "Hung curd (chakka)",
+      "foodId": "greek100",
+      "timeMin": 5,
+      "steps": [
+        "Line a strainer with a clean cotton cloth and place it over a bowl.",
+        "Pour in 200 g curd per 100 g hung curd needed.",
+        "Tie the cloth and leave in the fridge 4-6 hours or overnight.",
+        "Eat plain, with a pinch of salt and jeera powder, or with fruit."
+      ],
+      "batchCook": "Hang 1 kg curd on Sunday night for 4-5 servings; keeps 4 days.",
+      "quickVersion": null,
+      "youtubeSearch": "Hung curd (chakka) recipe",
+      "note": null
+    },
+    "dry_sabzi": {
+      "id": "dry_sabzi",
+      "name": "Everyday dry sabzi",
+      "foodId": "sabzi",
+      "timeMin": 20,
+      "steps": [
+        "Wash and chop the vegetable (bhindi, gobi, beans, cabbage, palak, methi, lauki or capsicum).",
+        "Heat 1 tsp oil per katori. Add mustard seeds; when they splutter, add onion and fry 2 min.",
+        "Add the vegetable, turmeric, chilli powder and salt. Stir well.",
+        "Cover and cook on low heat until tender: 6-8 min for leafy greens and capsicum, 10-12 min for gobi, beans and lauki. Bhindi: cook uncovered so it doesn't turn slimy.",
+        "Sprinkle a little goda masala or coriander leaves to finish."
+      ],
+      "batchCook": "Wash and chop 2-3 days of vegetables; store in a box lined with paper towel.",
+      "quickVersion": null,
+      "youtubeSearch": "Everyday dry sabzi recipe",
+      "note": null
+    },
+    "kanda_poha": {
+      "id": "kanda_poha",
+      "name": "Kanda poha",
+      "foodId": "poha",
+      "timeMin": 15,
+      "steps": [
+        "Rinse poha in a strainer under running water for 10-15 s; leave it to soften 5 min.",
+        "Mix in turmeric, salt and the sugar.",
+        "Heat 1 tsp oil. Add mustard seeds, then peanuts; fry 1 min.",
+        "Add curry leaves, green chilli and onion; fry until soft, 2-3 min. Add peas.",
+        "Add the poha, stir gently and cover for 2 min on low heat.",
+        "Finish with lemon juice and coriander leaves."
+      ],
+      "batchCook": null,
+      "quickVersion": null,
+      "youtubeSearch": "Kanda poha recipe",
+      "note": null
+    },
+    "veg_upma": {
+      "id": "veg_upma",
+      "name": "Vegetable upma",
+      "foodId": "upma",
+      "timeMin": 15,
+      "steps": [
+        "Dry-roast rava on low heat 3-4 min until fragrant; set aside.",
+        "Heat 1 tsp oil. Add mustard seeds, curry leaves, green chilli and onion; fry 2 min.",
+        "Add chopped vegetables, fry 2 min.",
+        "Add 180 ml water per 60 g rava with salt; bring to a boil.",
+        "Pour in rava slowly while stirring to avoid lumps. Cover and cook 2 min on low heat."
+      ],
+      "batchCook": null,
+      "quickVersion": null,
+      "youtubeSearch": "Vegetable upma recipe",
+      "note": null
+    },
+    "idli": {
+      "id": "idli",
+      "name": "Idli",
+      "foodId": "idli",
+      "timeMin": 20,
+      "steps": [
+        "Grease idli moulds lightly.",
+        "Stir the batter gently (don't over-mix) and fill each mould three-quarters.",
+        "Steam 10-12 min until a toothpick comes out clean.",
+        "Rest 2 min, then scoop out with a wet spoon."
+      ],
+      "batchCook": null,
+      "quickVersion": "Store-bought batter is fine; use within 4 days.",
+      "youtubeSearch": "Idli recipe",
+      "note": null
+    },
+    "plain_dosa": {
+      "id": "plain_dosa",
+      "name": "Plain dosa",
+      "foodId": "dosa",
+      "timeMin": 10,
+      "steps": [
+        "Heat a tawa on medium-high; sprinkle water, it should sizzle.",
+        "Pour a ladle of batter (about 80 g) in the centre and spread in circles to a thin round.",
+        "Drizzle 1 tsp oil around the edges.",
+        "Cook until the base is golden and the edges lift, 1-2 min. Fold and serve."
+      ],
+      "batchCook": null,
+      "quickVersion": null,
+      "youtubeSearch": "Plain dosa recipe",
+      "note": null
+    },
+    "sambar": {
+      "id": "sambar",
+      "name": "Sambar",
+      "foodId": "sambar",
+      "timeMin": 30,
+      "steps": [
+        "Pressure-cook toor dal with turmeric for 3 whistles; mash.",
+        "Soak tamarind in 100 ml warm water 10 min and squeeze out the pulp.",
+        "Boil chopped vegetables (drumstick, pumpkin, brinjal, carrot) and onion in water with salt until just tender, 6-8 min.",
+        "Add tamarind water, tomato and sambar powder; simmer 5 min.",
+        "Add the dal and simmer 5 min more.",
+        "Tadka: 1/2 tsp oil, mustard seeds, curry leaves and hing; pour over the sambar."
+      ],
+      "batchCook": "Make 3-4 servings; keeps 3 days refrigerated.",
+      "quickVersion": null,
+      "youtubeSearch": "Sambar recipe",
+      "note": null
+    },
+    "coconut_peanut_chutney": {
+      "id": "coconut_peanut_chutney",
+      "name": "Coconut-peanut chutney",
+      "foodId": "chutney",
+      "timeMin": 5,
+      "steps": [
+        "Grind grated coconut, roasted peanuts, green chilli and salt with a little water to a smooth paste.",
+        "Optional: a tadka of mustard seeds and curry leaves in a few drops of oil."
+      ],
+      "batchCook": null,
+      "quickVersion": null,
+      "youtubeSearch": "Coconut-peanut chutney recipe",
+      "note": null
+    },
+    "sprouts_chaat": {
+      "id": "sprouts_chaat",
+      "name": "Moong sprouts chaat",
+      "foodId": "sprouts",
+      "timeMin": 10,
+      "steps": [
+        "Sprouting (start 2 days ahead): soak whole moong 8 hours, drain, and keep in a closed box or wet cloth 24-36 hours until tails appear.",
+        "Steam or boil the sprouts 3-4 min so they're easier to digest (helps with bloating).",
+        "Mix with chopped onion, tomato and cucumber.",
+        "Add chaat masala, salt, lemon juice and coriander leaves."
+      ],
+      "batchCook": "Sprout 200 g on Sunday; keeps 4 days refrigerated.",
+      "quickVersion": null,
+      "youtubeSearch": "Moong sprouts chaat recipe",
+      "note": null
+    },
+    "boiled_sweet_potato": {
+      "id": "boiled_sweet_potato",
+      "name": "Boiled sweet potato",
+      "foodId": "sweetpotato",
+      "timeMin": 15,
+      "steps": [
+        "Wash and cut into chunks with the skin on.",
+        "Pressure-cook with a little water for 2 whistles, or boil 15 min.",
+        "Sprinkle chaat masala and a squeeze of lemon."
+      ],
+      "batchCook": null,
+      "quickVersion": null,
+      "youtubeSearch": "Boiled sweet potato recipe",
+      "note": null
+    },
+    "masala_tea": {
+      "id": "masala_tea",
+      "name": "Tea (light)",
+      "foodId": "tea",
+      "timeMin": 5,
+      "steps": [
+        "Boil 100 ml water with 2 g tea leaves (and a crushed piece of ginger or cardamom if you like) for 1-2 min.",
+        "Add 50 ml milk and 1/2 tsp sugar; bring to a boil.",
+        "Strain and drink. Never on an empty stomach."
+      ],
+      "batchCook": null,
+      "quickVersion": null,
+      "youtubeSearch": "Tea (light) recipe",
+      "note": null
+    },
+    "roasted_makhana": {
+      "id": "roasted_makhana",
+      "name": "Roasted makhana",
+      "foodId": "makhana",
+      "timeMin": 8,
+      "steps": [
+        "Heat 1/2 tsp ghee in a pan on low heat.",
+        "Add makhana and roast, stirring, 6-7 min until one crushes with a crunch.",
+        "Sprinkle salt (and a pinch of pepper or chaat masala).",
+        "Cool completely and store airtight."
+      ],
+      "batchCook": "Roast a 100 g pack at once; keeps 2 weeks airtight.",
+      "quickVersion": null,
+      "youtubeSearch": "Roasted makhana recipe",
+      "note": null
+    },
+    "besan_moong_chilla": {
+      "id": "besan_moong_chilla",
+      "name": "Besan-moong chilla",
+      "foodId": "chilla",
+      "timeMin": 20,
+      "steps": [
+        "Soak moong dal 2-4 hours (or overnight), then grind to a smooth paste with a little water.",
+        "Mix with besan, chopped onion, tomato, green chilli, turmeric, salt and coriander. Add water to a pouring batter.",
+        "Heat a non-stick tawa, brush with 1/2 tsp oil.",
+        "Pour a ladle of batter and spread thin. Cook 2 min, flip, cook 1-2 min.",
+        "Makes 2 chillas per serving."
+      ],
+      "batchCook": null,
+      "quickVersion": "Skip the moong dal and use 60 g besan.",
+      "youtubeSearch": "Besan-moong chilla recipe",
+      "note": null
+    },
+    "moong_khichdi": {
+      "id": "moong_khichdi",
+      "name": "Moong dal khichdi",
+      "foodId": "khichdi",
+      "timeMin": 25,
+      "steps": [
+        "Rinse rice and moong dal together.",
+        "Heat ghee in a pressure cooker. Add cumin and hing, then chopped vegetables; stir 1 min.",
+        "Add rice, dal, turmeric, salt and 4 times their volume of water.",
+        "Pressure-cook 3-4 whistles. Let pressure release naturally.",
+        "Stir, adding hot water if too thick."
+      ],
+      "batchCook": null,
+      "quickVersion": null,
+      "youtubeSearch": "Moong dal khichdi recipe",
+      "note": null
+    },
+    "veg_omelette": {
+      "id": "veg_omelette",
+      "name": "Vegetable omelette",
+      "foodId": "omelette",
+      "timeMin": 10,
+      "steps": [
+        "Whisk eggs (and any extra egg whites from the meal) with salt.",
+        "Stir in finely chopped onion, tomato, capsicum, green chilli and coriander.",
+        "Heat 1 tsp oil in a pan on medium heat; pour in the egg mix.",
+        "Cook until the base sets, 2 min; flip and cook 1 min."
+      ],
+      "batchCook": null,
+      "quickVersion": null,
+      "youtubeSearch": "Vegetable omelette recipe",
+      "note": null
+    },
+    "veg_raita": {
+      "id": "veg_raita",
+      "name": "Cucumber raita",
+      "foodId": "mixedveg_raita",
+      "timeMin": 5,
+      "steps": [
+        "Whisk curd until smooth.",
+        "Add grated cucumber (squeeze out the water) and finely chopped onion.",
+        "Season with roasted cumin powder and salt."
+      ],
+      "batchCook": null,
+      "quickVersion": null,
+      "youtubeSearch": "Cucumber raita recipe",
+      "note": null
+    }
+  }
+}

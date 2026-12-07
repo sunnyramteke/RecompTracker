@@ -1,0 +1,52 @@
+# Weeks 1-1 (1 wk)
+## Buy now
+ | bakery Whole wheat bread 2 slice 1 x 20 slice  <-- low use: consider swapping
+ | dairy_fresh Curd (dahi) 610 g 2 x 400 g
+ | dairy_fresh Hung curd / Greek yoghurt 500 g 1 x 100 g + 1 x 400 g
+ | dairy_fresh Idli/dosa batter 215 g 1 x 500 g
+ | dairy_fresh Paneer 75 g 1 x 200 g  <-- low use: consider swapping
+ | dairy_fresh Tofu (firm) 100 g 1 x 200 g
+ | dairy_fresh Toned milk 1.70 L 2 x 1 L
+ | eggs Eggs 20 pc 2 x 12 pc
+ | fruit Seasonal fruit (guava, orange, papaya, apple) 900 g 1 kg loose
+ | grains Besan (gram flour) 30 g 1 x 500 g
+ | grains Jowar flour 150 g 1 x 500 g
+ | grains Poha (medium/thick) 60 g 1 x 500 g
+ | grains Rice (sona masoori / kolam) 290 g 1 x 1 kg
+ | grains Rolled oats 100 g 1 x 500 g
+ | grains Whole wheat atta 360 g 1 x 1 kg
+ | meat_fish Boneless chicken breast 720 g 750 g loose
+ | meat_fish Fish fillet/steaks (surmai, rohu, bangda) 300 g 300 g loose
+ | nuts Dates 3 pc 1 x 20 pc
+ | nuts Makhana (fox nuts) 25 g 1 x 100 g
+ | nuts Raw peanuts 10 g 1 x 250 g
+ | oils Cooking oil (groundnut / mustard / rice bran) 147 ml 1 x 500 ml
+ | oils Ghee 8 g 1 x 200 g
+ | pantry Kokum 4 pc 1 x 50 pc
+ | pantry Sugar 37 g 1 x 500 g
+ | pantry Tamarind 6 g 1 x 100 g
+ | pantry Tea leaves 28 g 1 x 250 g
+ | produce Capsicum 50 g 100 g loose
+ | produce Carrot 350 g 500 g loose
+ | produce Coriander leaves 2 bunch 2 x 1 bunch
+ | produce Cucumber 760 g 1 kg loose
+ | produce Curry leaves 1 bunch 1 x 1 bunch
+ | produce Garlic 45 g 50 g loose
+ | produce Ginger 30 g 50 g loose
+ | produce Grated coconut (fresh or desiccated) 10 g 1 x 100 g
+ | produce Green chillies 6 g 50 g loose
+ | produce Green peas (frozen ok) 20 g 1 x 200 g
+ | produce Lemon 5 pc 5 pc loose
+ | produce Onion 1.22 kg 1.25 kg loose
+ | produce Seasonal sabzi vegetables (bhindi, gobi, beans, palak, methi, lauki, capsicum) 1.67 kg 1.75 kg loose
+ | produce Sweet potato 150 g 250 g loose
+ | produce Tomato 1.47 kg 1.50 kg loose
+ | pulses Moong dal (yellow split) 60 g 1 x 500 g
+ | pulses Rajma (or kabuli chana) 40 g 1 x 500 g
+ | pulses Roasted chana 40 g 1 x 200 g
+ | pulses Soya chunks 30 g 1 x 200 g
+ | pulses Toor dal 180 g 1 x 500 g
+ | pulses Whole green moong 40 g 1 x 500 g
+ | supplements Whey protein 180 g 1 x 1 kg
+## Spices / pantry check
+Chaat masala (2 g), Coriander powder (7 g), Cumin seeds (8 g), Garam masala / goda masala (6 g), Hing (asafoetida) (1 g), Mustard seeds (12 g), Red chilli powder (15 g), Salt (60 g), Sambar powder (8 g), Tandoori masala (3 g), Turmeric powder (10 g)
