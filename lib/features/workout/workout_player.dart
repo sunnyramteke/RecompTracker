@@ -880,44 +880,49 @@ class _PlayerState extends ConsumerState<_Player> with WidgetsBindingObserver {
     final barbell =
         d.kind == Equipment.barbellUpper || d.kind == Equipment.barbellLower;
     final plates = ref.read(plateSettingsProvider);
-    return SetRow(
-      setNo: setNo,
-      target: e.repsText,
-      last: last,
-      weight: fmtKg(form.weight),
-      reps: '${form.amount}',
-      showWeight: d.kind != Equipment.bodyweight || form.weight > 0,
-      onWeight: (dir) => setState(
-        () => form.weight = _stepWeight(d.kind, d.eq, form.weight, dir),
-      ),
-      onReps: (dir) =>
-          setState(() => form.amount = math.max(0, form.amount + dir)),
-      onWeightTap: barbell
-          ? () async {
-              final use = await showPlateSheet(
-                context,
-                form.weight,
-                bar: plates.bar,
-                plates: plates.plates,
-              );
-              if (use != null) setState(() => form.weight = use);
-            }
-          : null,
-      rpe: form.rpe,
-      onRpe: (v) => setState(() => form.rpe = v),
-      done: false,
-      onDone: () => _save(
-        p,
-        d.id,
-        sessionId,
-        sets,
-        day,
-        weight: form.weight,
-        amount: form.amount,
+    // Steppers auto-repeat every 120 ms: rebuild only this row, not the whole player.
+    return StatefulBuilder(
+      builder: (context, setRow) => SetRow(
+        setNo: setNo,
+        target: e.repsText,
+        last: last,
+        weight: fmtKg(form.weight),
+        reps: '${form.amount}',
+        showWeight: d.kind != Equipment.bodyweight || form.weight > 0,
+        onWeight: (dir) => setRow(
+          () => form.weight = _stepWeight(d.kind, d.eq, form.weight, dir),
+        ),
+        onReps: (dir) =>
+            setRow(() => form.amount = math.max(0, form.amount + dir)),
+        onWeightTap: barbell
+            ? () async {
+                final use = await showPlateSheet(
+                  context,
+                  form.weight,
+                  bar: plates.bar,
+                  plates: plates.plates,
+                );
+                if (use != null && context.mounted) {
+                  setRow(() => form.weight = use);
+                }
+              }
+            : null,
         rpe: form.rpe,
-        restSec: restSec,
-        next: next,
-        advance: advance,
+        onRpe: (v) => setRow(() => form.rpe = v),
+        done: false,
+        onDone: () => _save(
+          p,
+          d.id,
+          sessionId,
+          sets,
+          day,
+          weight: form.weight,
+          amount: form.amount,
+          rpe: form.rpe,
+          restSec: restSec,
+          next: next,
+          advance: advance,
+        ),
       ),
     );
   }

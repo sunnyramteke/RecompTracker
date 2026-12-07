@@ -85,8 +85,10 @@ Future<Plan> _loadPlan() async =>
     loadPlan(await getApplicationDocumentsDirectory(), rootBundle);
 
 /// Writes today's snapshot to the widget storage and redraws both sizes.
-Future<void> refreshHomeWidget(AppDatabase db, Plan plan, DateTime now) async {
-  final data = widgetData(await loadTodaySnapshot(db, plan, now));
+Future<void> refreshHomeWidget(AppDatabase db, Plan plan, DateTime now) async =>
+    _save(widgetData(await loadTodaySnapshot(db, plan, now)));
+
+Future<void> _save(Map<String, Object> data) async {
   for (final e in data.entries) {
     await HomeWidget.saveWidgetData(e.key, e.value);
   }
@@ -109,9 +111,8 @@ Future<void> _backgroundRefresh({bool logCigarette = false}) async {
 }
 
 @pragma('vm:entry-point')
-Future<void> onWidgetInteraction(Uri? uri) => _backgroundRefresh(
-  logCigarette: uri?.host == _logCigaretteHost,
-);
+Future<void> onWidgetInteraction(Uri? uri) =>
+    _backgroundRefresh(logCigarette: uri?.host == _logCigaretteHost);
 
 @pragma('vm:entry-point')
 void widgetTaskDispatcher() => Workmanager().executeTask((_, _) async {
@@ -120,13 +121,25 @@ void widgetTaskDispatcher() => Workmanager().executeTask((_, _) async {
 });
 
 /// Called once from `main`: keeps the widget fresh on every DB write (debounced)
-/// and every 30 min, and opens [go] at the path a widget tap carries.
-void startHomeWidgetSync(AppDatabase db, void Function(String path) go) {
+/// and every 30 min, and opens [go] at the path a widget tap carries. [plan] is
+/// the app's already-parsed plan, so a write never re-parses plan.json on the UI isolate.
+void startHomeWidgetSync(
+  AppDatabase db,
+  void Function(String path) go,
+  Future<Plan> Function() plan,
+) {
   if (kIsWeb || !Platform.isAndroid) return;
 
+  Map<String, Object>? last;
   Future<void> push() async {
     try {
-      await refreshHomeWidget(db, await _loadPlan(), const SystemClock().now());
+      final data = widgetData(
+        await loadTodaySnapshot(db, await plan(), const SystemClock().now()),
+      );
+      // Most writes don't change what the widget shows: skip the platform calls.
+      if (mapEquals(data, last)) return;
+      await _save(data);
+      last = data;
     } catch (e) {
       debugPrint('home widget refresh failed: $e');
     }

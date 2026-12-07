@@ -195,6 +195,8 @@ WeekSummary summaryFor(
   int stepOffset = 0,
   int cravingsResisted = 0,
   Set<String> classNights = const {},
+  Map<String, Streak>?
+  streaks, // pass when already computed for the same [today]
 }) {
   final dates = weekDates(plan, week).where((x) => !x.isAfter(today)).toList();
   final from = dateKey(dates.first), to = dateKey(dates.last);
@@ -209,8 +211,9 @@ WeekSummary summaryFor(
           milestone,
           dates.last,
         ).where((r) => r.status != MilestoneStatus.unknown).toList();
-  final streaks = streaksFor(plan, d, today, stepOffset: stepOffset)
-    ..remove('Training'); // counts weeks; the highlight compares days
+  final dayStreaks = {
+    ...(streaks ?? streaksFor(plan, d, today, stepOffset: stepOffset)),
+  }..remove('Training'); // counts weeks; the highlight compares days
   return summarizeWeek(
     week: week,
     dates: dates,
@@ -230,7 +233,7 @@ WeekSummary summaryFor(
         rows.isNotEmpty && rows.every((r) => r.status == MilestoneStatus.met)
         ? 'Week $week milestone'
         : null,
-    streaks: {for (final e in streaks.entries) e.key: e.value.current},
+    streaks: {for (final e in dayStreaks.entries) e.key: e.value.current},
   );
 }
 
@@ -282,3 +285,31 @@ List<(WeeklySummaryData, WeekSummary)> _parse(List<WeeklySummaryData> rows) => [
   for (final r in rows)
     (r, WeekSummary.fromJson(jsonDecode(r.json) as Map<String, dynamic>)),
 ];
+
+/// Streaks and this week's summary for Progress, recomputed when the data changes,
+/// not on every chart-tab or range tap (each walks every plan day).
+final progressStatsProvider =
+    Provider.autoDispose<({Map<String, Streak> streaks, WeekSummary? week})?>((
+      ref,
+    ) {
+      final plan = ref.watch(planProvider).value;
+      final d = ref.watch(progressDataProvider).value;
+      if (plan == null || d == null) return null;
+      final today = ref.watch(todayProvider);
+      final stepOffset = ref.watch(stepOffsetProvider);
+      final week = planDay(plan, today).week;
+      final streaks = streaksFor(plan, d, today, stepOffset: stepOffset);
+      return (
+        streaks: streaks,
+        week: week >= 1 && week <= 52
+            ? summaryFor(
+                plan,
+                d,
+                week,
+                today,
+                stepOffset: stepOffset,
+                streaks: streaks,
+              )
+            : null,
+      );
+    });

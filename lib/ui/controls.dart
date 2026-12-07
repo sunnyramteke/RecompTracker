@@ -278,14 +278,18 @@ class RestTimerBar extends StatefulWidget {
 
 class _RestTimerBarState extends State<RestTimerBar> {
   Timer? _tick;
+  int? _shown;
+
+  int get _left =>
+      widget.end.difference(widget.now()).inSeconds.clamp(0, 86400);
 
   @override
   void initState() {
     super.initState();
-    _tick = Timer.periodic(
-      const Duration(milliseconds: 250),
-      (_) => setState(() {}),
-    );
+    // Polls at 250 ms for a prompt second change but rebuilds only when it changes.
+    _tick = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      if (_left != _shown) setState(() {});
+    });
   }
 
   @override
@@ -296,7 +300,7 @@ class _RestTimerBarState extends State<RestTimerBar> {
 
   @override
   Widget build(BuildContext context) {
-    final left = widget.end.difference(widget.now()).inSeconds.clamp(0, 86400);
+    final left = _shown = _left;
     final t = Theme.of(context).textTheme;
     return Material(
       color: Theme.of(context).colorScheme.secondaryContainer,

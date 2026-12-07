@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/app.dart';
-import '../../app/db_providers.dart';
 import '../../app/providers.dart';
 import '../../core/clock.dart';
 import '../../data/database.dart' show dateKey;
@@ -50,15 +49,17 @@ class _ProgressState extends ConsumerState<_Progress> {
   Widget build(BuildContext context) {
     final plan = widget.plan;
     final d = ref.watch(progressDataProvider).value;
-    if (d == null) return const Center(child: CircularProgressIndicator());
+    final stats = ref.watch(progressStatsProvider);
+    if (d == null || stats == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
     final today = ref.watch(todayProvider);
-    final stepOffset = ref.watch(stepOffsetProvider);
     final summaries = ref.watch(weeklySummariesProvider).value ?? const [];
     final week = planDay(plan, today).week;
     final t = Theme.of(context).textTheme;
     final todayX = today.difference(plan.startDate).inDays;
     final next = nextMilestone(plan.milestones, max(week, 1));
-    final streaks = streaksFor(plan, d, today, stepOffset: stepOffset);
+    final streaks = stats.streaks;
     final names = exerciseNames(plan);
 
     Widget header(String text) => Padding(
@@ -78,19 +79,13 @@ class _ProgressState extends ConsumerState<_Progress> {
           selected: {_days},
           onSelectionChanged: (s) => setState(() => _days = s.first),
         ),
-        if (week >= 1 && week <= 52) ...[
+        if (stats.week case final thisWeek?) ...[
           header('This week'),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final (label, text) in summaryFor(
-                  plan,
-                  d,
-                  week,
-                  today,
-                  stepOffset: stepOffset,
-                ).lines)
+                for (final (label, text) in thisWeek.lines)
                   Text('$label  $text', style: tabular(t.bodyMedium)),
               ],
             ),
