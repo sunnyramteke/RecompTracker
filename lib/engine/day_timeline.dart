@@ -1,3 +1,4 @@
+import '../core/clock.dart';
 import '../plan/plan.dart';
 import 'nutrition.dart';
 import 'plan_clock.dart';
@@ -85,4 +86,152 @@ List<TimelineItem> buildDayTimeline({
   int mobilityMinute = 21 * 60,
   int? wakeMinute,
   bool classNight = false,
-}) => throw UnimplementedError('US-42');
+}) {
+  final today = planDateOf(now);
+  final nowMin = today.isAfter(day.date)
+      ? 24 * 60
+      : today.isBefore(day.date)
+      ? -1
+      : minuteOf(now);
+  final items = <TimelineItem>[];
+
+  void add(
+    String key,
+    TimelineKind kind,
+    int minute,
+    String title, {
+    bool done = false,
+    String? subtitle,
+    String? mealSlot,
+    List<Supplement> supplements = const [],
+  }) {
+    final mark = logged.marks[key];
+    final snooze = mark == 'snoozed' ? logged.snoozes[key] : null;
+    final status = done || mark == 'done'
+        ? TimelineStatus.done
+        : mark == 'skipped'
+        ? TimelineStatus.skipped
+        : minute <= nowMin && (snooze == null || !snooze.isAfter(now))
+        ? TimelineStatus.current
+        : TimelineStatus.upcoming;
+    items.add(
+      TimelineItem(
+        key: key,
+        kind: kind,
+        minute: minute,
+        title: title,
+        subtitle: subtitle,
+        status: status,
+        mealSlot: mealSlot,
+        supplements: supplements,
+        skipReason: mark == 'skipped' ? logged.skipReasons[key] : null,
+        snoozeUntil: snooze,
+      ),
+    );
+  }
+
+  for (final m in menu) {
+    add(
+      'meal:${m.slot}',
+      m.items.isEmpty ? TimelineKind.water : TimelineKind.meal,
+      _minute(m.time),
+      m.items.isEmpty
+          ? '300 ml water'
+          : m.items.map((i) => i.food.name).join(' · '),
+      done: logged.eatenSlots.contains(m.slot),
+      mealSlot: m.slot,
+      supplements: [
+        for (final s in supplements)
+          if ((_withMeal[s.id] ?? const ['bf']).contains(m.slot)) s,
+      ],
+    );
+  }
+
+  // Before start / after week 52: meals only (04 Edge cases).
+  if (day.status == PlanStatus.active) {
+    add(
+      'weighin',
+      TimelineKind.weighIn,
+      wakeMinute ?? 6 * 60,
+      'Water + weigh-in',
+      done: logged.weightLogged && logged.wakingHrLogged,
+    );
+    final rest =
+        session.parts.isEmpty || session.parts.any((p) => p.token == 'REST');
+    add(
+      'session',
+      TimelineKind.session,
+      sessionMinute,
+      rest ? restTitle : session.parts.map(_partTitle).join(' + '),
+      done: logged.sessionDone,
+    );
+    for (final h in [14, 20]) {
+      final key = h == 14 ? 'walk:14:00' : 'walk:20:30';
+      final before = logged.stepsByHour[h], after = logged.stepsByHour[h + 1];
+      add(
+        key,
+        TimelineKind.walk,
+        h == 14 ? 14 * 60 : 20 * 60 + 30,
+        '10-min walk',
+        done: before != null && after != null && after - before >= 800,
+      );
+    }
+    add(
+      'mobility',
+      TimelineKind.mobility,
+      mobilityMinute,
+      'Mobility',
+      done: logged.mobilityDone,
+    );
+    add(
+      'winddown',
+      TimelineKind.windDown,
+      classNight ? 23 * 60 : 22 * 60 + 15,
+      'Wind-down',
+    );
+  }
+  // Stable sort: equal minutes keep insertion order.
+  return [
+    for (final e
+        in items.indexed.toList()..sort(
+          (a, b) => a.$2.minute != b.$2.minute
+              ? a.$2.minute - b.$2.minute
+              : a.$1 - b.$1,
+        ))
+      e.$2,
+  ];
+}
+
+/// Session row title on rest days (04 Edge cases).
+const restTitle = 'Rest + 30-min yoga';
+
+/// Minutes after midnight of [instant] in Asia/Kolkata.
+int minuteOf(DateTime instant) {
+  final ist = instant.toUtc().add(const Duration(hours: 5, minutes: 30));
+  return ist.hour * 60 + ist.minute;
+}
+
+int _minute(String hhmm) {
+  final [h, m] = hhmm.split(':').map(int.parse).toList();
+  return h * 60 + m;
+}
+
+/// Meal slots each supplement is taken with (SPEC §5.8, `timingOverride`).
+/// Whey is part of the menu itself; anything not listed goes with breakfast.
+const _withMeal = {
+  'whey': <String>[],
+  'creatine': ['bf'],
+  'shilajit': ['lunch', 'dinner'],
+  'isabgol': ['late'],
+  'omega3': ['lunch'],
+  'ashwagandha': ['bf', 'dinner'], // 300 mg twice a day
+};
+
+String _partTitle(SessionPart p) => switch (p) {
+  WorkoutPart(:final workout) => workout.name,
+  RunPart(:final run) => run.description,
+  WalkPart(:final minutes) => '$minutes-min walk',
+  ChecklistPart(:final title) => title,
+  ActivityPart(:final label) => label,
+  UnknownPart(:final token) => token,
+};

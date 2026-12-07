@@ -8,6 +8,7 @@ import '../../app/providers.dart';
 import '../../core/clock.dart';
 import '../../data/database.dart';
 import '../../data/progress_queries.dart';
+import '../../data/timeline_queries.dart';
 import '../../engine/checkin.dart';
 import '../../engine/nutrition.dart';
 import '../../engine/plan_clock.dart';
@@ -29,6 +30,7 @@ class ProgressData {
     required this.pbs,
     required this.photos,
     required this.runs,
+    this.skipReasons = const {},
   }) : daily = [...daily]..sort((a, b) => a.date.compareTo(b.date));
 
   final List<DailyLogData> daily; // oldest first
@@ -39,6 +41,9 @@ class ProgressData {
   final List<PersonalBestData> pbs;
   final List<PhotoSummaryData> photos;
   final List<RunLogData> runs;
+
+  /// Session skip reasons by date from `timeline_log` (sick-day streak rule).
+  final Map<String, String> skipReasons;
 
   late final facts = {
     for (final d in daily)
@@ -73,6 +78,10 @@ final progressDataProvider = FutureProvider.autoDispose<ProgressData>((
     pbs: await db.personalBests(),
     photos: await db.photoSummaries(),
     runs: await db.runs(),
+    skipReasons: {
+      for (final r in await db.skipsBetween('0000-01-01', '9999-12-31'))
+        if (r.itemKey == 'session' && r.reason != null) r.date: r.reason!,
+    },
   );
 });
 
@@ -104,14 +113,12 @@ Map<String, Streak> streaksFor(
   final from = plan.startDate;
   DayFacts at(DateTime x) => d.facts[dateKey(x)] ?? const DayFacts();
   final week = planDay(plan, today).week;
-  // shortcut: skip reasons come from `timeline_log` (US-42), not built yet; empty until then.
-  const skipReasons = <String, String>{};
   final weeks = [
     for (var w = 1; w <= min(week, 52); w++)
       switch (trainingWeek(
         scheduledDates(plan, weekDates(plan, w)),
         d.trained,
-        skipReasons,
+        d.skipReasons,
       )) {
         false when w == week => null, // this week isn't over yet
         final r => r,
