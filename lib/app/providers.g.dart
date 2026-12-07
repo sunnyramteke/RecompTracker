@@ -741,3 +741,44 @@ final class ContentHealthProvider
 }
 
 String _$contentHealthHash() => r'eb45be288c7cc7c3e4e7a4d2a55fb3046465b4fa';
+
+@ProviderFor(guideSeen)
+final guideSeenProvider = GuideSeenProvider._();
+
+final class GuideSeenProvider
+    extends $FunctionalProvider<Set<String>, Set<String>, Set<String>>
+    with $Provider<Set<String>> {
+  GuideSeenProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'guideSeenProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$guideSeenHash();
+
+  @$internal
+  @override
+  $ProviderElement<Set<String>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Set<String> create(Ref ref) {
+    return guideSeen(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Set<String> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Set<String>>(value),
+    );
+  }
+}
+
+String _$guideSeenHash() => r'ec509b5f42c81ae8e93e15c67fc07e93c779d89d';

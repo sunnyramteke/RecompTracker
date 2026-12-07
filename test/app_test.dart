@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:recomp_tracker/content/content.dart';
+import 'package:recomp_tracker/content/content_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recomp_tracker/app/app.dart';
@@ -16,6 +19,7 @@ import 'package:recomp_tracker/plan/plan_parser.dart';
 final plan = parsePlan(File('test/fixtures/plan.json').readAsStringSync());
 
 late AppDatabase db;
+late Content content; // preloaded: `compute` needs real time, not fake-async
 
 /// Pumps the app with the clock at 07:00 IST on [iso]; [seen] = disclaimer already acknowledged.
 Future<void> pumpAt(WidgetTester tester, String iso, bool seen) async {
@@ -26,6 +30,7 @@ Future<void> pumpAt(WidgetTester tester, String iso, bool seen) async {
           FixedClock(DateTime.parse('${iso}T07:00:00+05:30')),
         ),
         planProvider.overrideWith((ref) async => plan),
+        contentProvider.overrideWith((ref) async => content),
         databaseProvider.overrideWithValue(db),
         // drift streams keep timers alive; the widget tests don't need logs.
         recentLogsProvider.overrideWith((ref) => Stream.value(const [])),
@@ -48,6 +53,7 @@ Future<void> pumpAt(WidgetTester tester, String iso, bool seen) async {
 }
 
 void main() {
+  setUpAll(() async => content = await loadContent(rootBundle));
   // Not closed: close() never completes inside testWidgets' fake-async zone.
   setUp(() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -130,6 +136,29 @@ void main() {
     await tester.pumpWidget(
       const SizedBox(),
     ); // unmount; drift stream cleanup timers are flushed below
+    await tester.runAsync(
+      () => Future.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  });
+
+  testWidgets('player: first-time banner opens the guide and is gone after', (
+    tester,
+  ) async {
+    await pumpAt(tester, '2026-12-21', true); // P1_FBA
+    await tester.tap(find.text('Start workout').first);
+    await tester.pumpAndSettle();
+    expect(find.text('New exercise — see how'), findsOneWidget);
+    await tester.tap(find.byTooltip('Exercise guide'));
+    // The photo flip never settles; pump past the sheet animation instead.
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Start'), findsOneWidget); // the guide's photo caption
+    await tester.tapAt(const Offset(10, 10)); // barrier: close the sheet
+    await tester.pumpAndSettle();
+    expect(find.text('New exercise — see how'), findsNothing);
+    expect(find.text('Save set'), findsOneWidget); // player state kept
+    await tester.pumpWidget(const SizedBox()); // unmount; flush drift timers
     await tester.runAsync(
       () => Future.delayed(const Duration(milliseconds: 100)),
     );

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/app.dart';
 import '../../core/clock.dart';
 import '../../ui/ui.dart';
+import '../exercise/exercise_guide.dart';
 
 /// Read-only view of plan.json (SPEC §7).
 class PlanBrowserScreen extends StatelessWidget {
@@ -118,6 +119,7 @@ class WorkoutScreen extends StatelessWidget {
                     ),
                   for (final e in w.exercises)
                     ListTile(
+                      onTap: () => showExerciseGuide(context, e.id),
                       title: Text(e.name),
                       subtitle: Text(
                         [

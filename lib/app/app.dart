@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../features/checkin/checkin_screen.dart';
 import '../features/daily_log/daily_log_screen.dart';
+import '../features/exercise/exercise_guide.dart';
+import '../features/exercise/exercise_library_screen.dart';
 import '../features/meals/meals_screen.dart';
 import '../features/more/more_screen.dart';
 import '../features/plan_browser/plan_browser_screen.dart';
@@ -65,6 +67,17 @@ final router = GoRouter(
               path: '/train',
               builder: (_, _) => const TrainScreen(),
               routes: [
+                GoRoute(
+                  path: 'exercises',
+                  builder: (_, _) => const ExerciseLibraryScreen(),
+                  routes: [
+                    GoRoute(
+                      path: ':id',
+                      builder: (_, state) =>
+                          ExerciseGuideScreen(id: state.pathParameters['id']!),
+                    ),
+                  ],
+                ),
                 GoRoute(
                   path: 'workout/:id',
                   builder: (_, state) =>

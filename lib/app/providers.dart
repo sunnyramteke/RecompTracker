@@ -145,3 +145,16 @@ Future<List<String>> contentHealth(Ref ref) async {
     ...await missingImages(c, rootBundle),
   ];
 }
+
+const kGuideSeen =
+    'guide_seen'; // JSON id list: exercises whose guide was opened
+
+@riverpod
+Set<String> guideSeen(Ref ref) =>
+    _ids(ref.watch(appSettingsProvider)[kGuideSeen]);
+
+/// Plan exercise names by id; the first workout to list an id wins.
+Map<String, String> exerciseNames(Plan plan) => {
+  for (final w in plan.workouts.values.toList().reversed)
+    for (final e in w.exercises.reversed) e.id: e.name,
+};

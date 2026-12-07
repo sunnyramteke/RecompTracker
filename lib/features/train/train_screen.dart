@@ -19,6 +19,15 @@ class TrainScreen extends StatelessWidget {
             )
           : ListView(
               children: [
+                ListTile(
+                  leading: const Icon(Icons.menu_book),
+                  title: const Text('Exercises'),
+                  subtitle: const Text(
+                    'Photos, cues and mistakes for every move',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/train/exercises'),
+                ),
                 for (final MapEntry(key: id, value: w) in plan.workouts.entries)
                   ListTile(
                     title: Text(w.name),

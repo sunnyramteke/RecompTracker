@@ -90,10 +90,12 @@ Tasks
 Phone test: open Face pull: photos cross-fade Start ⇄ Finish; tap pauses; swipe steps. Goblet squat shows "Photo shows a close variation". Copenhagen shows the muscle placeholder, no apology text. "Your history" shows the last 3 top sets. Tapping a substitute opens its guide.
 
 Tasks
-- [ ] `ImageFlip` (1.2 s hold, 300 ms fade, tap/swipe; side by side when animations are disabled); `cacheWidth` set [01 A, 09 Images].
-- [ ] Guide screen: muscle chips (display-name map), level, DO / AVOID, "Full instructions" expander, substitutes, history from the DB (top sets + best e1RM).
-- [ ] Fallback: a plan exercise without a library entry shows the plan `cue` + `EmptyState` and logs a content warning.
-- [ ] Test iterating `plan.json`: all 38 exercises and their substitutes open with cues and mistakes; `close` caption on the 10; placeholder on the 2.
+- [x] `ImageFlip` (1.2 s hold, 300 ms fade, tap/swipe; side by side when animations are disabled); `cacheWidth` set [01 A, 09 Images]. _`lib/ui/image_flip.dart`; `cacheWidth` = screen width × pixel ratio, shared with the player's precache._
+- [x] Guide screen: muscle chips (display-name map), level, DO / AVOID, "Full instructions" expander, substitutes, history from the DB (top sets + best e1RM). _`lib/features/exercise/exercise_guide.dart`: screen at `/train/exercises/:id` and a bottom sheet._
+- [x] Fallback: a plan exercise without a library entry shows the plan `cue` + `EmptyState` and logs a content warning.
+- [x] Test iterating `plan.json`: all 38 exercises and their substitutes open with cues and mistakes; `close` caption on the 10; placeholder on the 2.
+
+- [X] User: phone test above (Face pull flip/tap/swipe, Goblet squat caption, Copenhagen placeholder, history, substitute).
 
 ### US-30 Exercise library
 **As** the user, **I want** to browse and search all exercises, **so that** I can learn the next phase's moves ahead of time.
@@ -101,8 +103,10 @@ Tasks
 Phone test: Train → Exercises: today's exercises first, then this phase, then A–Z. Search "pull" → pull-up, pull-up negative, pulldown, pull-through, face pull. Filter chips narrow by muscle, equipment, "In this phase".
 
 Tasks
-- [ ] Library grid with small thumbnails, search, filter chips, sort order [01 B].
-- [ ] Search/sort in a pure function with unit tests (the "pull" case).
+- [x] Library grid with small thumbnails, search, filter chips, sort order [01 B]. _Train → Exercises. Equipment for the 7 library-only extras falls back to Bodyweight (not in `equipmentOf`)._
+- [x] Search/sort in a pure function with unit tests (the "pull" case).
+
+- [X] User: phone test above (search "pull", sort order, filter chips).
 
 ### US-31 Guide entry points
 **As** the user, **I want** the guide one tap from wherever I see an exercise, **so that** I can check form mid-workout.
@@ -110,10 +114,12 @@ Tasks
 Phone test: in the player, tap the exercise name → guide sheet → back to the same set. First time an exercise appears, a "New exercise — see how" banner shows; after opening the guide it never shows again.
 
 Tasks
-- [ ] Bottom-sheet guide from the player header (name or ⓘ), keeping player state.
-- [ ] `guide_seen` per exercise in `settings`; first-time banner.
-- [ ] Plan browser exercise taps → guide; Today "Preview workout" list with thumbnails [01 C].
-- [ ] Precache the next exercise's images when the player moves (`precacheImage`).
+- [x] Bottom-sheet guide from the player header (name or ⓘ), keeping player state. _Root-navigator sheet; substitutes open inside it._
+- [x] `guide_seen` per exercise in `settings`; first-time banner.
+- [x] Plan browser exercise taps → guide; Today "Preview workout" list with thumbnails [01 C].
+- [x] Precache the next exercise's images when the player moves (`precacheImage`).
+
+- [X] User: phone test above (player guide sheet keeps the set, first-time banner, Plan/Today taps).
 
 ---
 

@@ -14,7 +14,9 @@ import '../../engine/equipment.dart';
 import '../../engine/plan_clock.dart';
 import '../../engine/progression.dart';
 import '../../engine/schedule_resolver.dart';
+import '../../ui/image_flip.dart';
 import '../../plan/plan.dart';
+import '../exercise/exercise_guide.dart';
 
 /// Workout player (SPEC §7): warm-up → sets → cool-down, with rest timer.
 class WorkoutPlayer extends StatelessWidget {
@@ -49,6 +51,7 @@ class _Player extends ConsumerStatefulWidget {
 }
 
 class _PlayerState extends ConsumerState<_Player> {
+  final _precached = <String>{};
   final _swaps = <String, String>{}; // planned exercise id → substitute id
   final _warmup = <int>{}, _cooldown = <int>{};
   String? _formKey;
@@ -106,6 +109,39 @@ class _PlayerState extends ConsumerState<_Player> {
         for (var s = 1; s <= p.sets; s++)
           _Step(p, s, p.sets, p.exercise.restSec ?? 90),
     ];
+  }
+
+  /// Warms the image cache with the photos of the exercise after the current one.
+  void _precacheAfter(List<_Step> steps, _Step? current) {
+    if (current == null) return;
+    final from = steps.indexOf(current);
+    final nextEx = steps
+        .skip(from)
+        .map((s) => s.planned.exercise.id)
+        .where((id) => id != current.planned.exercise.id)
+        .firstOrNull;
+    if (nextEx == null || !_precached.add(nextEx)) return;
+    final images = ref
+        .read(contentProvider)
+        .value
+        ?.library
+        .exercises[nextEx]
+        ?.images;
+    if (images == null) {
+      _precached.remove(nextEx); // content not loaded yet: try again next build
+      return;
+    }
+    final width = guideImageWidth(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      for (final path in images) {
+        precacheImage(
+          ResizeImage(AssetImage(path), width: width),
+          context,
+          onError: (_, _) {},
+        );
+      }
+    });
   }
 
   String _name(String id) => _names[id] ?? id.replaceAll('_', ' ');
@@ -189,6 +225,7 @@ class _PlayerState extends ConsumerState<_Player> {
       return logged < s.setNo;
     }).firstOrNull;
     final text = Theme.of(context).textTheme;
+    _precacheAfter(steps, next);
 
     return Scaffold(
       appBar: AppBar(title: Text(w.workout.name)),
@@ -370,13 +407,26 @@ class _PlayerState extends ConsumerState<_Player> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (!ref.watch(guideSeenProvider).contains(id))
+              _Note(
+                'New exercise — see how',
+                action: () => showExerciseGuide(context, id),
+              ),
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    _name(id),
-                    style: Theme.of(context).textTheme.titleLarge,
+                  child: InkWell(
+                    onTap: () => showExerciseGuide(context, id),
+                    child: Text(
+                      _name(id),
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                   ),
+                ),
+                IconButton(
+                  tooltip: 'Exercise guide',
+                  icon: const Icon(Icons.info_outline),
+                  onPressed: () => showExerciseGuide(context, id),
                 ),
                 if (e.substitutes.isNotEmpty)
                   IconButton(
@@ -506,12 +556,17 @@ class _Stepper extends StatelessWidget {
 }
 
 class _Note extends StatelessWidget {
-  const _Note(this.text);
+  const _Note(this.text, {this.action});
   final String text;
+  final VoidCallback? action;
 
   @override
   Widget build(BuildContext context) => Card(
     color: Theme.of(context).colorScheme.secondaryContainer,
-    child: ListTile(title: Text(text)),
+    child: ListTile(
+      title: Text(text),
+      trailing: action == null ? null : const Icon(Icons.chevron_right),
+      onTap: action,
+    ),
   );
 }

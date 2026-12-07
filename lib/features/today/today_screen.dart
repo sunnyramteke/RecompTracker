@@ -16,6 +16,8 @@ import '../../engine/schedule_resolver.dart';
 import '../../engine/supplements.dart';
 import '../../plan/plan.dart';
 import '../../ui/ui.dart';
+import '../exercise/exercise_guide.dart';
+import '../exercise/exercise_library_screen.dart';
 import '../meals/meals_screen.dart';
 import 'smoking_card.dart';
 
@@ -349,6 +351,17 @@ class _PartTile extends StatelessWidget {
             for (final p in exercises)
               ListTile(
                 dense: true,
+                leading: Consumer(
+                  builder: (context, ref, _) => ExerciseThumb(
+                    exercise: ref
+                        .watch(contentProvider)
+                        .value
+                        ?.library
+                        .exercises[p.exercise.id],
+                    size: 40,
+                  ),
+                ),
+                onTap: () => showExerciseGuide(context, p.exercise.id),
                 title: Text(p.exercise.name),
                 subtitle: Text(
                   [
