@@ -240,11 +240,11 @@ Tasks
 Phone test: Food → Shopping → 1 wk / 2 wk / Month. Tick items → they sink and strike through; restart → ticks remain; ⟳ keeps ticks on unchanged items. Long-press → "Used in…". Share → WhatsApp text with unticked items by section. Have at home → "have enough" removes an item. Monthly mode: Sunday Today card "Fresh top-up: N items".
 
 Tasks
-- [ ] Tables `shopping_list`, `shopping_item`, `shopping_have` + migration test [03 Storage].
-- [ ] Shopping screen, tick/regenerate behaviour, "Used in" sheet, share text [03 A, B].
-- [ ] Have-at-home screen [03 C].
-- [ ] Settings: shopping day, default period, people (1–4), freezer, home-made curd.
-- [ ] Top-up reminder card hook for Today (rendered in US-43).
+- [x] Tables `shopping_list`, `shopping_item`, `shopping_have` + migration test [03 Storage]. _Schema v4._
+- [x] Shopping screen, tick/regenerate behaviour, "Used in" sheet, share text [03 A, B].
+- [x] Have-at-home screen [03 C].
+- [x] Settings: shopping day, default period, people (1–4), freezer, home-made curd.
+- [x] Top-up reminder card hook for Today (rendered in US-43). _`ShoppingTopUpCard` is already on Today: Month mode, shopping day only._
 
 ---
 
