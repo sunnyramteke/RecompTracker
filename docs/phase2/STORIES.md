@@ -283,9 +283,9 @@ Tasks
 Phone test: on a Monday (simulated), Today shows the summary card until dismissed; Progress keeps the list.
 
 Tasks
-- [ ] `engine/weekly_summary.dart`: lines, highlight order, "one focus" rules [06 Weekly summary]; unit test against a hand-calculated fixture week.
-- [ ] `weekly_summary` table (id, week, json, created_at, dismissed) + migration test.
-- [ ] Today card + Progress list.
+- [x] `engine/weekly_summary.dart`: lines, highlight order, "one focus" rules [06 Weekly summary]; unit test against a hand-calculated fixture week. _Includes resisted cravings and the class-night sleep split. No summary is generated for a week with nothing logged._
+- [x] `weekly_summary` table (id, week, json, created_at, dismissed) + migration test. _Schema v3._
+- [x] Today card + Progress list. _Monday card with Details / Dismiss; Progress keeps the past summaries._
 
 ### US-45 Progress tab, charts and streaks
 **As** the user, **I want** milestone bars, better charts and streaks, **so that** I can see progress in the plan's own terms.
@@ -293,11 +293,11 @@ Tasks
 Phone test: 4 wk / 12 wk / All switch. Milestone bars show met / close / behind. Weight chart shows the shaded target band; lift charts shade deload weeks; gaps over 7 days are not joined. Tap a point → date and value; long-press → that day's log. Streaks show current and best.
 
 Tasks
-- [ ] "This week" block and milestone bars; result card when a milestone date passes (reuse the Phase 1 milestone rule) [06 Milestone progress].
-- [ ] `engine/target_band.dart`: linear from 66 kg at week 0 through the week 12/26/52 ranges; tests (62–63 at week 12, 60–61 at week 26).
-- [ ] Chart tabs Weight / Waist / Lifts / Run / Body; widget tests with 0, 1 and 365 points [06 Charts].
-- [ ] `engine/streaks.dart`: training (weeks), protein, smoke-free, steps, logging; sick-day skip exception; tests [06 Streaks].
-- [ ] Latest 5 PBs from `personal_best`.
+- [x] "This week" block and milestone bars; result card when a milestone date passes (reuse the Phase 1 milestone rule) [06 Milestone progress]. _Result cards are recomputed from data, not stored._
+- [x] `engine/target_band.dart`: linear from 66 kg at week 0 through the week 12/26/52 ranges; tests (62–63 at week 12, 60–61 at week 26).
+- [x] Chart tabs Weight / Waist / Lifts / Run / Body; widget tests with 0, 1 and 365 points [06 Charts]. _Long-press opens that day's log (`/more/log?date=`). Run chart plots steady-run minutes: no table stores "longest continuous jog", so it is mostly empty in Phase 1._
+- [x] `engine/streaks.dart`: training (weeks), protein, smoke-free, steps, logging; sick-day skip exception; tests [06 Streaks]. _The app passes no skip reasons until `timeline_log` lands in US-42._
+- [x] Latest 5 PBs from `personal_best`.
 
 ---
 
@@ -309,10 +309,10 @@ Tasks
 Phone test: + Log a cigarette → optional trigger chip → dots fill. Craving → 4-min breathing timer (inhale 4 s / exhale 6 s) that keeps running with the screen off → "Craving passed?". On 8 Feb 2027 (week 10) the screen switches to smoke-free mode. A slip after the quit date shows "Slips happen" with no red alarm. Money saved never drops for a day.
 
 Tasks
-- [ ] `cigarette_log` and `craving_log` tables; migrate Phase 1 daily counts to entries at 12:00 (migration test: daily totals unchanged); daily count becomes a query [07 Storage].
-- [ ] `engine/smoking.dart` additions: money saved (baseline 10, price setting default ₹18, never negative per day), trigger insight, smoke-free mode switch; tests incl. the 14-day fixture.
-- [ ] Smoking screen and Today compact row; craving screen with quick actions; resisted cravings feed the weekly summary.
-- [ ] `assets/content/quit_milestones.json`: draft from a cited public-health source, careful wording ("starts to", "begins to"). **User reviews the text before merge.**
+- [x] `cigarette_log` and `craving_log` tables; migrate Phase 1 daily counts to entries at 12:00 (migration test: daily totals unchanged); daily count becomes a query [07 Storage]. _Schema v3. `daily_log.cigarettes` stays as a cached daily total, written only through `logCigarette` / `undoCigarette` / `setCigarettes`, so Phase 1 readers are unchanged._
+- [x] `engine/smoking.dart` additions: money saved (baseline 10, price setting default ₹18, never negative per day), trigger insight, smoke-free mode switch; tests incl. the 14-day fixture.
+- [x] Smoking screen and Today compact row; craving screen with quick actions; resisted cravings feed the weekly summary. _More → Smoking, `/more/smoking/craving`._
+- [ ] `assets/content/quit_milestones.json`: draft from a cited public-health source, careful wording ("starts to", "begins to"). **User reviews the text before merge.** _Drafted from WHO "Tobacco: Health benefits of smoking cessation"; awaiting your review._
 
 ### US-47 Sleep, steps and water
 **As** the user, **I want** quick sleep, steps and water logging with sensible targets, **so that** the habits behind the plan are easy to keep.
@@ -320,11 +320,11 @@ Tasks
 Phone test: weigh-in card has bedtime and wake time (defaults from last entry); hours computed. Stand reminder "Done" adds 300 steps (can be turned off). Water ring quick-adds +250 / +500 / +1 L; target rises on training days, rajma/chole/sprouts days and April–June. Wind-down notification text rotates tips.
 
 Tasks
-- [ ] `daily_log` bedtime and wake_time columns + migration; sleep hours computed.
-- [ ] Sleep weekly insight (overall and class-night vs other nights) for the weekly summary.
-- [ ] Notification action "Done" on the stand reminder → +300 steps; setting to disable.
-- [ ] `engine/water_target.dart` with the four rules and tests; editable quick-add sizes.
-- [ ] Rotating wind-down tips; optional hourly water reminders (off by default).
+- [x] `daily_log` bedtime and wake_time columns + migration; sleep hours computed. _`SleepFields` on Today; the manual sleep box left `ReadinessCard` (it would overwrite computed hours)._
+- [x] Sleep weekly insight (overall and class-night vs other nights) for the weekly summary. _`engine/sleep.dart` `sleepInsight`, shown on the summary's Habits line._
+- [x] Notification action "Done" on the stand reminder → +300 steps; setting to disable. _Action opens the app (`showsUserInterface`) and is handled in the foreground / launch-details callback._
+- [x] `engine/water_target.dart` with the four rules and tests; editable quick-add sizes. _Training day includes Saturday sport; walks, mobility and yoga don't count._
+- [x] Rotating wind-down tips; optional hourly water reminders (off by default). _Water reminders 09:30–19:30._
 
 ### US-48 Home-screen widget
 **As** the user, **I want** a home-screen widget, **so that** I can see Next Up and log a cigarette without opening the app.

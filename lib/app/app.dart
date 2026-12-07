@@ -108,7 +108,11 @@ final router = GoRouter(
               path: '/more',
               builder: (_, _) => const MoreScreen(),
               routes: [
-                GoRoute(path: 'log', builder: (_, _) => const DailyLogScreen()),
+                GoRoute(
+                  path: 'log',
+                  builder: (_, state) =>
+                      DailyLogScreen(date: state.uri.queryParameters['date']),
+                ),
                 GoRoute(
                   path: 'smoking',
                   builder: (_, _) => const SmokingScreen(),

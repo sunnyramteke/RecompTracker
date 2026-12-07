@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../app/db_providers.dart';
 import '../../app/providers.dart';
+import '../../core/clock.dart' show parseDate;
 import '../../data/database.dart';
 
 /// A daily_log field: label, allowed range, decimals allowed.
@@ -22,7 +23,8 @@ const _fields = <String, _Field>{
 
 /// Morning entry and edits of past days (SPEC §6 `daily_log`, §7 Daily log).
 class DailyLogScreen extends ConsumerStatefulWidget {
-  const DailyLogScreen({super.key});
+  const DailyLogScreen({super.key, this.date});
+  final String? date; // 'yyyy-MM-dd'; today when null
 
   @override
   ConsumerState<DailyLogScreen> createState() => _DailyLogScreenState();
@@ -33,7 +35,9 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
   final _c = {
     for (final k in [..._fields.keys, 'notes']) k: TextEditingController(),
   };
-  late DateTime _date = ref.read(todayProvider);
+  late DateTime _date = DateTime.tryParse(widget.date ?? '') == null
+      ? ref.read(todayProvider)
+      : parseDate(widget.date!);
   String? _loadedFor;
 
   @override

@@ -289,8 +289,13 @@ void main() {
       );
     });
     await pumpAt(tester, '2026-12-21', true);
-    await tester.ensureVisible(find.text('Start workout').first);
-    await tester.pump();
+    // Monday summary, sleep and water cards push the session below the lazy list's built area.
+    await tester.scrollUntilVisible(
+      find.text('Start workout'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start workout').first);
     await tester.pumpAndSettle();
     await beginSession(tester);
