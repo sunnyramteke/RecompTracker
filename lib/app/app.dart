@@ -6,6 +6,10 @@ import '../features/checkin/checkin_screen.dart';
 import '../features/daily_log/daily_log_screen.dart';
 import '../features/exercise/exercise_guide.dart';
 import '../features/exercise/exercise_library_screen.dart';
+import '../features/food/batch_cook_screen.dart';
+import '../features/food/meal_detail_screen.dart';
+import '../features/food/recipe_list_screen.dart';
+import '../features/food/recipe_screen.dart';
 import '../features/habits/craving_screen.dart';
 import '../features/habits/smoking_screen.dart';
 import '../features/meals/meals_screen.dart';
@@ -91,7 +95,31 @@ final router = GoRouter(
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/food', builder: (_, _) => const MealsScreen()),
+            GoRoute(
+              path: '/food',
+              builder: (_, _) => const MealsScreen(),
+              routes: [
+                GoRoute(
+                  path: 'meal/:slot',
+                  builder: (_, state) =>
+                      MealDetailScreen(state.pathParameters['slot']!),
+                ),
+                GoRoute(
+                  path: 'recipe/:id',
+                  parentNavigatorKey: _rootKey, // cooking view: full screen
+                  builder: (_, state) =>
+                      RecipeScreen(state.pathParameters['id']!),
+                ),
+                GoRoute(
+                  path: 'recipes',
+                  builder: (_, _) => const RecipeListScreen(),
+                ),
+                GoRoute(
+                  path: 'batch',
+                  builder: (_, _) => const BatchCookScreen(),
+                ),
+              ],
+            ),
           ],
         ),
         StatefulShellBranch(

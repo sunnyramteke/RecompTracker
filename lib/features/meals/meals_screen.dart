@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/app.dart';
 import '../../app/db_providers.dart';
@@ -108,7 +109,7 @@ class MealSlotTile extends ConsumerWidget {
                 onPressed: () async {
                   final ids = await showDialog<List<String>>(
                     context: context,
-                    builder: (_) => _SwapDialog(plan, slot.foodIds),
+                    builder: (_) => SwapDialog(plan, slot.foodIds),
                   );
                   if (ids != null)
                     await saveMeal(ref, plan, day, slot.slot, swap: Value(ids));
@@ -125,6 +126,11 @@ class MealSlotTile extends ConsumerWidget {
                   ),
                   child: const Text('Back to plan'),
                 ),
+              TextButton.icon(
+                icon: const Icon(Icons.chevron_right),
+                label: const Text('Details'),
+                onPressed: () => context.go('/food/meal/${slot.slot}'),
+              ),
             ],
           )
         : slot.swapped
@@ -133,17 +139,17 @@ class MealSlotTile extends ConsumerWidget {
   );
 }
 
-/// Pick foods for a slot; each tap on + adds a serving.
-class _SwapDialog extends StatefulWidget {
-  const _SwapDialog(this.plan, this.initial);
+/// Pick foods for a slot; each tap on + adds a serving. Pops the chosen food ids.
+class SwapDialog extends StatefulWidget {
+  const SwapDialog(this.plan, this.initial, {super.key});
   final Plan plan;
   final List<String> initial;
 
   @override
-  State<_SwapDialog> createState() => _SwapDialogState();
+  State<SwapDialog> createState() => _SwapDialogState();
 }
 
-class _SwapDialogState extends State<_SwapDialog> {
+class _SwapDialogState extends State<SwapDialog> {
   late final _counts = <String, int>{
     for (final id in widget.initial)
       id: widget.initial.where((x) => x == id).length,
@@ -241,7 +247,21 @@ class MealsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Meals')),
+    appBar: AppBar(
+      title: const Text('Meals'),
+      actions: [
+        IconButton(
+          tooltip: 'Recipes',
+          icon: const Icon(Icons.menu_book),
+          onPressed: () => context.go('/food/recipes'),
+        ),
+        IconButton(
+          tooltip: 'Batch cook',
+          icon: const Icon(Icons.kitchen),
+          onPressed: () => context.go('/food/batch'),
+        ),
+      ],
+    ),
     body: PlanBuilder(builder: (context, plan) => _Meals(plan)),
   );
 }
