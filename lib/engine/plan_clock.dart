@@ -28,19 +28,24 @@ class PlanDay {
   String get weekday => weekdayShort[date.weekday - 1];
 }
 
-const photoEveryDays = 56; // tracking.photoAnalysis.every is free text: "8 weeks"
+const photoEveryDays =
+    56; // tracking.photoAnalysis.every is free text: "8 weeks"
 
 /// [date] is a plan calendar date (see `planDateOf`).
 PlanDay planDay(Plan plan, DateTime date) {
   final days = date.difference(plan.startDate).inDays;
   final week = (days / 7).floor() + 1;
-  final phase = days < 0 ? null : plan.phases.where((p) => p.weeks.contains(week)).firstOrNull;
+  final phase = days < 0
+      ? null
+      : plan.phases.where((p) => p.weeks.contains(week)).firstOrNull;
   final status = days < 0
       ? PlanStatus.beforeStart
       : phase == null
-          ? PlanStatus.complete
-          : PlanStatus.active;
-  final photoDays = date.difference(parseDate(plan.tracking.photoAnalysis.next)).inDays;
+      ? PlanStatus.complete
+      : PlanStatus.active;
+  final photoDays = date
+      .difference(parseDate(plan.tracking.photoAnalysis.next))
+      .inDays;
 
   return PlanDay(
     date: date,

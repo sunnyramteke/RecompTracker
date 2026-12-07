@@ -86,7 +86,11 @@ TodaySession resolveSession(Plan plan, PlanDay day, {bool lightDay = false}) {
       ..clear()
       ..addAll([
         if (first != null && first.exercises.isNotEmpty)
-          WorkoutPart(first.token, first.workout, first.exercises.take(1).toList()),
+          WorkoutPart(
+            first.token,
+            first.workout,
+            first.exercises.take(1).toList(),
+          ),
         ChecklistPart('MOBILITY', 'Daily mobility', plan.dailyMobility),
       ]);
   }
@@ -112,8 +116,10 @@ SessionPart _part(Plan plan, PlanDay day, String token) {
     'CORE' => ChecklistPart(token, 'Core', coreChecklist),
     'REST' => ChecklistPart(token, 'Rest day', const []),
     'YOGA' => ChecklistPart(token, 'Yoga', const ['30-minute yoga flow']),
-    'SPORT_EASY' || 'SPORT_OR_SWIM' =>
-      ActivityPart(token, 'Football, badminton or swim — 45–60 min easy'),
+    'SPORT_EASY' || 'SPORT_OR_SWIM' => ActivityPart(
+      token,
+      'Football, badminton or swim — 45–60 min easy',
+    ),
     _ => _unknown(token),
   };
 }

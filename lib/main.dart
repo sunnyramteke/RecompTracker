@@ -8,11 +8,13 @@ import 'data/database.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final db = AppDatabase();
-  runApp(ProviderScope(
-    overrides: [
-      databaseProvider.overrideWithValue(db),
-      initialSettingsProvider.overrideWithValue(await db.allSettings()),
-    ],
-    child: const RecompApp(),
-  ));
+  runApp(
+    ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        initialSettingsProvider.overrideWithValue(await db.allSettings()),
+      ],
+      child: const RecompApp(),
+    ),
+  );
 }

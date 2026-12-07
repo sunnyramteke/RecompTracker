@@ -56,15 +56,21 @@ class AppAccents extends ThemeExtension<AppAccents> {
   );
 
   @override
-  AppAccents copyWith({Color? training, Color? food, Color? habits, Color? success, Color? warning, Color? danger}) =>
-      AppAccents(
-        training: training ?? this.training,
-        food: food ?? this.food,
-        habits: habits ?? this.habits,
-        success: success ?? this.success,
-        warning: warning ?? this.warning,
-        danger: danger ?? this.danger,
-      );
+  AppAccents copyWith({
+    Color? training,
+    Color? food,
+    Color? habits,
+    Color? success,
+    Color? warning,
+    Color? danger,
+  }) => AppAccents(
+    training: training ?? this.training,
+    food: food ?? this.food,
+    habits: habits ?? this.habits,
+    success: success ?? this.success,
+    warning: warning ?? this.warning,
+    danger: danger ?? this.danger,
+  );
 
   @override
   AppAccents lerp(AppAccents? other, double t) => other == null
@@ -91,13 +97,33 @@ const _tabular = [FontFeature.tabularFigures()];
 TextStyle? tabular(TextStyle? s) => s?.copyWith(fontFeatures: _tabular);
 
 TextTheme _textTheme(TextTheme base) => base.copyWith(
-      displayMedium: base.displayMedium?.copyWith(fontSize: 45, fontWeight: FontWeight.w600, fontFeatures: _tabular),
-      headlineSmall: base.headlineSmall?.copyWith(fontSize: 24, fontWeight: FontWeight.w600),
-      titleMedium: base.titleMedium?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
-      bodyLarge: base.bodyLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w400, height: 1.5),
-      labelLarge: base.labelLarge?.copyWith(fontSize: 14, fontWeight: FontWeight.w500),
-      labelSmall: base.labelSmall?.copyWith(fontSize: 11, fontWeight: FontWeight.w500),
-    );
+  displayMedium: base.displayMedium?.copyWith(
+    fontSize: 45,
+    fontWeight: FontWeight.w600,
+    fontFeatures: _tabular,
+  ),
+  headlineSmall: base.headlineSmall?.copyWith(
+    fontSize: 24,
+    fontWeight: FontWeight.w600,
+  ),
+  titleMedium: base.titleMedium?.copyWith(
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+  ),
+  bodyLarge: base.bodyLarge?.copyWith(
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+    height: 1.5,
+  ),
+  labelLarge: base.labelLarge?.copyWith(
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+  ),
+  labelSmall: base.labelSmall?.copyWith(
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+  ),
+);
 
 ThemeData buildTheme(Brightness b) {
   final scheme = ColorScheme.fromSeed(seedColor: seedColor, brightness: b);
@@ -109,17 +135,29 @@ ThemeData buildTheme(Brightness b) {
       color: scheme.surfaceContainer,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
     ),
-    chipTheme: ChipThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.chip))),
+    chipTheme: ChipThemeData(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.chip),
+      ),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(48, 48),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.button),
+        ),
       ),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.sheet),
+        ),
+      ),
     ),
   );
 }

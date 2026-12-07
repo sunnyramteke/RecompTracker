@@ -17,17 +17,25 @@ void main() {
     });
 
     test('continuous jog is one timed segment', () {
-      expect(runSegments('20 min continuous jog'), [const RunSegment('continuous jog', 1200)]);
+      expect(runSegments('20 min continuous jog'), [
+        const RunSegment('continuous jog', 1200),
+      ]);
     });
 
-    test('distance reps are untimed, recoveries timed, no trailing recovery', () {
-      final s = runSegments('6x400 m @ 5:45/km, 90 s walk');
-      expect(s.length, 11);
-      expect(s.first, const RunSegment('400 m @ 5:45/km (1/6)', null));
-      expect(s[1], const RunSegment('Walk 1/5', 90));
-      expect(s.last.seconds, isNull);
-      expect(runSegments('5x1 km @ 5:40/km, 2 min jog')[1], const RunSegment('Jog 1/4', 120));
-    });
+    test(
+      'distance reps are untimed, recoveries timed, no trailing recovery',
+      () {
+        final s = runSegments('6x400 m @ 5:45/km, 90 s walk');
+        expect(s.length, 11);
+        expect(s.first, const RunSegment('400 m @ 5:45/km (1/6)', null));
+        expect(s[1], const RunSegment('Walk 1/5', 90));
+        expect(s.last.seconds, isNull);
+        expect(
+          runSegments('5x1 km @ 5:40/km, 2 min jog')[1],
+          const RunSegment('Jog 1/4', 120),
+        );
+      },
+    );
 
     test('unknown text gives no segments (stopwatch)', () {
       expect(runSegments('Easy run 25 min'), isEmpty);

@@ -7,7 +7,14 @@ import 'theme/app_theme.dart';
 
 /// Progress ring with value and label; animates 400 ms when [progress] changes.
 class RingStat extends StatelessWidget {
-  const RingStat({super.key, required this.progress, required this.value, required this.label, this.color, this.size = 96});
+  const RingStat({
+    super.key,
+    required this.progress,
+    required this.value,
+    required this.label,
+    this.color,
+    this.size = 96,
+  });
   final double progress; // 0..1, clamped
   final String value, label;
   final Color? color;
@@ -20,37 +27,50 @@ class RingStat extends StatelessWidget {
     return Semantics(
       label: '$label $value',
       excludeSemantics: true,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        SizedBox(
-          width: size,
-          height: size,
-          child: Stack(alignment: Alignment.center, children: [
-            TweenAnimationBuilder<double>(
-              tween: Tween(end: progress.clamp(0.0, 1.0)),
-              duration: AppMotion.of(context, AppMotion.slow),
-              curve: AppMotion.curve,
-              builder: (_, v, _) => SizedBox.expand(
-                child: CircularProgressIndicator(
-                  value: v,
-                  strokeWidth: 8,
-                  color: color ?? scheme.primary,
-                  backgroundColor: scheme.surfaceContainerHighest,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: size,
+            height: size,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                TweenAnimationBuilder<double>(
+                  tween: Tween(end: progress.clamp(0.0, 1.0)),
+                  duration: AppMotion.of(context, AppMotion.slow),
+                  curve: AppMotion.curve,
+                  builder: (_, v, _) => SizedBox.expand(
+                    child: CircularProgressIndicator(
+                      value: v,
+                      strokeWidth: 8,
+                      color: color ?? scheme.primary,
+                      backgroundColor: scheme.surfaceContainerHighest,
+                    ),
+                  ),
                 ),
-              ),
+                Text(value, style: tabular(t.titleMedium)),
+              ],
             ),
-            Text(value, style: tabular(t.titleMedium)),
-          ]),
-        ),
-        const SizedBox(height: AppSpace.xs),
-        Text(label, style: t.labelLarge),
-      ]),
+          ),
+          const SizedBox(height: AppSpace.xs),
+          Text(label, style: t.labelLarge),
+        ],
+      ),
     );
   }
 }
 
 /// − value + control. Long-press repeats; every change fires a selection click.
 class Stepper extends StatefulWidget {
-  const Stepper({super.key, required this.value, required this.onMinus, required this.onPlus, this.label, this.size = 48});
+  const Stepper({
+    super.key,
+    required this.value,
+    required this.onMinus,
+    required this.onPlus,
+    this.label,
+    this.size = 48,
+  });
   final String value;
   final VoidCallback onMinus, onPlus;
   final String? label;
@@ -70,7 +90,10 @@ class _StepperState extends State<Stepper> {
 
   void _hold(VoidCallback Function() f) {
     _repeat?.cancel();
-    _repeat = Timer.periodic(const Duration(milliseconds: 120), (_) => _press(f()));
+    _repeat = Timer.periodic(
+      const Duration(milliseconds: 120),
+      (_) => _press(f()),
+    );
   }
 
   void _stop() {
@@ -84,7 +107,8 @@ class _StepperState extends State<Stepper> {
     super.dispose();
   }
 
-  Widget _button(IconData icon, String tip, VoidCallback Function() cb) => GestureDetector(
+  Widget _button(IconData icon, String tip, VoidCallback Function() cb) =>
+      GestureDetector(
         onLongPressStart: (_) => _hold(cb),
         onLongPressEnd: (_) => _stop(),
         onLongPressCancel: _stop,
@@ -94,23 +118,42 @@ class _StepperState extends State<Stepper> {
           button: true,
           excludeSemantics: true,
           child: IconButton.filledTonal(
-          iconSize: 24,
-          constraints: BoxConstraints.tightFor(width: widget.size, height: widget.size),
-          // Read the widget's callback at fire time so a repeat sees the latest state.
-          onPressed: () => _press(cb()),
-          icon: Icon(icon),
-        )),
+            iconSize: 24,
+            constraints: BoxConstraints.tightFor(
+              width: widget.size,
+              height: widget.size,
+            ),
+            // Read the widget's callback at fire time so a repeat sees the latest state.
+            onPressed: () => _press(cb()),
+            icon: Icon(icon),
+          ),
+        ),
       );
 
   @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        _button(Icons.remove, 'Decrease${widget.label == null ? '' : ' ${widget.label}'}', () => widget.onMinus),
-        ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 64),
-          child: Text(widget.value, textAlign: TextAlign.center, style: tabular(Theme.of(context).textTheme.titleLarge)),
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      _button(
+        Icons.remove,
+        'Decrease${widget.label == null ? '' : ' ${widget.label}'}',
+        () => widget.onMinus,
+      ),
+      ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 64),
+        child: Text(
+          widget.value,
+          textAlign: TextAlign.center,
+          style: tabular(Theme.of(context).textTheme.titleLarge),
         ),
-        _button(Icons.add, 'Increase${widget.label == null ? '' : ' ${widget.label}'}', () => widget.onPlus),
-      ]);
+      ),
+      _button(
+        Icons.add,
+        'Increase${widget.label == null ? '' : ' ${widget.label}'}',
+        () => widget.onPlus,
+      ),
+    ],
+  );
 }
 
 /// One set in the player: target, last time, weight and reps steppers, optional RPE chips, done tick.
@@ -144,35 +187,61 @@ class SetRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final ok = context.accents.success;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Set $setNo · $target${last == null ? '' : ' · last $last'}', style: tabular(t.labelLarge)),
-      const SizedBox(height: AppSpace.s),
-      Wrap(spacing: AppSpace.m, runSpacing: AppSpace.s, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        Stepper(value: weight, label: 'weight', size: 56, onMinus: () => onWeight(-1), onPlus: () => onWeight(1)),
-        Stepper(value: reps, label: 'reps', size: 56, onMinus: () => onReps(-1), onPlus: () => onReps(1)),
-        IconButton.filled(
-          tooltip: done ? 'Set $setNo done' : 'Mark set $setNo done',
-          style: IconButton.styleFrom(
-            backgroundColor: done ? ok : null,
-            minimumSize: const Size(56, 56),
-          ),
-          onPressed: () {
-            AppHaptics.setDone();
-            onDone();
-          },
-          icon: Icon(done ? Icons.check_circle : Icons.check),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Set $setNo · $target${last == null ? '' : ' · last $last'}',
+          style: tabular(t.labelLarge),
         ),
-      ]),
-      if (onRpe != null)
-        Wrap(spacing: AppSpace.s, children: [
-          for (final r in rpeChoices)
-            ChoiceChip(
-              label: Text('RPE ${r.toInt()}'),
-              selected: rpe == r,
-              onSelected: (on) => onRpe!(on ? r : null),
+        const SizedBox(height: AppSpace.s),
+        Wrap(
+          spacing: AppSpace.m,
+          runSpacing: AppSpace.s,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Stepper(
+              value: weight,
+              label: 'weight',
+              size: 56,
+              onMinus: () => onWeight(-1),
+              onPlus: () => onWeight(1),
             ),
-        ]),
-    ]);
+            Stepper(
+              value: reps,
+              label: 'reps',
+              size: 56,
+              onMinus: () => onReps(-1),
+              onPlus: () => onReps(1),
+            ),
+            IconButton.filled(
+              tooltip: done ? 'Set $setNo done' : 'Mark set $setNo done',
+              style: IconButton.styleFrom(
+                backgroundColor: done ? ok : null,
+                minimumSize: const Size(56, 56),
+              ),
+              onPressed: () {
+                AppHaptics.setDone();
+                onDone();
+              },
+              icon: Icon(done ? Icons.check_circle : Icons.check),
+            ),
+          ],
+        ),
+        if (onRpe != null)
+          Wrap(
+            spacing: AppSpace.s,
+            children: [
+              for (final r in rpeChoices)
+                ChoiceChip(
+                  label: Text('RPE ${r.toInt()}'),
+                  selected: rpe == r,
+                  onSelected: (on) => onRpe!(on ? r : null),
+                ),
+            ],
+          ),
+      ],
+    );
   }
 }
 
@@ -202,7 +271,10 @@ class _RestTimerBarState extends State<RestTimerBar> {
   @override
   void initState() {
     super.initState();
-    _tick = Timer.periodic(const Duration(milliseconds: 250), (_) => setState(() {}));
+    _tick = Timer.periodic(
+      const Duration(milliseconds: 250),
+      (_) => setState(() {}),
+    );
   }
 
   @override
@@ -218,18 +290,36 @@ class _RestTimerBarState extends State<RestTimerBar> {
     return Material(
       color: Theme.of(context).colorScheme.secondaryContainer,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.s),
-        child: Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Rest ${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}', style: tabular(t.headlineSmall)),
-              if (widget.next != null) Text('Next: ${widget.next}', style: t.labelLarge),
-            ]),
-          ),
-          TextButton(onPressed: () => widget.onAdjust(-15), child: const Text('−15')),
-          TextButton(onPressed: () => widget.onAdjust(15), child: const Text('+15')),
-          TextButton(onPressed: widget.onSkip, child: const Text('Skip')),
-        ]),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.l,
+          vertical: AppSpace.s,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Rest ${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}',
+                    style: tabular(t.headlineSmall),
+                  ),
+                  if (widget.next != null)
+                    Text('Next: ${widget.next}', style: t.labelLarge),
+                ],
+              ),
+            ),
+            TextButton(
+              onPressed: () => widget.onAdjust(-15),
+              child: const Text('−15'),
+            ),
+            TextButton(
+              onPressed: () => widget.onAdjust(15),
+              child: const Text('+15'),
+            ),
+            TextButton(onPressed: widget.onSkip, child: const Text('Skip')),
+          ],
+        ),
       ),
     );
   }
@@ -250,15 +340,24 @@ class _StepListState extends State<StepList> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return Column(children: [
-      for (final (i, s) in widget.steps.indexed)
-        CheckboxListTile(
-          controlAffinity: ListTileControlAffinity.leading,
-          value: _done.contains(i),
-          onChanged: (on) => setState(() => on! ? _done.add(i) : _done.remove(i)),
-          title: Text('${i + 1}. $s',
-              style: t.bodyLarge?.copyWith(decoration: _done.contains(i) ? TextDecoration.lineThrough : null)),
-        ),
-    ]);
+    return Column(
+      children: [
+        for (final (i, s) in widget.steps.indexed)
+          CheckboxListTile(
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _done.contains(i),
+            onChanged: (on) =>
+                setState(() => on! ? _done.add(i) : _done.remove(i)),
+            title: Text(
+              '${i + 1}. $s',
+              style: t.bodyLarge?.copyWith(
+                decoration: _done.contains(i)
+                    ? TextDecoration.lineThrough
+                    : null,
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }

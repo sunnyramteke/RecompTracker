@@ -4,7 +4,13 @@ import 'theme/app_theme.dart';
 
 /// Base card: tonal surface, optional 4 dp accent stripe on the left.
 class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.accent, this.onTap, this.padding = const EdgeInsets.all(AppSpace.l)});
+  const AppCard({
+    super.key,
+    required this.child,
+    this.accent,
+    this.onTap,
+    this.padding = const EdgeInsets.all(AppSpace.l),
+  });
   final Widget child;
   final Color? accent;
   final VoidCallback? onTap;
@@ -12,22 +18,34 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              if (accent != null) Container(width: 4, color: accent),
-              Expanded(child: Padding(padding: padding, child: child)),
-            ]),
-          ),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (accent != null) Container(width: 4, color: accent),
+            Expanded(
+              child: Padding(padding: padding, child: child),
+            ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Today's main action: title, subtitle, time and one primary button.
 class NextUpCard extends StatelessWidget {
-  const NextUpCard({super.key, required this.title, this.subtitle, this.time, required this.actionLabel, required this.onAction});
+  const NextUpCard({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.time,
+    required this.actionLabel,
+    required this.onAction,
+  });
   final String title, actionLabel;
   final String? subtitle, time;
   final VoidCallback onAction;
@@ -37,14 +55,23 @@ class NextUpCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     return AppCard(
       accent: Theme.of(context).colorScheme.primary,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Next up${time == null ? '' : ' · $time'}', style: tabular(t.labelLarge)),
-        const SizedBox(height: AppSpace.xs),
-        Text(title, style: t.headlineSmall),
-        if (subtitle != null) Text(subtitle!, style: t.bodyLarge),
-        const SizedBox(height: AppSpace.m),
-        Align(alignment: Alignment.centerRight, child: FilledButton(onPressed: onAction, child: Text(actionLabel))),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Next up${time == null ? '' : ' · $time'}',
+            style: tabular(t.labelLarge),
+          ),
+          const SizedBox(height: AppSpace.xs),
+          Text(title, style: t.headlineSmall),
+          if (subtitle != null) Text(subtitle!, style: t.bodyLarge),
+          const SizedBox(height: AppSpace.m),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton(onPressed: onAction, child: Text(actionLabel)),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -65,8 +92,14 @@ class BadgeChip extends StatelessWidget {
         border: Border.all(color: c),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: AppSpace.xs),
-        child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c)),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.s,
+          vertical: AppSpace.xs,
+        ),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c),
+        ),
       ),
     );
   }
@@ -74,7 +107,13 @@ class BadgeChip extends StatelessWidget {
 
 /// Friendly empty / missing-content state.
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.message, this.actionLabel, this.onAction});
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
   final IconData icon;
   final String message;
   final String? actionLabel;
@@ -82,19 +121,26 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpace.xl),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 48, color: Theme.of(context).colorScheme.outline),
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpace.xl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 48, color: Theme.of(context).colorScheme.outline),
+          const SizedBox(height: AppSpace.m),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          if (actionLabel != null) ...[
             const SizedBox(height: AppSpace.m),
-            Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
-            if (actionLabel != null) ...[
-              const SizedBox(height: AppSpace.m),
-              FilledButton.tonal(onPressed: onAction, child: Text(actionLabel!)),
-            ],
-          ]),
-        ),
-      );
+            FilledButton.tonal(onPressed: onAction, child: Text(actionLabel!)),
+          ],
+        ],
+      ),
+    ),
+  );
 }
 
 /// Medical stop card (danger colour). The headline never changes.
@@ -114,16 +160,29 @@ class StopCard extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.l),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(Icons.warning_amber_rounded, color: danger),
-            const SizedBox(width: AppSpace.s),
-            Expanded(child: Text('Stop and call your doctor', style: t.titleMedium?.copyWith(color: danger))),
-          ]),
-          const SizedBox(height: AppSpace.s),
-          Text(detail, style: t.bodyLarge),
-          if (action != null) ...[const SizedBox(height: AppSpace.s), action!],
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, color: danger),
+                const SizedBox(width: AppSpace.s),
+                Expanded(
+                  child: Text(
+                    'Stop and call your doctor',
+                    style: t.titleMedium?.copyWith(color: danger),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpace.s),
+            Text(detail, style: t.bodyLarge),
+            if (action != null) ...[
+              const SizedBox(height: AppSpace.s),
+              action!,
+            ],
+          ],
+        ),
       ),
     );
   }

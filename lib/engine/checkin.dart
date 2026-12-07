@@ -8,16 +8,28 @@ String isoDate(DateTime d) => d.toIso8601String().substring(0, 10);
 
 /// Mean of [values] (keyed 'yyyy-MM-dd') over [days] days ending [end] inclusive, shifted back
 /// by [offset] days. Null when fewer than [min] days have a value.
-double? windowMean(Map<String, double> values, DateTime end,
-    {int days = 14, int min = 10, int offset = 0}) {
+double? windowMean(
+  Map<String, double> values,
+  DateTime end, {
+  int days = 14,
+  int min = 10,
+  int offset = 0,
+}) {
   final xs = [
-    for (var i = offset; i < offset + days; i++) values[isoDate(end.subtract(Duration(days: i)))],
+    for (var i = offset; i < offset + days; i++)
+      values[isoDate(end.subtract(Duration(days: i)))],
   ].nonNulls.toList();
   return xs.length < min ? null : xs.reduce((a, b) => a + b) / xs.length;
 }
 
 class Adjustment {
-  const Adjustment(this.rule, this.suggestion, {this.kcal = 0, this.steps = 0, this.choice = false});
+  const Adjustment(
+    this.rule,
+    this.suggestion, {
+    this.kcal = 0,
+    this.steps = 0,
+    this.choice = false,
+  });
   final String rule;
   final String suggestion;
   final int kcal; // suggested kcalOffset change
@@ -27,7 +39,10 @@ class Adjustment {
   bool get actionable => kcal != 0 || steps != 0;
 }
 
-const notEnoughData = Adjustment('—', 'Not enough data (need 10 weigh-ins in each 14-day window)');
+const notEnoughData = Adjustment(
+  '—',
+  'Not enough data (need 10 weigh-ins in each 14-day window)',
+);
 
 /// Weeks 1–30 table, first match wins; weeks 31–52 compare [wNow] with [wMonthAgo] (mean of the
 /// 14 days ending 28 days before the check-in).
@@ -41,26 +56,46 @@ Adjustment adjust({
   if (week >= 31) {
     if (wNow == null || wMonthAgo == null) return notEnoughData;
     return wNow - wMonthAgo > 1.0
-        ? const Adjustment('31–52', 'Weight up over 4 weeks: −150 kcal', kcal: -150)
+        ? const Adjustment(
+            '31–52',
+            'Weight up over 4 weeks: −150 kcal',
+            kcal: -150,
+          )
         : const Adjustment('31–52', 'No change');
   }
   if (wNow == null || wPrev == null) return notEnoughData;
-  final dW = double.parse((wNow - wPrev).toStringAsFixed(2)); // 64.4 − 65 must hit −0.6 exactly
+  final dW = double.parse(
+    (wNow - wPrev).toStringAsFixed(2),
+  ); // 64.4 − 65 must hit −0.6 exactly
   if (dW < -1.5) return const Adjustment('1', '+150 kcal', kcal: 150);
   if (dW > -0.4 && dWaist != null && dWaist <= -1.0) {
     return const Adjustment('2', 'No change (recomposition)');
   }
   if (dW > -0.4 && dWaist != null && dWaist >= 0) {
-    return const Adjustment('3', '−150 kcal or +2,000 steps (pick one)', kcal: -150, steps: 2000, choice: true);
+    return const Adjustment(
+      '3',
+      '−150 kcal or +2,000 steps (pick one)',
+      kcal: -150,
+      steps: 2000,
+      choice: true,
+    );
   }
-  if (dW >= -1.0 && dW <= -0.6) return const Adjustment('4', 'No change (on track)');
-  if (dW > -0.4 && dWaist == null) return const Adjustment('5', 'No change (no earlier waist to compare)');
+  if (dW >= -1.0 && dW <= -0.6)
+    return const Adjustment('4', 'No change (on track)');
+  if (dW > -0.4 && dWaist == null)
+    return const Adjustment('5', 'No change (no earlier waist to compare)');
   return const Adjustment('5', 'No change');
 }
 
 /// One logged strength set joined with its session date.
 class SetPoint {
-  const SetPoint(this.date, this.exerciseId, this.weightKg, this.reps, this.rpe);
+  const SetPoint(
+    this.date,
+    this.exerciseId,
+    this.weightKg,
+    this.reps,
+    this.rpe,
+  );
   final String date;
   final String exerciseId;
   final double weightKg;
@@ -69,7 +104,10 @@ class SetPoint {
 }
 
 /// Best e1RM per session date, oldest first (sets over 10 reps are ignored, SPEC §5.4).
-List<MapEntry<String, double>> e1rmSeries(Iterable<SetPoint> sets, String exerciseId) {
+List<MapEntry<String, double>> e1rmSeries(
+  Iterable<SetPoint> sets,
+  String exerciseId,
+) {
   final byDate = <String, double>{};
   for (final s in sets.where((s) => s.exerciseId == exerciseId)) {
     final v = e1rm(s.weightKg, s.reps);
@@ -82,7 +120,10 @@ List<MapEntry<String, double>> e1rmSeries(Iterable<SetPoint> sets, String exerci
 String? topSet(Iterable<SetPoint> sets, String exerciseId) {
   SetPoint? best;
   for (final s in sets.where((s) => s.exerciseId == exerciseId)) {
-    if (best == null || s.weightKg > best.weightKg || (s.weightKg == best.weightKg && s.reps > best.reps)) best = s;
+    if (best == null ||
+        s.weightKg > best.weightKg ||
+        (s.weightKg == best.weightKg && s.reps > best.reps))
+      best = s;
   }
   if (best == null) return null;
   String f(num n) => n == n.roundToDouble() ? '${n.round()}' : '$n';
@@ -92,11 +133,18 @@ String? topSet(Iterable<SetPoint> sets, String exerciseId) {
 const mainLifts = ['squat', 'deadlift', 'bb_bench'];
 
 /// Advice flags (SPEC §5.7): advice only, never a rule.
-List<String> adviceFlags(Iterable<SetPoint> sets, {double? hrNow, double? hrPrev}) {
+List<String> adviceFlags(
+  Iterable<SetPoint> sets, {
+  double? hrNow,
+  double? hrPrev,
+}) {
   var dropping = 0;
   for (final id in mainLifts) {
     final s = e1rmSeries(sets, id).map((e) => e.value).toList();
-    if (s.length >= 3 && s[s.length - 1] < s[s.length - 2] && s[s.length - 2] < s[s.length - 3]) dropping++;
+    if (s.length >= 3 &&
+        s[s.length - 1] < s[s.length - 2] &&
+        s[s.length - 2] < s[s.length - 3])
+      dropping++;
   }
   return [
     if (dropping >= 2) '+150 kcal on training days; check sleep (2+ main lifts dropped two sessions in a row)',
@@ -144,11 +192,14 @@ class ReportData {
   final String? photoLine;
 }
 
-String _n(num? v, [int digits = 1]) => v == null ? '—' : v.toStringAsFixed(digits);
+String _n(num? v, [int digits = 1]) =>
+    v == null ? '—' : v.toStringAsFixed(digits);
 
 String buildReport(ReportData r) {
   final dW = r.wNow != null && r.wPrev != null ? r.wNow! - r.wPrev! : null;
-  final change = dW == null ? '—' : '${dW > 0 ? '+' : ''}${dW.toStringAsFixed(2)}';
+  final change = dW == null
+      ? '—'
+      : '${dW > 0 ? '+' : ''}${dW.toStringAsFixed(2)}';
   return [
     'CHECK-IN — Week ${r.week}, Phase ${r.phase} (${r.date})',
     'Weight: 14-day avg ${_n(r.wNow, 2)} kg (prev ${_n(r.wPrev, 2)}, change $change)',
@@ -166,10 +217,23 @@ String buildReport(ReportData r) {
 
 /// `PHOTO_SUMMARY | bf_low | bf_high | apt | rounded_shoulders | top_priority` (SPEC §4.2 storeLine).
 /// Null when the line does not have the six fields.
-({double? bfLow, double? bfHigh, String apt, String roundedShoulders, String topPriority})? parsePhotoSummary(String line) {
+({
+  double? bfLow,
+  double? bfHigh,
+  String apt,
+  String roundedShoulders,
+  String topPriority,
+})?
+parsePhotoSummary(String line) {
   final p = line.split('|').map((s) => s.trim()).toList();
   if (p.length != 6 || p[0] != 'PHOTO_SUMMARY') return null;
-  return (bfLow: double.tryParse(p[1]), bfHigh: double.tryParse(p[2]), apt: p[3], roundedShoulders: p[4], topPriority: p[5]);
+  return (
+    bfLow: double.tryParse(p[1]),
+    bfHigh: double.tryParse(p[2]),
+    apt: p[3],
+    roundedShoulders: p[4],
+    topPriority: p[5],
+  );
 }
 
 enum MilestoneStatus { met, close, behind, unknown }
@@ -182,13 +246,20 @@ class MilestoneRow {
 
 MilestoneStatus _status(num? value, num target, {required bool lowerIsBetter}) {
   if (value == null) return MilestoneStatus.unknown;
-  if (lowerIsBetter ? value <= target : value >= target) return MilestoneStatus.met;
-  return (value - target).abs() <= target * 0.1 ? MilestoneStatus.close : MilestoneStatus.behind;
+  if (lowerIsBetter ? value <= target : value >= target)
+    return MilestoneStatus.met;
+  return (value - target).abs() <= target * 0.1
+      ? MilestoneStatus.close
+      : MilestoneStatus.behind;
 }
 
 /// The next milestone not yet past (or the last one) for [week].
-Map<String, dynamic>? nextMilestone(List<Map<String, dynamic>> milestones, int week) =>
-    milestones.where((m) => (m['week'] as num) >= week).firstOrNull ?? milestones.lastOrNull;
+Map<String, dynamic>? nextMilestone(
+  List<Map<String, dynamic>> milestones,
+  int week,
+) =>
+    milestones.where((m) => (m['week'] as num) >= week).firstOrNull ??
+    milestones.lastOrNull;
 
 /// Each field of [m] against the latest data (SPEC §5.10): met, close (within 10%) or behind.
 List<MilestoneRow> milestoneRows(
@@ -200,26 +271,88 @@ List<MilestoneRow> milestoneRows(
   double? fiveKMin,
   double? restingHr,
 }) {
-  String cur(num? v) => v == null ? '—' : Range.single(double.parse(v.toStringAsFixed(1))).toString();
-  MilestoneRow row(String label, Object target, num? v, num bound, {required bool lower}) =>
-      MilestoneRow(label, '$target', cur(v), _status(v, bound, lowerIsBetter: lower));
+  String cur(num? v) => v == null
+      ? '—'
+      : Range.single(double.parse(v.toStringAsFixed(1))).toString();
+  MilestoneRow row(
+    String label,
+    Object target,
+    num? v,
+    num bound, {
+    required bool lower,
+  }) => MilestoneRow(
+    label,
+    '$target',
+    cur(v),
+    _status(v, bound, lowerIsBetter: lower),
+  );
   final run = m['run'] as String?;
-  final fiveK = run == null ? null : RegExp(r'5 km < (\d+)').firstMatch(run)?.group(1);
+  final fiveK = run == null
+      ? null
+      : RegExp(r'5 km < (\d+)').firstMatch(run)?.group(1);
   return [
     if (m['weightKg'] != null)
-      row('Weight kg', Range.fromJson(m['weightKg'] as Object), weightKg, Range.fromJson(m['weightKg'] as Object).max, lower: true),
+      row(
+        'Weight kg',
+        Range.fromJson(m['weightKg'] as Object),
+        weightKg,
+        Range.fromJson(m['weightKg'] as Object).max,
+        lower: true,
+      ),
     if (m['waistCmMax'] != null)
-      row('Waist cm (max)', m['waistCmMax'] as num, waistCm, m['waistCmMax'] as num, lower: true),
+      row(
+        'Waist cm (max)',
+        m['waistCmMax'] as num,
+        waistCm,
+        m['waistCmMax'] as num,
+        lower: true,
+      ),
     if (m['waistCm'] != null)
-      row('Waist cm', Range.fromJson(m['waistCm'] as Object), waistCm, Range.fromJson(m['waistCm'] as Object).max, lower: true),
+      row(
+        'Waist cm',
+        Range.fromJson(m['waistCm'] as Object),
+        waistCm,
+        Range.fromJson(m['waistCm'] as Object).max,
+        lower: true,
+      ),
     if (m['pullups'] != null)
-      row('Pull-ups', Range.fromJson(m['pullups'] as Object), pullups, Range.fromJson(m['pullups'] as Object).min, lower: false),
-    if (m['pushups'] != null) row('Push-ups', m['pushups'] as num, pushups, m['pushups'] as num, lower: false),
+      row(
+        'Pull-ups',
+        Range.fromJson(m['pullups'] as Object),
+        pullups,
+        Range.fromJson(m['pullups'] as Object).min,
+        lower: false,
+      ),
+    if (m['pushups'] != null)
+      row(
+        'Push-ups',
+        m['pushups'] as num,
+        pushups,
+        m['pushups'] as num,
+        lower: false,
+      ),
     if (run != null)
       fiveK == null
-          ? MilestoneRow('Run', run, '—', MilestoneStatus.unknown) // free text, e.g. "jog 20 min"
-          : row('5 km (min)', '< $fiveK', fiveKMin, num.parse(fiveK), lower: true),
+          ? MilestoneRow(
+              'Run',
+              run,
+              '—',
+              MilestoneStatus.unknown,
+            ) // free text, e.g. "jog 20 min"
+          : row(
+              '5 km (min)',
+              '< $fiveK',
+              fiveKMin,
+              num.parse(fiveK),
+              lower: true,
+            ),
     if (m['restingHrMax'] != null)
-      row('Resting HR (max)', m['restingHrMax'] as num, restingHr, m['restingHrMax'] as num, lower: true),
+      row(
+        'Resting HR (max)',
+        m['restingHrMax'] as num,
+        restingHr,
+        m['restingHrMax'] as num,
+        lower: true,
+      ),
   ];
 }

@@ -60,32 +60,61 @@ List<Reminder> remindersFor(
   Set<String> classNights = const {},
 }) {
   if (day.status != PlanStatus.active) return const [];
-  String at(String id) => times['$reminderSettingPrefix$id'] ?? defaultReminderTimes[id]!;
+  String at(String id) =>
+      times['$reminderSettingPrefix$id'] ?? defaultReminderTimes[id]!;
   final due = {
-    for (final s in supplementsDue(plan, day.week, conditionsMet: conditionsMet, disabled: disabled)) s.id,
+    for (final s in supplementsDue(
+      plan,
+      day.week,
+      conditionsMet: conditionsMet,
+      disabled: disabled,
+    ))
+      s.id,
   };
-  String plus(String text, String id, String name) => due.contains(id) ? '$text + $name' : text;
-  final workouts = resolveSession(plan, day).parts.whereType<WorkoutPart>().map((w) => w.workout.name);
+  String plus(String text, String id, String name) =>
+      due.contains(id) ? '$text + $name' : text;
+  final workouts = resolveSession(
+    plan,
+    day,
+  ).parts.whereType<WorkoutPart>().map((w) => w.workout.name);
   final weekday = day.date.weekday <= DateTime.friday;
   final classNight = classNights.contains(day.weekday);
 
   return [
     Reminder('wake', at('wake'), 'Water 300 ml + log weight and waking HR'),
-    if (workouts.isNotEmpty) Reminder('gym', at('gym'), 'Gym: ${workouts.join(' + ')}'),
-    Reminder('breakfast', at('breakfast'), plus('Breakfast', 'creatine', 'creatine')),
+    if (workouts.isNotEmpty)
+      Reminder('gym', at('gym'), 'Gym: ${workouts.join(' + ')}'),
+    Reminder(
+      'breakfast',
+      at('breakfast'),
+      plus('Breakfast', 'creatine', 'creatine'),
+    ),
     Reminder('tea', at('tea'), 'Tea + snack'),
     if (weekday)
       for (var h = 10; h <= 18; h++)
-        Reminder('stand_$h', '${h.toString().padLeft(2, '0')}:00', 'Stand and walk 3–5 min'),
+        Reminder(
+          'stand_$h',
+          '${h.toString().padLeft(2, '0')}:00',
+          'Stand and walk 3–5 min',
+        ),
     Reminder('lunch', at('lunch'), plus('Lunch', 'shilajit', 'shilajit')),
     Reminder('walk_pm', at('walk_pm'), '10-minute walk'),
     Reminder('snack', at('snack'), 'Snack + tea'),
     Reminder('dinner', at('dinner'), plus('Dinner', 'shilajit', 'shilajit')),
     Reminder('walk_eve', at('walk_eve'), '10-minute walk'),
-    Reminder('late', at('late'), plus('Post-class snack', 'isabgol', 'isabgol (2 h apart from medicine)')),
+    Reminder(
+      'late',
+      at('late'),
+      plus('Post-class snack', 'isabgol', 'isabgol (2 h apart from medicine)'),
+    ),
     classNight
-        ? Reminder('wind_down_class', at('wind_down_class'), 'Wind down, phone away')
+        ? Reminder(
+            'wind_down_class',
+            at('wind_down_class'),
+            'Wind down, phone away',
+          )
         : Reminder('wind_down', at('wind_down'), 'Wind down, phone away'),
-    if (day.isCheckInDay) Reminder('checkin', at('checkin'), 'Check-in due today'),
+    if (day.isCheckInDay)
+      Reminder('checkin', at('checkin'), 'Check-in due today'),
   ]..sort((a, b) => a.time.compareTo(b.time));
 }

@@ -15,6 +15,7 @@ import '../../engine/running.dart';
 import '../../engine/schedule_resolver.dart';
 import '../../engine/supplements.dart';
 import '../../plan/plan.dart';
+import '../../ui/ui.dart';
 import '../meals/meals_screen.dart';
 import 'smoking_card.dart';
 
@@ -27,9 +28,9 @@ class TodayScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Today')),
-        body: PlanBuilder(builder: (context, plan) => _Today(plan)),
-      );
+    appBar: AppBar(title: const Text('Today')),
+    body: PlanBuilder(builder: (context, plan) => _Today(plan)),
+  );
 }
 
 class _Today extends ConsumerWidget {
@@ -44,7 +45,9 @@ class _Today extends ConsumerWidget {
 
     switch (day.status) {
       case PlanStatus.beforeStart:
-        return _Message('Plan starts ${DateFormat('d MMMM').format(plan.startDate)}');
+        return _Message(
+          'Plan starts ${DateFormat('d MMMM').format(plan.startDate)}',
+        );
       case PlanStatus.complete:
         return const _Message('Plan complete — import the next plan');
       case PlanStatus.active:
@@ -53,7 +56,11 @@ class _Today extends ConsumerWidget {
     final phase = day.phase!;
     final lightDay = ref.watch(lightDayProvider);
     final session = resolveSession(plan, day, lightDay: lightDay);
-    final kcal = kcalTarget(plan, day.week, kcalOffset: ref.watch(kcalOffsetProvider));
+    final kcal = kcalTarget(
+      plan,
+      day.week,
+      kcalOffset: ref.watch(kcalOffsetProvider),
+    );
     final protein = nutritionTargetFor(plan, day.week).proteinG;
     final supplements = supplementsDue(
       plan,
@@ -65,22 +72,35 @@ class _Today extends ConsumerWidget {
     final key = dateKey(date);
     final meals = ref.watch(mealLogsProvider(key)).value ?? const [];
     final eaten = eatenOf(meals);
-    final taken = {for (final l in ref.watch(supplementLogsProvider(key)).value ?? const []) if (l.taken) l.supplementId};
+    final taken = {
+      for (final l in ref.watch(supplementLogsProvider(key)).value ?? const [])
+        if (l.taken) l.supplementId,
+    };
 
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
         Text(_dateFmt.format(date), style: text.titleMedium),
         const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 4, children: [
-          Chip(label: Text('Week ${day.week}')),
-          Chip(label: Text('Phase ${phase.id} · ${phase.name} · wk ${day.phaseWeek}')),
-          if (day.isDeload)
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            Chip(label: Text('Week ${day.week}')),
             Chip(
-              label: const Text('Deload'),
-              backgroundColor: Theme.of(context).colorScheme.tertiaryContainer,
+              label: Text(
+                'Phase ${phase.id} · ${phase.name} · wk ${day.phaseWeek}',
+              ),
             ),
-        ]),
+            if (day.isDeload)
+              Chip(
+                label: const Text('Deload'),
+                backgroundColor: Theme.of(context)
+                    .colorScheme
+                    .tertiaryContainer,
+              ),
+          ],
+        ),
         if (day.isCheckInDay)
           Card(
             color: Theme.of(context).colorScheme.secondaryContainer,
@@ -88,11 +108,17 @@ class _Today extends ConsumerWidget {
             child: ListTile(
               leading: const Icon(Icons.fact_check),
               title: const Text('Check-in due today'),
-              trailing: FilledButton(onPressed: () => context.go('/today/checkin'), child: const Text('Start')),
+              trailing: FilledButton(
+                onPressed: () => context.go('/more/checkin'),
+                child: const Text('Start'),
+              ),
             ),
           ),
         if (day.isPhotoDay)
-          const _Banner(Icons.photo_camera, 'Photo analysis due — paste the PHOTO_SUMMARY line at check-in'),
+          const _Banner(
+            Icons.photo_camera,
+            'Photo analysis due — paste the PHOTO_SUMMARY line at check-in',
+          ),
         _DoctorCard(supplements),
         _Readiness(key, light: lightDay),
         Align(
@@ -100,24 +126,33 @@ class _Today extends ConsumerWidget {
           child: TextButton.icon(
             icon: const Icon(Icons.edit_note),
             label: const Text('Daily log'),
-            onPressed: () => context.go('/today/log'),
+            onPressed: () => context.go('/more/log'),
           ),
         ),
         _Section('Session', [
           if (session.phase3)
-            _Banner(Icons.bolt, 'Phase 3 changes:\n${plan.phase3Changes.map((c) => '• $c').join('\n')}'),
-          for (final part in session.parts) _PartTile(part, deload: day.isDeload),
+            _Banner(
+              Icons.bolt,
+              'Phase 3 changes:\n${plan.phase3Changes.map((c) => '• $c').join('\n')}',
+            ),
+          for (final part in session.parts)
+            _PartTile(part, deload: day.isDeload),
         ]),
         _Section('Targets', [
           ListTile(
             leading: const Icon(Icons.local_fire_department),
-            title: Text(kcal.talkToDoctor ? 'Talk to your doctor' : '${kcal.kcal} kcal'),
-            subtitle: Text('Protein $protein g${kcal.maintenance ? ' · maintenance week' : ''}'),
+            title: Text(
+              kcal.talkToDoctor ? 'Talk to your doctor' : '${kcal.kcal} kcal',
+            ),
+            subtitle: Text(
+              'Protein $protein g${kcal.maintenance ? ' · maintenance week' : ''}',
+            ),
           ),
           _Counter(
             key,
             Icons.directions_walk,
-            (v) => '${_numFmt.format(v)} of '
+            (v) =>
+                '${_numFmt.format(v)} of '
                 '${_numFmt.format(stepsTarget(plan, day.week, stepOffset: ref.watch(stepOffsetProvider)))} steps',
             (db) => db.dailyLog.steps,
             (r) => r.steps,
@@ -130,7 +165,8 @@ class _Today extends ConsumerWidget {
             (db) => db.dailyLog.waterL,
             (r) => r.waterL,
             0.25,
-            subtitle: '+${plan.dailyTargets.waterExtraPerTrainingHourL} L per training hour',
+            subtitle:
+                '+${plan.dailyTargets.waterExtraPerTrainingHourL} L per training hour',
           ),
         ]),
         _Section('Smoking', [SmokingCard(plan, day.week, today: date)]),
@@ -149,7 +185,7 @@ class _Today extends ConsumerWidget {
             child: TextButton.icon(
               icon: const Icon(Icons.restaurant_menu),
               label: const Text('Macros and swaps'),
-              onPressed: () => context.go('/today/meals'),
+              onPressed: () => context.go('/food'),
             ),
           ),
         ]),
@@ -158,10 +194,20 @@ class _Today extends ConsumerWidget {
             CheckboxListTile(
               dense: true,
               value: taken.contains(s.id),
-              onChanged: (v) => ref.read(databaseProvider).putSupplement(key, s.id,
-                  taken: v ?? false, time: v == true ? istTime(ref.read(clockProvider).now()) : null),
+              onChanged: (v) => ref
+                  .read(databaseProvider)
+                  .putSupplement(
+                    key,
+                    s.id,
+                    taken: v ?? false,
+                    time: v == true
+                        ? istTime(ref.read(clockProvider).now())
+                        : null,
+                  ),
               title: Text('${s.name} — ${s.dose}'),
-              subtitle: Text([timingOverride[s.id] ?? s.timing, s.note].nonNulls.join(' · ')),
+              subtitle: Text(
+                [timingOverride[s.id] ?? s.timing, s.note].nonNulls.join(' · '),
+              ),
             ),
             if (s.stopIf.isNotEmpty) _StopCard(s),
           ],
@@ -185,7 +231,12 @@ class _DoctorCard extends ConsumerWidget {
         leading: const Icon(Icons.health_and_safety),
         title: const Text('Stop and call doctor'),
         children: [
-          const ListTile(dense: true, title: Text('Chest pain, dizziness or unusual breathlessness during exercise: stop now.')),
+          const ListTile(
+            dense: true,
+            title: Text(
+              'Chest pain, dizziness or unusual breathlessness during exercise: stop now.',
+            ),
+          ),
           for (final s in due.where((s) => s.stopIf.isNotEmpty)) _StopCard(s),
         ],
       ),
@@ -200,24 +251,39 @@ class _StopCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
-        dense: true,
-        leading: Icon(Icons.warning_amber, color: Theme.of(context).colorScheme.error),
-        title: Text('${s.name}: stop if ${s.stopIf.join(', ')}'),
-        trailing: TextButton(
-          onPressed: () {
-            ref.read(appSettingsProvider.notifier).toggleId(kDisabled, s.id, true);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('${s.name} stopped. Call your doctor. Re-enable it in Settings.')),
-            );
-          },
-          child: const Text('Stop and call doctor'),
-        ),
-      );
+    dense: true,
+    leading: Icon(
+      Icons.warning_amber,
+      color: Theme.of(context).colorScheme.error,
+    ),
+    title: Text('${s.name}: stop if ${s.stopIf.join(', ')}'),
+    trailing: TextButton(
+      onPressed: () {
+        ref.read(appSettingsProvider.notifier).toggleId(kDisabled, s.id, true);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${s.name} stopped. Call your doctor. Re-enable it in Settings.',
+            ),
+          ),
+        );
+      },
+      child: const Text('Stop and call doctor'),
+    ),
+  );
 }
 
 /// A daily_log number with − / + buttons; each tap adds [step] in one statement.
 class _Counter extends ConsumerWidget {
-  const _Counter(this.date, this.icon, this.label, this.column, this.read, this.step, {this.subtitle});
+  const _Counter(
+    this.date,
+    this.icon,
+    this.label,
+    this.column,
+    this.read,
+    this.step, {
+    this.subtitle,
+  });
   final String date;
   final IconData icon;
   final String Function(num value) label;
@@ -228,21 +294,34 @@ class _Counter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final row = ref.watch(recentLogsProvider).value?.where((l) => l.date == date).firstOrNull;
+    final row = ref
+        .watch(recentLogsProvider)
+        .value
+        ?.where((l) => l.date == date)
+        .firstOrNull;
     final value = row == null ? 0 : read(row) ?? 0;
     final db = ref.read(databaseProvider);
     return ListTile(
       leading: Icon(icon),
       title: Text(label(value)),
       subtitle: subtitle == null ? null : Text(subtitle!),
-      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-        IconButton(
-          tooltip: 'Less',
-          icon: const Icon(Icons.remove),
-          onPressed: value <= 0 ? null : () => db.addToDaily(date, column(db), -step),
-        ),
-        IconButton(tooltip: 'More', icon: const Icon(Icons.add), onPressed: () => db.addToDaily(date, column(db), step)),
-      ]),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: 'Less',
+            icon: const Icon(Icons.remove),
+            onPressed: value <= 0
+                ? null
+                : () => db.addToDaily(date, column(db), -step),
+          ),
+          IconButton(
+            tooltip: 'More',
+            icon: const Icon(Icons.add),
+            onPressed: () => db.addToDaily(date, column(db), step),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -254,66 +333,90 @@ class _PartTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (part) {
-        WorkoutPart(:final workout, :final exercises, :final token) => Column(children: [
-          ExpansionTile(
-            leading: const Icon(Icons.fitness_center),
-            title: Text(workout.name),
-            subtitle: Text([
+    WorkoutPart(:final workout, :final exercises, :final token) => Column(
+      children: [
+        ExpansionTile(
+          leading: const Icon(Icons.fitness_center),
+          title: Text(workout.name),
+          subtitle: Text(
+            [
               '${exercises.length} exercises',
               if (workout.rounds != null) '${workout.rounds} rounds',
               if (deload) 'deload: half sets, 90% load',
-            ].join(' · ')),
-            children: [
-              for (final p in exercises)
-                ListTile(
-                  dense: true,
-                  title: Text(p.exercise.name),
-                  subtitle: Text([
+            ].join(' · '),
+          ),
+          children: [
+            for (final p in exercises)
+              ListTile(
+                dense: true,
+                title: Text(p.exercise.name),
+                subtitle: Text(
+                  [
                     '${p.sets} × ${p.exercise.repsText}',
                     if (p.exercise.rpe != null) 'RPE ${p.exercise.rpe}',
                     if (p.exercise.cue.isNotEmpty) p.exercise.cue,
-                  ].join(' · ')),
+                  ].join(' · '),
                 ),
-            ],
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: FilledButton.icon(
-                icon: const Icon(Icons.play_arrow),
-                label: const Text('Start workout'),
-                onPressed: () => context.go('/today/workout/$token'),
               ),
+          ],
+        ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: FilledButton.icon(
+              icon: const Icon(Icons.play_arrow),
+              label: const Text('Start workout'),
+              onPressed: () => context.go('/today/workout/$token'),
             ),
           ),
-        ]),
-        WalkPart(:final minutes) =>
-          ListTile(leading: const Icon(Icons.directions_walk), title: Text('$minutes-minute brisk walk')),
-        ChecklistPart(:final title, :final items) when items.isEmpty =>
-          ListTile(leading: const Icon(Icons.self_improvement), title: Text(title)),
-        ChecklistPart(:final title, :final items) => ExpansionTile(
-            leading: const Icon(Icons.checklist),
-            title: Text(title),
-            children: [for (final i in items) ListTile(dense: true, title: Text(i))],
-          ),
-        RunPart(:final run) => ListTile(
-            leading: const Icon(Icons.directions_run),
-            title: Text(run.description),
-            subtitle: Text([
-              _runLabel[run.kind]!,
-              if (run.minutes != null) '${run.minutes} min',
-              if (run.orSport) 'or a sport',
-            ].join(' · ')),
-            trailing: const Icon(Icons.timer),
-            onTap: () => context.go(Uri(
-              path: '/today/run',
-              queryParameters: {'kind': run.kind.name, 'set': run.description, if (run.orSport) 'sport': '1'},
-            ).toString()),
-          ),
-        ActivityPart(:final label) => ListTile(leading: const Icon(Icons.sports_soccer), title: Text(label)),
-        UnknownPart(:final token) => ListTile(leading: const Icon(Icons.help_outline), title: Text(token)),
-      };
+        ),
+      ],
+    ),
+    WalkPart(:final minutes) => ListTile(
+      leading: const Icon(Icons.directions_walk),
+      title: Text('$minutes-minute brisk walk'),
+    ),
+    ChecklistPart(:final title, :final items) when items.isEmpty => ListTile(
+      leading: const Icon(Icons.self_improvement),
+      title: Text(title),
+    ),
+    ChecklistPart(:final title, :final items) => ExpansionTile(
+      leading: const Icon(Icons.checklist),
+      title: Text(title),
+      children: [for (final i in items) ListTile(dense: true, title: Text(i))],
+    ),
+    RunPart(:final run) => ListTile(
+      leading: const Icon(Icons.directions_run),
+      title: Text(run.description),
+      subtitle: Text(
+        [
+          _runLabel[run.kind]!,
+          if (run.minutes != null) '${run.minutes} min',
+          if (run.orSport) 'or a sport',
+        ].join(' · '),
+      ),
+      trailing: const Icon(Icons.timer),
+      onTap: () => context.go(
+        Uri(
+          path: '/today/run',
+          queryParameters: {
+            'kind': run.kind.name,
+            'set': run.description,
+            if (run.orSport) 'sport': '1',
+          },
+        ).toString(),
+      ),
+    ),
+    ActivityPart(:final label) => ListTile(
+      leading: const Icon(Icons.sports_soccer),
+      title: Text(label),
+    ),
+    UnknownPart(:final token) => ListTile(
+      leading: const Icon(Icons.help_outline),
+      title: Text(token),
+    ),
+  };
 }
 
 const _runLabel = {
@@ -333,18 +436,21 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        margin: const EdgeInsets.only(top: 12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-            ),
-            ...children,
-          ]),
-        ),
-      );
+    margin: const EdgeInsets.only(top: 12),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+          ),
+          ...children,
+        ],
+      ),
+    ),
+  );
 }
 
 class _Banner extends StatelessWidget {
@@ -354,10 +460,10 @@ class _Banner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        color: Theme.of(context).colorScheme.secondaryContainer,
-        margin: const EdgeInsets.only(top: 8),
-        child: ListTile(leading: Icon(icon), title: Text(text)),
-      );
+    color: Theme.of(context).colorScheme.secondaryContainer,
+    margin: const EdgeInsets.only(top: 8),
+    child: ListTile(leading: Icon(icon), title: Text(text)),
+  );
 }
 
 class _Message extends StatelessWidget {
@@ -365,12 +471,8 @@ class _Message extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(text, style: Theme.of(context).textTheme.headlineSmall, textAlign: TextAlign.center),
-        ),
-      );
+  Widget build(BuildContext context) =>
+      EmptyState(icon: Icons.event, message: text);
 }
 
 /// Sleep + waking HR for today (SPEC §7); feeds the bad-day rule (§5.5).
@@ -394,7 +496,9 @@ class _ReadinessState extends ConsumerState<_Readiness> {
     super.dispose();
   }
 
-  void _save() => ref.read(databaseProvider).upsertDaily(
+  void _save() => ref
+      .read(databaseProvider)
+      .upsertDaily(
         widget.date,
         DailyLogCompanion(
           sleepH: Value(double.tryParse(_sleep.text)),
@@ -404,7 +508,11 @@ class _ReadinessState extends ConsumerState<_Readiness> {
 
   @override
   Widget build(BuildContext context) {
-    final row = ref.watch(recentLogsProvider).value?.where((l) => l.date == widget.date).firstOrNull;
+    final row = ref
+        .watch(recentLogsProvider)
+        .value
+        ?.where((l) => l.date == widget.date)
+        .firstOrNull;
     if (!_loaded && ref.watch(recentLogsProvider).hasValue) {
       _loaded = true;
       _sleep.text = row?.sleepH?.toString() ?? '';
@@ -414,31 +522,45 @@ class _ReadinessState extends ConsumerState<_Readiness> {
       margin: const EdgeInsets.only(top: 8),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Column(children: [
-          Row(children: [
-            Expanded(
-              child: TextField(
-                controller: _sleep,
-                decoration: const InputDecoration(labelText: 'Sleep last night (h)'),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _sleep,
+                    decoration: const InputDecoration(
+                      labelText: 'Sleep last night (h)',
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: _hr,
+                    decoration: const InputDecoration(labelText: 'Waking HR'),
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Save readiness',
+                  icon: const Icon(Icons.check),
+                  onPressed: _save,
+                ),
+              ],
+            ),
+            if (widget.light)
+              const ListTile(
+                leading: Icon(Icons.hotel),
+                title: Text(
+                  'Light day: warm-up, first exercise and mobility only',
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextField(
-                controller: _hr,
-                decoration: const InputDecoration(labelText: 'Waking HR'),
-                keyboardType: TextInputType.number,
-              ),
-            ),
-            IconButton(tooltip: 'Save readiness', icon: const Icon(Icons.check), onPressed: _save),
-          ]),
-          if (widget.light)
-            const ListTile(
-              leading: Icon(Icons.hotel),
-              title: Text('Light day: warm-up, first exercise and mobility only'),
-            ),
-        ]),
+          ],
+        ),
       ),
     );
   }

@@ -22,9 +22,15 @@ void main() {
   test('both themes carry accents and the type scale', () {
     for (final b in Brightness.values) {
       final t = buildTheme(b);
-      expect(t.extension<AppAccents>(), b == Brightness.dark ? AppAccents.dark : AppAccents.light);
+      expect(
+        t.extension<AppAccents>(),
+        b == Brightness.dark ? AppAccents.dark : AppAccents.light,
+      );
       expect(t.textTheme.displayMedium?.fontSize, 45);
-      expect(t.textTheme.displayMedium?.fontFeatures, contains(const FontFeature.tabularFigures()));
+      expect(
+        t.textTheme.displayMedium?.fontFeatures,
+        contains(const FontFeature.tabularFigures()),
+      );
       expect(t.textTheme.labelSmall?.fontSize, 11);
     }
   });

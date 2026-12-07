@@ -22,20 +22,28 @@ final _plugin = FlutterLocalNotificationsPlugin();
 bool _ready = false;
 
 const _details = NotificationDetails(
-  android: AndroidNotificationDetails('reminders', 'Reminders', channelDescription: 'Plan reminders through the day'),
+  android: AndroidNotificationDetails(
+    'reminders',
+    'Reminders',
+    channelDescription: 'Plan reminders through the day',
+  ),
 );
 
 // shortcut: Android only (SPEC: Android first); iOS needs Darwin settings and its 64-pending cap.
 bool get notificationsSupported => !kIsWeb && Platform.isAndroid;
 
-AndroidFlutterLocalNotificationsPlugin? get _android =>
-    _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+    .resolvePlatformSpecificImplementation<
+      AndroidFlutterLocalNotificationsPlugin
+    >();
 
 Future<void> _init() async {
   if (_ready) return;
   tzdata.initializeTimeZones();
   await _plugin.initialize(
-    settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
+    settings: const InitializationSettings(
+      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+    ),
   );
   await _android?.requestNotificationsPermission(); // Android 13+ asks once
   _ready = true;
@@ -48,19 +56,32 @@ Future<void> requestExactReminders() async {
   await _android?.requestExactAlarmsPermission();
 }
 
-Future<void> _schedule(Plan plan, DateTime now, Map<String, String> settings, Set<String> conditions,
-    Set<String> disabled) async {
+Future<void> _schedule(
+  Plan plan,
+  DateTime now,
+  Map<String, String> settings,
+  Set<String> conditions,
+  Set<String> disabled,
+) async {
   await _init();
   final ist = tz.getLocation('Asia/Kolkata');
   final exact = await _android?.canScheduleExactNotifications() ?? false;
-  final mode = exact ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle;
+  final mode = exact
+      ? AndroidScheduleMode.exactAllowWhileIdle
+      : AndroidScheduleMode.inexactAllowWhileIdle;
   final nights = (settings[kClassNights] ?? '').split(',').toSet();
   await _plugin.cancelAll();
   final today = planDateOf(now);
   for (var i = 0; i < _daysAhead; i++) {
     final date = today.add(Duration(days: i));
-    final reminders = remindersFor(plan, planDay(plan, date),
-        times: settings, conditionsMet: conditions, disabled: disabled, classNights: nights);
+    final reminders = remindersFor(
+      plan,
+      planDay(plan, date),
+      times: settings,
+      conditionsMet: conditions,
+      disabled: disabled,
+      classNights: nights,
+    );
     for (final (j, r) in reminders.indexed) {
       final [h, m] = r.time.split(':').map(int.parse).toList();
       final when = tz.TZDateTime(ist, date.year, date.month, date.day, h, m);
@@ -84,10 +105,15 @@ final reminderSchedulerProvider = FutureProvider<void>((ref) async {
   if (!notificationsSupported) return;
   final plan = await ref.watch(planProvider.future);
   ref.watch(todayProvider);
-  ref.watch(appSettingsProvider.select((s) => [
+  ref.watch(
+    appSettingsProvider.select(
+      (s) => [
         for (final k in s.keys.toList()..sort())
-          if (k.startsWith(reminderSettingPrefix) || _reminderKeys.contains(k)) '$k=${s[k]}',
-      ].join(';')));
+          if (k.startsWith(reminderSettingPrefix) || _reminderKeys.contains(k))
+            '$k=${s[k]}',
+      ].join(';'),
+    ),
+  );
   await _schedule(
     plan,
     ref.read(clockProvider).now(), // real time even with a simulated date

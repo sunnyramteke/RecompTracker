@@ -51,7 +51,8 @@ class SetLog extends Table {
 class RunLog extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get date => text()();
-  TextColumn get type => text()(); // runwalk | easy | interval | tempo | long | test
+  TextColumn get type =>
+      text()(); // runwalk | easy | interval | tempo | long | test
   RealColumn get distanceKm => real().nullable()();
   RealColumn get durationMin => real().nullable()();
   TextColumn get notes => text().nullable()();
@@ -151,10 +152,24 @@ class Settings extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [
-  DailyLog, WorkoutSession, SetLog, RunLog, ActivityLog, MealLog, SupplementLog,
-  Measurement, PerformanceTest, Checkin, PhotoSummary, LabResult, PlanOverride, Settings,
-])
+@DriftDatabase(
+  tables: [
+    DailyLog,
+    WorkoutSession,
+    SetLog,
+    RunLog,
+    ActivityLog,
+    MealLog,
+    SupplementLog,
+    Measurement,
+    PerformanceTest,
+    Checkin,
+    PhotoSummary,
+    LabResult,
+    PlanOverride,
+    Settings,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'recomp'));
 
@@ -163,11 +178,13 @@ class AppDatabase extends _$AppDatabase {
 
   // Migration stub: add `onUpgrade` steps here when schemaVersion goes up.
   @override
-  MigrationStrategy get migration => MigrationStrategy(onCreate: (m) => m.createAll());
+  MigrationStrategy get migration =>
+      MigrationStrategy(onCreate: (m) => m.createAll());
 
   // ---- settings ----
-  Future<Map<String, String>> allSettings() async =>
-      {for (final r in await select(settings).get()) r.key: r.value};
+  Future<Map<String, String>> allSettings() async => {
+    for (final r in await select(settings).get()) r.key: r.value,
+  };
 
   Future<void> putSetting(String key, String value) => into(settings)
       .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
@@ -176,20 +193,29 @@ class AppDatabase extends _$AppDatabase {
   Future<void> upsertDaily(String date, DailyLogCompanion c) =>
       into(dailyLog).insertOnConflictUpdate(c.copyWith(date: Value(date)));
 
-  Stream<List<DailyLogData>> watchDailySince(String fromDate) =>
-      (select(dailyLog)..where((t) => t.date.isBiggerOrEqualValue(fromDate))).watch();
+  Stream<List<DailyLogData>> watchDailySince(String fromDate) => (select(
+    dailyLog,
+  )..where((t) => t.date.isBiggerOrEqualValue(fromDate))).watch();
 
   Stream<DailyLogData?> watchDay(String date) =>
       (select(dailyLog)..where((t) => t.date.equals(date))).watchSingleOrNull();
 
   /// Adds [delta] to a numeric column in one statement (fast taps never lose a
   /// count), never below 0; creates the day's row if missing.
-  Future<void> addToDaily(String date, GeneratedColumn<Object> column, num delta) {
+  Future<void> addToDaily(
+    String date,
+    GeneratedColumn<Object> column,
+    num delta,
+  ) {
     final c = column.name;
     return customUpdate(
       'INSERT INTO daily_log (date, $c) VALUES (?, max(0, ?)) '
       'ON CONFLICT(date) DO UPDATE SET $c = max(0, coalesce($c, 0) + ?)',
-      variables: [Variable.withString(date), Variable.withReal(delta.toDouble()), Variable.withReal(delta.toDouble())],
+      variables: [
+        Variable.withString(date),
+        Variable.withReal(delta.toDouble()),
+        Variable.withReal(delta.toDouble()),
+      ],
       updates: {dailyLog},
     );
   }
@@ -199,7 +225,10 @@ class AppDatabase extends _$AppDatabase {
     final last = dailyLog.date.max();
     return (selectOnly(dailyLog)
           ..addColumns([last])
-          ..where(dailyLog.cigarettes.isBiggerThanValue(0) & dailyLog.date.isSmallerOrEqualValue(upTo)))
+          ..where(
+            dailyLog.cigarettes.isBiggerThanValue(0) &
+                dailyLog.date.isSmallerOrEqualValue(upTo),
+          ))
         .map((r) => r.read(last))
         .watchSingle();
   }
@@ -208,21 +237,33 @@ class AppDatabase extends _$AppDatabase {
   Stream<List<MealLogData>> watchMeals(String date) =>
       (select(mealLog)..where((t) => t.date.equals(date))).watch();
 
-  Future<void> putMeal(String date, String slot, MealLogCompanion c) => transaction(() async {
-        final n = await (update(mealLog)..where((t) => t.date.equals(date) & t.slot.equals(slot))).write(c);
-        if (n == 0) await into(mealLog).insert(c.copyWith(date: Value(date), slot: Value(slot)));
+  Future<void> putMeal(String date, String slot, MealLogCompanion c) =>
+      transaction(() async {
+        final n = await (update(
+          mealLog,
+        )..where((t) => t.date.equals(date) & t.slot.equals(slot))).write(c);
+        if (n == 0)
+          await into(mealLog)
+              .insert(c.copyWith(date: Value(date), slot: Value(slot)));
       });
 
   Stream<List<SupplementLogData>> watchSupplements(String date) =>
       (select(supplementLog)..where((t) => t.date.equals(date))).watch();
 
-  Future<void> putSupplement(String date, String id, {required bool taken, String? time}) =>
-      transaction(() async {
-        final c = SupplementLogCompanion(taken: Value(taken), time: Value(time));
-        final n = await (update(supplementLog)..where((t) => t.date.equals(date) & t.supplementId.equals(id)))
-            .write(c);
-        if (n == 0) await into(supplementLog).insert(c.copyWith(date: Value(date), supplementId: Value(id)));
-      });
+  Future<void> putSupplement(
+    String date,
+    String id, {
+    required bool taken,
+    String? time,
+  }) => transaction(() async {
+    final c = SupplementLogCompanion(taken: Value(taken), time: Value(time));
+    final n = await (update(
+      supplementLog,
+    )..where((t) => t.date.equals(date) & t.supplementId.equals(id))).write(c);
+    if (n == 0)
+      await into(supplementLog)
+          .insert(c.copyWith(date: Value(date), supplementId: Value(id)));
+  });
 
   // ---- workouts ----
   Stream<WorkoutSessionData?> watchOpenSession(String date, String workoutId) =>
@@ -232,20 +273,24 @@ class AppDatabase extends _$AppDatabase {
             ..limit(1))
           .watchSingleOrNull();
 
-  Future<int> startSession(WorkoutSessionCompanion c) => into(workoutSession).insert(c);
+  Future<int> startSession(WorkoutSessionCompanion c) =>
+      into(workoutSession).insert(c);
 
-  Future<void> finishSession(int id, DateTime at) => (update(workoutSession)
-        ..where((t) => t.id.equals(id)))
-      .write(WorkoutSessionCompanion(finishedAt: Value(at)));
+  Future<void> finishSession(int id, DateTime at) =>
+      (update(workoutSession)..where((t) => t.id.equals(id))).write(
+        WorkoutSessionCompanion(finishedAt: Value(at)),
+      );
 
-  Stream<List<SetLogData>> watchSets(int sessionId) => (select(setLog)
-        ..where((t) => t.sessionId.equals(sessionId))
-        ..orderBy([(t) => OrderingTerm.asc(t.id)]))
-      .watch();
+  Stream<List<SetLogData>> watchSets(int sessionId) =>
+      (select(setLog)
+            ..where((t) => t.sessionId.equals(sessionId))
+            ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+          .watch();
 
   Future<void> addSet(SetLogCompanion c) => into(setLog).insert(c);
 
-  Future<void> deleteSet(int id) => (delete(setLog)..where((t) => t.id.equals(id))).go();
+  Future<void> deleteSet(int id) =>
+      (delete(setLog)..where((t) => t.id.equals(id))).go();
 
   /// Past sessions of [exerciseId], newest first, at most [limit]. [unit] picks
   /// reps vs seconds as the amount. The open session [excludeSessionId] is skipped.
@@ -255,36 +300,49 @@ class AppDatabase extends _$AppDatabase {
     int? excludeSessionId,
     int limit = 3,
   }) async {
-    final q = select(setLog).join([
-      innerJoin(workoutSession, workoutSession.id.equalsExp(setLog.sessionId)),
-    ])
-      ..where(setLog.exerciseId.equals(exerciseId) &
-          workoutSession.id.equals(excludeSessionId ?? -1).not())
-      ..orderBy([
-        OrderingTerm.desc(workoutSession.startedAt),
-        OrderingTerm.asc(setLog.setNo),
-      ]);
+    final q =
+        select(setLog).join([
+            innerJoin(
+              workoutSession,
+              workoutSession.id.equalsExp(setLog.sessionId),
+            ),
+          ])
+          ..where(
+            setLog.exerciseId.equals(exerciseId) &
+                workoutSession.id.equals(excludeSessionId ?? -1).not(),
+          )
+          ..orderBy([
+            OrderingTerm.desc(workoutSession.startedAt),
+            OrderingTerm.asc(setLog.setNo),
+          ]);
     final bySession = <int, List<LoggedSet>>{};
     for (final row in await q.get()) {
       final s = row.readTable(setLog);
       final amount = (seconds ? s.seconds : s.reps) ?? 0;
-      (bySession[s.sessionId] ??= []).add(LoggedSet(s.weightKg ?? 0, amount, s.rpe));
+      (bySession[s.sessionId] ??= []).add(
+        LoggedSet(s.weightKg ?? 0, amount, s.rpe),
+      );
     }
     return bySession.values.take(limit).toList();
   }
 
   /// Deactivates every accepted adjustment (rows stay for history and export). Returns how many changed.
   Future<int> clearPlanOverrides() =>
-      (update(planOverride)..where((t) => t.active.equals(true))).write(const PlanOverrideCompanion(active: Value(false)));
+      (update(planOverride)..where((t) => t.active.equals(true))).write(
+        const PlanOverrideCompanion(active: Value(false)),
+      );
 
   // ---- export (SPEC §11) ----
   /// Every table's rows as stored (SQL column names; bools 0/1, timestamps unix seconds).
   Future<Map<String, List<Map<String, Object?>>>> exportAll() async => {
-        for (final t in allTables)
-          t.actualTableName: [
-            for (final r in await customSelect('SELECT * FROM "${t.actualTableName}"').get()) r.data,
-          ],
-      };
+    for (final t in allTables)
+      t.actualTableName: [
+        for (final r in await customSelect(
+          'SELECT * FROM "${t.actualTableName}"',
+        ).get())
+          r.data,
+      ],
+  };
 }
 
 /// RFC 4180 CSV of [rows] with a header from [columns].
@@ -294,9 +352,10 @@ String toCsv(List<String> columns, List<Map<String, Object?>> rows) {
     return s.contains(RegExp('[",\r\n]')) ? '"${s.replaceAll('"', '""')}"' : s;
   }
 
-  return [columns, for (final r in rows) [for (final c in columns) r[c]]]
-      .map((row) => row.map(cell).join(','))
-      .join('\r\n');
+  return [
+    columns,
+    for (final r in rows) [for (final c in columns) r[c]],
+  ].map((row) => row.map(cell).join(',')).join('\r\n');
 }
 
 String dateKey(DateTime d) =>

@@ -5,67 +5,118 @@ import 'package:go_router/go_router.dart';
 import '../features/checkin/checkin_screen.dart';
 import '../features/daily_log/daily_log_screen.dart';
 import '../features/meals/meals_screen.dart';
+import '../features/more/more_screen.dart';
 import '../features/plan_browser/plan_browser_screen.dart';
 import '../engine/running.dart';
 import '../features/progress/progress_screen.dart';
 import '../features/run/run_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/today/today_screen.dart';
+import '../features/train/train_screen.dart';
 import '../features/workout/workout_player.dart';
 import '../notifications/notifications.dart';
 import '../plan/plan.dart';
-import '../ui/theme/app_theme.dart';
+import '../ui/ui.dart';
 import 'providers.dart';
 
-const disclaimer = 'This app follows a general plan and does not replace your doctor.';
+const disclaimer =
+    'This app follows a general plan and does not replace your doctor.';
+
+final _rootKey = GlobalKey<NavigatorState>();
 
 final router = GoRouter(
+  navigatorKey: _rootKey,
   initialLocation: '/today',
   routes: [
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => AppShell(shell: shell),
       branches: [
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/today',
-            builder: (_, _) => const TodayScreen(),
-            routes: [
-              GoRoute(
-                path: 'workout/:token',
-                builder: (_, state) => WorkoutPlayer(token: state.pathParameters['token']!),
-              ),
-              GoRoute(path: 'log', builder: (_, _) => const DailyLogScreen()),
-              GoRoute(path: 'meals', builder: (_, _) => const MealsScreen()),
-              GoRoute(path: 'checkin', builder: (_, _) => const CheckInScreen()),
-              GoRoute(
-                path: 'run',
-                builder: (_, state) => RunScreen(
-                  kind: RunKind.values.byName(state.uri.queryParameters['kind']!),
-                  description: state.uri.queryParameters['set'] ?? '',
-                  orSport: state.uri.queryParameters['sport'] == '1',
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/today',
+              builder: (_, _) => const TodayScreen(),
+              routes: [
+                // Full screen: no bottom bar; back returns to the same tab.
+                GoRoute(
+                  path: 'workout/:token',
+                  parentNavigatorKey: _rootKey,
+                  builder: (_, state) =>
+                      WorkoutPlayer(token: state.pathParameters['token']!),
                 ),
-              ),
-            ],
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/progress', builder: (_, _) => const ProgressScreen()),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/plan',
-            builder: (_, _) => const PlanBrowserScreen(),
-            routes: [
-              GoRoute(
-                path: 'workout/:id',
-                builder: (_, state) => WorkoutScreen(id: state.pathParameters['id']!),
-              ),
-            ],
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
-        ]),
+                GoRoute(
+                  path: 'run',
+                  parentNavigatorKey: _rootKey,
+                  builder: (_, state) => RunScreen(
+                    kind: RunKind.values.byName(
+                      state.uri.queryParameters['kind']!,
+                    ),
+                    description: state.uri.queryParameters['set'] ?? '',
+                    orSport: state.uri.queryParameters['sport'] == '1',
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/train',
+              builder: (_, _) => const TrainScreen(),
+              routes: [
+                GoRoute(
+                  path: 'workout/:id',
+                  builder: (_, state) =>
+                      WorkoutScreen(id: state.pathParameters['id']!),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/food', builder: (_, _) => const MealsScreen()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/progress',
+              builder: (_, _) => const ProgressScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/more',
+              builder: (_, _) => const MoreScreen(),
+              routes: [
+                GoRoute(path: 'log', builder: (_, _) => const DailyLogScreen()),
+                GoRoute(
+                  path: 'checkin',
+                  builder: (_, _) => const CheckInScreen(),
+                ),
+                GoRoute(
+                  path: 'plan',
+                  builder: (_, _) => const PlanBrowserScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'workout/:id',
+                      builder: (_, state) =>
+                          WorkoutScreen(id: state.pathParameters['id']!),
+                    ),
+                  ],
+                ),
+                GoRoute(
+                  path: 'settings',
+                  builder: (_, _) => const SettingsScreen(),
+                ),
+              ],
+            ),
+          ],
+        ),
       ],
     ),
   ],
@@ -76,12 +127,12 @@ class RecompApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-        title: 'Recomp Tracker',
-        theme: buildTheme(Brightness.light),
-        darkTheme: buildTheme(Brightness.dark),
-        themeMode: ref.watch(themeModeProvider),
-        routerConfig: router,
-      );
+    title: 'Recomp Tracker',
+    theme: buildTheme(Brightness.light),
+    darkTheme: buildTheme(Brightness.dark),
+    themeMode: ref.watch(themeModeProvider),
+    routerConfig: router,
+  );
 }
 
 class AppShell extends ConsumerStatefulWidget {
@@ -92,7 +143,8 @@ class AppShell extends ConsumerStatefulWidget {
   ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver {
+class _AppShellState extends ConsumerState<AppShell>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -121,7 +173,10 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
         title: const Text('Before you start'),
         content: const Text(disclaimer),
         actions: [
-          FilledButton(onPressed: () => Navigator.pop(context), child: const Text('I understand')),
+          FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('I understand'),
+          ),
         ],
       ),
     );
@@ -131,21 +186,32 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
   @override
   Widget build(BuildContext context) {
     ref.listen(reminderSchedulerProvider, (_, next) {
-      if (next case AsyncError(:final error)) debugPrint('Reminders not scheduled: $error');
+      if (next case AsyncError(:final error))
+        debugPrint('Reminders not scheduled: $error');
     });
     return Scaffold(
-        body: widget.shell,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: widget.shell.currentIndex,
-          onDestinationSelected: (i) => widget.shell.goBranch(i, initialLocation: i == widget.shell.currentIndex),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.today), label: 'Today'),
-            NavigationDestination(icon: Icon(Icons.show_chart), label: 'Progress'),
-            NavigationDestination(icon: Icon(Icons.menu_book), label: 'Plan'),
-            NavigationDestination(icon: Icon(Icons.settings), label: 'Settings'),
-          ],
+      body: widget.shell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: widget.shell.currentIndex,
+        onDestinationSelected: (i) => widget.shell.goBranch(
+          i,
+          initialLocation: i == widget.shell.currentIndex,
         ),
-      );
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.today), label: 'Today'),
+          NavigationDestination(
+            icon: Icon(Icons.fitness_center),
+            label: 'Train',
+          ),
+          NavigationDestination(icon: Icon(Icons.restaurant), label: 'Food'),
+          NavigationDestination(
+            icon: Icon(Icons.show_chart),
+            label: 'Progress',
+          ),
+          NavigationDestination(icon: Icon(Icons.more_horiz), label: 'More'),
+        ],
+      ),
+    );
   }
 }
 
@@ -155,15 +221,16 @@ class PlanBuilder extends ConsumerWidget {
   final Widget Function(BuildContext context, Plan plan) builder;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ref.watch(planProvider).when(
+  Widget build(BuildContext context, WidgetRef ref) => ref
+      .watch(planProvider)
+      .when(
         data: (plan) => builder(context, plan),
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => SafeArea(
-          child: ListView(padding: const EdgeInsets.all(16), children: [
-            Text('Plan could not be loaded', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 8),
-            SelectableText('$e'),
-          ]),
+        loading: () => const Center(
+          child: CircularProgressIndicator(semanticsLabel: 'Loading'),
+        ),
+        error: (e, _) => EmptyState(
+          icon: Icons.error_outline,
+          message: 'Plan could not be loaded\n\n$e',
         ),
       );
 }

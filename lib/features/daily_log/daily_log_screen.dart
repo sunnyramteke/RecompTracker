@@ -30,7 +30,9 @@ class DailyLogScreen extends ConsumerStatefulWidget {
 
 class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
   final _form = GlobalKey<FormState>();
-  final _c = {for (final k in [..._fields.keys, 'notes']) k: TextEditingController()};
+  final _c = {
+    for (final k in [..._fields.keys, 'notes']) k: TextEditingController(),
+  };
   late DateTime _date = ref.read(todayProvider);
   String? _loadedFor;
 
@@ -43,7 +45,8 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
   }
 
   void _fill(DailyLogData? r) {
-    String s(num? v) => v == null ? '' : (v == v.roundToDouble() ? '${v.round()}' : '$v');
+    String s(num? v) =>
+        v == null ? '' : (v == v.roundToDouble() ? '${v.round()}' : '$v');
     _c['weight']!.text = s(r?.weightKg);
     _c['hr']!.text = s(r?.wakingHr);
     _c['sleep']!.text = s(r?.sleepH);
@@ -57,7 +60,8 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
   String? _validate(_Field f, String? v) {
     if (v == null || v.trim().isEmpty) return null; // every field is optional
     final n = num.tryParse(v.trim());
-    if (n == null || (!f.decimal && n is! int)) return f.decimal ? 'Enter a number' : 'Enter a whole number';
+    if (n == null || (!f.decimal && n is! int))
+      return f.decimal ? 'Enter a number' : 'Enter a whole number';
     if (n < f.min || n > f.max) return 'Enter ${f.min}–${f.max}';
     return null;
   }
@@ -67,7 +71,9 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
     double? d(String k) => double.tryParse(_c[k]!.text.trim());
     int? i(String k) => int.tryParse(_c[k]!.text.trim());
     final notes = _c['notes']!.text.trim();
-    await ref.read(databaseProvider).upsertDaily(
+    await ref
+        .read(databaseProvider)
+        .upsertDaily(
           dateKey(_date),
           DailyLogCompanion(
             weightKg: Value(d('weight')),
@@ -81,8 +87,9 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
           ),
         );
     if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Saved ${DateFormat('d MMM').format(_date)}')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Saved ${DateFormat('d MMM').format(_date)}')),
+      );
     }
   }
 
@@ -99,44 +106,64 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Daily log'),
-        actions: [TextButton.icon(onPressed: _save, icon: const Icon(Icons.save), label: const Text('Save'))],
+        actions: [
+          TextButton.icon(
+            onPressed: _save,
+            icon: const Icon(Icons.save),
+            label: const Text('Save'),
+          ),
+        ],
       ),
       body: Form(
         key: _form,
-        child: ListView(padding: const EdgeInsets.all(16), children: [
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.calendar_today),
-            title: Text(DateFormat('EEEE d MMMM yyyy').format(_date)),
-            subtitle: _date == today ? const Text('Today') : null,
-            trailing: const Icon(Icons.edit_calendar),
-            onTap: () async {
-              final picked = await showDatePicker(
-                context: context,
-                initialDate: _date,
-                firstDate: DateTime(2026),
-                lastDate: today,
-              );
-              if (picked != null) setState(() => _date = DateTime.utc(picked.year, picked.month, picked.day));
-            },
-          ),
-          for (final MapEntry(key: k, value: f) in _fields.entries)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: TextFormField(
-                controller: _c[k],
-                decoration: InputDecoration(labelText: f.label),
-                keyboardType: TextInputType.numberWithOptions(decimal: f.decimal),
-                textInputAction: TextInputAction.next,
-                validator: (v) => _validate(f, v),
-              ),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.calendar_today),
+              title: Text(DateFormat('EEEE d MMMM yyyy').format(_date)),
+              subtitle: _date == today ? const Text('Today') : null,
+              trailing: const Icon(Icons.edit_calendar),
+              onTap: () async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: _date,
+                  firstDate: DateTime(2026),
+                  lastDate: today,
+                );
+                if (picked != null)
+                  setState(
+                    () => _date = DateTime.utc(
+                      picked.year,
+                      picked.month,
+                      picked.day,
+                    ),
+                  );
+              },
             ),
-          TextFormField(
-            controller: _c['notes'],
-            decoration: const InputDecoration(labelText: 'Notes (pain, acidity, bloating…)'),
-            maxLines: 3,
-          ),
-        ]),
+            for (final MapEntry(key: k, value: f) in _fields.entries)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: TextFormField(
+                  controller: _c[k],
+                  decoration: InputDecoration(labelText: f.label),
+                  keyboardType: TextInputType.numberWithOptions(
+                    decimal: f.decimal,
+                  ),
+                  textInputAction: TextInputAction.next,
+                  validator: (v) => _validate(f, v),
+                ),
+              ),
+            TextFormField(
+              controller: _c['notes'],
+              decoration: const InputDecoration(
+                labelText: 'Notes (pain, acidity, bloating…)',
+              ),
+              maxLines: 3,
+            ),
+          ],
+        ),
       ),
     );
   }
