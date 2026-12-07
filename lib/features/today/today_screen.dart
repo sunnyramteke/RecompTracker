@@ -19,6 +19,7 @@ import '../../ui/ui.dart';
 import '../exercise/exercise_guide.dart';
 import '../exercise/exercise_library_screen.dart';
 import '../habits/sleep_fields.dart';
+import '../habits/water_row.dart';
 import '../meals/meals_screen.dart';
 import '../progress/weekly_summary_card.dart';
 import 'smoking_card.dart';
@@ -165,16 +166,7 @@ class _Today extends ConsumerWidget {
             (r) => r.steps,
             1000,
           ),
-          _Counter(
-            key,
-            Icons.water_drop,
-            (v) => '$v of ${plan.dailyTargets.waterL} L water',
-            (db) => db.dailyLog.waterL,
-            (r) => r.waterL,
-            0.25,
-            subtitle:
-                '+${plan.dailyTargets.waterExtraPerTrainingHourL} L per training hour',
-          ),
+          WaterRow(plan, day, key, swaps: swapsOf(meals)),
         ]),
         _Section('Smoking', [SmokingCard(plan, day.week, today: date)]),
         _Section('Meals', [
@@ -288,16 +280,14 @@ class _Counter extends ConsumerWidget {
     this.label,
     this.column,
     this.read,
-    this.step, {
-    this.subtitle,
-  });
+    this.step,
+  );
   final String date;
   final IconData icon;
   final String Function(num value) label;
   final GeneratedColumn<Object> Function(AppDatabase db) column;
   final num? Function(DailyLogData row) read;
   final num step;
-  final String? subtitle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -311,7 +301,6 @@ class _Counter extends ConsumerWidget {
     return ListTile(
       leading: Icon(icon),
       title: Text(label(value)),
-      subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -493,7 +482,7 @@ class _Message extends StatelessWidget {
       EmptyState(icon: Icons.event, message: text);
 }
 
-/// Sleep + waking HR for today (SPEC §7); feeds the bad-day rule (§5.5).
+/// Waking HR for today (SPEC §7); with SleepFields' hours it feeds the bad-day rule (§5.5).
 class ReadinessCard extends ConsumerStatefulWidget {
   const ReadinessCard(this.date, {super.key, required this.light});
   final String date;
@@ -504,12 +493,11 @@ class ReadinessCard extends ConsumerStatefulWidget {
 }
 
 class _ReadinessState extends ConsumerState<ReadinessCard> {
-  final _sleep = TextEditingController(), _hr = TextEditingController();
+  final _hr = TextEditingController();
   bool _loaded = false;
 
   @override
   void dispose() {
-    _sleep.dispose();
     _hr.dispose();
     super.dispose();
   }
@@ -518,10 +506,7 @@ class _ReadinessState extends ConsumerState<ReadinessCard> {
       .read(databaseProvider)
       .upsertDaily(
         widget.date,
-        DailyLogCompanion(
-          sleepH: Value(double.tryParse(_sleep.text)),
-          wakingHr: Value(int.tryParse(_hr.text)),
-        ),
+        DailyLogCompanion(wakingHr: Value(int.tryParse(_hr.text))),
       );
 
   @override
@@ -533,7 +518,6 @@ class _ReadinessState extends ConsumerState<ReadinessCard> {
         .firstOrNull;
     if (!_loaded && ref.watch(recentLogsProvider).hasValue) {
       _loaded = true;
-      _sleep.text = row?.sleepH?.toString() ?? '';
       _hr.text = row?.wakingHr?.toString() ?? '';
     }
     return Card(
@@ -544,18 +528,6 @@ class _ReadinessState extends ConsumerState<ReadinessCard> {
           children: [
             Row(
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: _sleep,
-                    decoration: const InputDecoration(
-                      labelText: 'Sleep last night (h)',
-                    ),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
                 Expanded(
                   child: TextField(
                     controller: _hr,
