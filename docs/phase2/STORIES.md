@@ -59,7 +59,7 @@ Tasks
 - [x] go_router `StatefulShellRoute` with 5 branches; move existing screens under Train / Food / More as listed [08 Navigation]. _Player and run screen are full screen (root navigator)._
 - [x] Loading / empty / error states on every screen using `EmptyState` (closes the Phase 1 US-23 item). _Plan load/error, Today messages, missing workout. Progress has no empty state of its own._
 - [x] Semantics labels or tooltips on icon-only buttons; done/deload never shown by colour alone [08 Accessibility]. _Audited: already in place._
-- [x] Widget tests at `textScaler` 1.3 for Today and Player. _Recipe and Shopping: add as those screens land._
+- [x] Widget tests at `textScaler` 1.3 for Today and Player. _Recipe (all 28 recipes) and Shopping added with US-38 / US-41._
 - [X] User: phone test above (each tab opens, full-screen player/run, back returns to the same tab, 130% font).
 
 ---
@@ -198,8 +198,8 @@ Tasks
 **As** the user, **I want** quantities in teaspoons, pinches and sprigs, **so that** I can cook without a scale for small things.
 
 Tasks
-- [ ] `lib/engine/kitchen_units.dart` per the table [02 Kitchen units].
-- [ ] Unit tests: 5 ml oil → "1 tsp"; 0.5 g turmeric → "¼ tsp"; 0.3 g turmeric → "a pinch"; 0.1 bunch coriander → "a few sprigs"; salt and hing rules; grams rounded to 5 g above 20 g.
+- [x] `lib/engine/kitchen_units.dart` per the table [02 Kitchen units].
+- [x] Unit tests: 5 ml oil → "1 tsp"; 0.5 g turmeric → "¼ tsp"; 0.3 g turmeric → "a pinch"; 0.1 bunch coriander → "a few sprigs"; salt and hing rules; grams rounded to 5 g above 20 g. _Salt ≥ ¼ tsp shows "to taste (about X tsp)"; only powders, salt and hing say "a pinch"._
 
 ### US-38 Meal detail and recipe view
 **As** the user, **I want** each meal's dishes with ingredients and numbered steps, **so that** what I cook matches the plan's calories.
@@ -207,10 +207,10 @@ Tasks
 Phone test: Food → Lunch → macros and items; salad shows its prep note inline. Open chicken curry: scale to 3 servings → every quantity triples; tick ingredients and steps; the screen stays on. Close and reopen: ticks reset. "Find a video" opens YouTube search; in flight mode it's disabled with "Needs internet".
 
 Tasks
-- [ ] Meal detail screen (items, prep notes, swap, mark eaten) [02 A].
-- [ ] Recipe screen: servings 1–6, in-memory ticks, batch/quick notes, wakelock while open [02 B].
-- [ ] `engine/recipe_scale.dart` with the chicken-curry × 3 test.
-- [ ] Video button: `https://www.youtube.com/results?search_query=` + encoded `youtubeSearch`, `LaunchMode.externalApplication`; disabled offline via `connectivity_plus` [09 External links].
+- [x] Meal detail screen (items, prep notes, swap, mark eaten) [02 A].
+- [x] Recipe screen: servings 1–6, in-memory ticks, batch/quick notes, wakelock while open [02 B].
+- [x] `engine/recipe_scale.dart` with the chicken-curry × 3 test.
+- [x] Video button: `https://www.youtube.com/results?search_query=` + encoded `youtubeSearch`, `LaunchMode.externalApplication`; disabled offline via `connectivity_plus` [09 External links].
 
 ### US-39 Recipe list and Sunday batch cook
 **As** the user, **I want** a recipe list and a weekly batch-cook plan, **so that** Sunday prep covers the week.
