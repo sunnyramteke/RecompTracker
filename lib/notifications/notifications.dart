@@ -8,6 +8,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../app/providers.dart';
 import '../core/clock.dart';
+import '../data/database.dart';
 import '../engine/plan_clock.dart';
 import '../engine/reminders.dart';
 import '../plan/plan.dart';
@@ -37,6 +38,30 @@ AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
       AndroidFlutterLocalNotificationsPlugin
     >();
 
+const _standDone = 'stand_done';
+
+/// Stand reminder with a "Done" button that logs +300 steps (07 Steps). The
+/// action opens the app, so it is handled here in the foreground isolate.
+const _standDetails = NotificationDetails(
+  android: AndroidNotificationDetails(
+    'reminders',
+    'Reminders',
+    channelDescription: 'Plan reminders through the day',
+    actions: [
+      AndroidNotificationAction(_standDone, 'Done', showsUserInterface: true),
+    ],
+  ),
+);
+
+AppDatabase? _db; // set by the scheduler before the first notification
+
+/// Payload is the reminder's 'yyyy-MM-dd' date.
+void _onResponse(NotificationResponse r) {
+  if (r.actionId == _standDone && r.payload != null) {
+    _db?.addToDaily(r.payload!, _db!.dailyLog.steps, standDoneSteps);
+  }
+}
+
 Future<void> _init() async {
   if (_ready) return;
   tzdata.initializeTimeZones();
@@ -44,7 +69,13 @@ Future<void> _init() async {
     settings: const InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
     ),
+    onDidReceiveNotificationResponse: _onResponse,
   );
+  // The action launched the app from killed: the callback above does not fire.
+  final launch = await _plugin.getNotificationAppLaunchDetails();
+  if (launch?.didNotificationLaunchApp ?? false) {
+    _onResponse(launch!.notificationResponse!);
+  }
   await _android?.requestNotificationsPermission(); // Android 13+ asks once
   _ready = true;
 }
@@ -103,6 +134,7 @@ Future<void> _schedule(
       ? AndroidScheduleMode.exactAllowWhileIdle
       : AndroidScheduleMode.inexactAllowWhileIdle;
   final nights = (settings[kClassNights] ?? '').split(',').toSet();
+  final standSteps = settings[kStandSteps] != '0';
   await _plugin.cancelAll();
   final today = planDateOf(now);
   for (var i = 0; i < _daysAhead; i++) {
@@ -114,6 +146,7 @@ Future<void> _schedule(
       conditionsMet: conditions,
       disabled: disabled,
       classNights: nights,
+      waterHourly: settings[kWaterHourly] == '1',
     );
     for (final (j, r) in reminders.indexed) {
       final [h, m] = r.time.split(':').map(int.parse).toList();
@@ -122,9 +155,13 @@ Future<void> _schedule(
       await _plugin.zonedSchedule(
         id: i * 100 + j,
         scheduledDate: when,
-        notificationDetails: _details,
+        notificationDetails: standSteps && r.id.startsWith('stand_')
+            ? _standDetails
+            : _details,
         androidScheduleMode: mode,
         title: r.title,
+        body: r.body,
+        payload: dateKey(date),
       );
     }
   }
@@ -136,6 +173,7 @@ const _reminderKeys = {kConditions, kDisabled, kClassNights};
 /// Keep it alive by listening to it from the app shell.
 final reminderSchedulerProvider = FutureProvider<void>((ref) async {
   if (!notificationsSupported) return;
+  _db = ref.read(databaseProvider);
   final plan = await ref.watch(planProvider.future);
   ref.watch(todayProvider);
   ref.watch(

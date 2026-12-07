@@ -141,6 +141,8 @@ void main() {
     tester,
   ) async {
     await pumpAt(tester, '2026-12-21', true); // P1_FBA
+    await tester.ensureVisible(find.text('Start workout').first);
+    await tester.pump();
     await tester.tap(find.text('Start workout').first);
     await tester.pumpAndSettle();
     expect(find.textContaining('About '), findsOneWidget);
@@ -164,6 +166,8 @@ void main() {
     tester,
   ) async {
     await pumpAt(tester, '2026-12-21', true); // P1_FBA
+    await tester.ensureVisible(find.text('Start workout').first);
+    await tester.pump();
     await tester.tap(find.text('Start workout').first);
     await tester.pumpAndSettle();
     await beginSession(tester);
@@ -207,6 +211,8 @@ void main() {
     tester,
   ) async {
     await pumpAt(tester, '2026-12-21', true); // P1_FBA: goblet squat 3 × 8–10
+    await tester.ensureVisible(find.text('Start workout').first);
+    await tester.pump();
     await tester.tap(find.text('Start workout').first);
     await tester.pumpAndSettle();
     await beginSession(tester);
@@ -283,6 +289,8 @@ void main() {
       );
     });
     await pumpAt(tester, '2026-12-21', true);
+    await tester.ensureVisible(find.text('Start workout').first);
+    await tester.pump();
     await tester.tap(find.text('Start workout').first);
     await tester.pumpAndSettle();
     await beginSession(tester);
@@ -311,6 +319,8 @@ void main() {
     tester,
   ) async {
     await pumpAt(tester, '2026-12-21', true);
+    await tester.ensureVisible(find.text('Start workout').first);
+    await tester.pump();
     await tester.tap(find.text('Start workout').first);
     await tester.pumpAndSettle();
     await beginSession(tester);
@@ -375,6 +385,8 @@ void main() {
     tester,
   ) async {
     await pumpAt(tester, '2026-12-21', true); // P1_FBA
+    await tester.ensureVisible(find.text('Start workout').first);
+    await tester.pump();
     await tester.tap(find.text('Start workout').first);
     await tester.pumpAndSettle();
     await beginSession(tester);
@@ -405,6 +417,8 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await pumpAt(tester, '2026-12-21', true);
     expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Start workout').first);
+    await tester.pump();
     await tester.tap(find.text('Start workout').first);
     await tester.pumpAndSettle();
     await beginSession(tester);

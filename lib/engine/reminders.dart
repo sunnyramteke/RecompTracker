@@ -5,10 +5,11 @@ import 'supplements.dart';
 
 /// One notification on one day (SPEC §9). [time] is 'HH:mm' IST.
 class Reminder {
-  const Reminder(this.id, this.time, this.title);
+  const Reminder(this.id, this.time, this.title, [this.body]);
   final String id;
   final String time;
   final String title;
+  final String? body;
 
   @override
   String toString() => '$time $title';
@@ -49,6 +50,22 @@ const reminderLabels = {
 
 const reminderSettingPrefix = 'notif_';
 
+/// Settings under the reminder prefix, so the scheduler reschedules on change.
+const kStandSteps =
+    'notif_stand_steps'; // '0' hides the "Done" +300 steps action
+const kWaterHourly =
+    'notif_water_hourly'; // '1' turns hourly water reminders on
+
+/// Stand reminder "Done" logs this many steps as an estimate (07 Steps).
+const standDoneSteps = 300;
+
+/// Phone-in-bed nudges for the wind-down notification, one per day in turn (07 Sleep).
+const windDownTips = [
+  'Start an audiobook on a sleep timer instead of scrolling.',
+  'Switch the phone to grayscale for the evening.',
+  'Charge the phone across the room, not by the bed.',
+];
+
 /// The day's reminders, ordered by time. [times] holds Settings values keyed by
 /// `notif_<id>`; [classNights] holds weekday short names. Empty outside the plan.
 List<Reminder> remindersFor(
@@ -58,6 +75,7 @@ List<Reminder> remindersFor(
   Set<String> conditionsMet = const {},
   Set<String> disabled = const {},
   Set<String> classNights = const {},
+  bool waterHourly = false,
 }) {
   if (day.status != PlanStatus.active) return const [];
   String at(String id) =>
@@ -79,6 +97,7 @@ List<Reminder> remindersFor(
   ).parts.whereType<WorkoutPart>().map((w) => w.workout.name);
   final weekday = day.date.weekday <= DateTime.friday;
   final classNight = classNights.contains(day.weekday);
+  final tip = windDownTips[day.date.weekday % windDownTips.length];
 
   return [
     Reminder('wake', at('wake'), 'Water 300 ml + log weight and waking HR'),
@@ -97,6 +116,13 @@ List<Reminder> remindersFor(
           '${h.toString().padLeft(2, '0')}:00',
           'Stand and walk 3–5 min',
         ),
+    if (waterHourly)
+      for (var h = 9; h <= 19; h++)
+        Reminder(
+          'water_$h',
+          '${h.toString().padLeft(2, '0')}:30',
+          'Water: a glass',
+        ),
     Reminder('lunch', at('lunch'), plus('Lunch', 'shilajit', 'shilajit')),
     Reminder('walk_pm', at('walk_pm'), '10-minute walk'),
     Reminder('snack', at('snack'), 'Snack + tea'),
@@ -112,8 +138,9 @@ List<Reminder> remindersFor(
             'wind_down_class',
             at('wind_down_class'),
             'Wind down, phone away',
+            tip,
           )
-        : Reminder('wind_down', at('wind_down'), 'Wind down, phone away'),
+        : Reminder('wind_down', at('wind_down'), 'Wind down, phone away', tip),
     if (day.isCheckInDay)
       Reminder('checkin', at('checkin'), 'Check-in due today'),
   ]..sort((a, b) => a.time.compareTo(b.time));
