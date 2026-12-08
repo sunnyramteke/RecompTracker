@@ -16,8 +16,13 @@ String edited(void Function(Map<String, dynamic> json) edit) {
   return jsonEncode(json);
 }
 
-Matcher throwsPlanError(String fragment) => throwsA(isA<PlanException>()
-    .having((e) => e.errors.join('\n'), 'errors', contains(fragment)));
+Matcher throwsPlanError(String fragment) => throwsA(
+  isA<PlanException>().having(
+    (e) => e.errors.join('\n'),
+    'errors',
+    contains(fragment),
+  ),
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -33,8 +38,17 @@ void main() {
     });
 
     test('rejects other shapes', () {
-      for (final bad in [<int>[], [1, 2, 3], 'easy', true]) {
-        expect(() => Range.fromJson(bad), throwsFormatException, reason: '$bad');
+      for (final bad in [
+        <int>[],
+        [1, 2, 3],
+        'easy',
+        true,
+      ]) {
+        expect(
+          () => Range.fromJson(bad),
+          throwsFormatException,
+          reason: '$bad',
+        );
       }
     });
   });
@@ -48,30 +62,64 @@ void main() {
     test('exercise defaults and AMRAP/rpe', () {
       final p = parsePlan(fixture);
       final circuit = p.workouts['P1_UPPER_CIRCUIT']!.exercises;
-      expect((circuit[0].isAmrap, circuit[0].perSide, circuit[1].substitutes.length), (true, false, 0));
+      expect(
+        (circuit[0].isAmrap, circuit[0].perSide, circuit[1].substitutes.length),
+        (true, false, 0),
+      );
       expect(p.workouts['P1_FBA']!.exercises.first.rpeRange, const Range(7, 8));
     });
 
-    test('not JSON', () => expect(() => parsePlan('{'), throwsPlanError('Does not parse')));
+    test(
+      'not JSON',
+      () => expect(() => parsePlan('{'), throwsPlanError('Does not parse')),
+    );
 
-    test('missing required key', () => expect(
-        () => parsePlan(edited((j) => j.remove('workouts'))), throwsPlanError('Does not parse')));
+    test(
+      'missing required key',
+      () => expect(
+        () => parsePlan(edited((j) => j.remove('workouts'))),
+        throwsPlanError('Does not parse'),
+      ),
+    );
 
-    test('unknown workout id in schedule', () => expect(
-        () => parsePlan(edited((j) => j['schedule']['1']['Mon'] = 'P1_FBA|P1_FBZ')),
-        throwsPlanError('unknown token "P1_FBZ"')));
+    test(
+      'unknown workout id in schedule',
+      () => expect(
+        () => parsePlan(
+          edited((j) => j['schedule']['1']['Mon'] = 'P1_FBA|P1_FBZ'),
+        ),
+        throwsPlanError('unknown token "P1_FBZ"'),
+      ),
+    );
 
-    test('unknown food id in mealPlan', () => expect(
-        () => parsePlan(edited((j) => (j['mealPlan']['Tue']['bf'] as List).add('pizza'))),
-        throwsPlanError('unknown food "pizza"')));
+    test(
+      'unknown food id in mealPlan',
+      () => expect(
+        () => parsePlan(
+          edited((j) => (j['mealPlan']['Tue']['bf'] as List).add('pizza')),
+        ),
+        throwsPlanError('unknown food "pizza"'),
+      ),
+    );
 
-    test('mealPlanTotals off by more than 1', () => expect(
-        () => parsePlan(edited((j) => j['mealPlanTotals']['Wed']['kcal'] = 1925)),
-        throwsPlanError('mealPlanTotals[Wed].kcal')));
+    test(
+      'mealPlanTotals off by more than 1',
+      () => expect(
+        () =>
+            parsePlan(edited((j) => j['mealPlanTotals']['Wed']['kcal'] = 1925)),
+        throwsPlanError('mealPlanTotals[Wed].kcal'),
+      ),
+    );
 
-    test('nutrition targets must cover every week', () => expect(
-        () => parsePlan(edited((j) => (j['nutritionTargets'] as List).removeLast())),
-        throwsPlanError('nutritionTargets: no entry for week 31')));
+    test(
+      'nutrition targets must cover every week',
+      () => expect(
+        () => parsePlan(
+          edited((j) => (j['nutritionTargets'] as List).removeLast()),
+        ),
+        throwsPlanError('nutritionTargets: no entry for week 31'),
+      ),
+    );
   });
 
   group('loader', () {
@@ -90,7 +138,10 @@ void main() {
     });
 
     test('import rejects same or older version and leaves no file', () async {
-      await expectLater(importPlan(docs, fixture, 4), throwsPlanError('not newer than the current 4'));
+      await expectLater(
+        importPlan(docs, fixture, 4),
+        throwsPlanError('not newer than the current 4'),
+      );
       expect(File('${docs.path}/plan.json').existsSync(), isFalse);
     });
 
@@ -99,7 +150,10 @@ void main() {
         j['meta']['version'] = 5;
         j['schedule']['1']['Mon'] = 'P1_FBZ';
       });
-      await expectLater(importPlan(docs, bad, 4), throwsPlanError('unknown token "P1_FBZ"'));
+      await expectLater(
+        importPlan(docs, bad, 4),
+        throwsPlanError('unknown token "P1_FBZ"'),
+      );
     });
 
     test('import saves a newer valid plan, which then loads', () async {

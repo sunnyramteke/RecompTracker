@@ -12,9 +12,18 @@ class PlanException implements Exception {
 
 /// Schedule tokens that are not workout ids (SPEC §4.3).
 const scheduleKeywords = {
-  'P3', 'WALK30', 'MOBILITY', 'RUNWALK', 'CORE', 'INTERVALS',
-  'TEMPO_OR_INTERVALS', 'LONG_RUN_OR_SPORT', 'SPORT_EASY', 'SPORT_OR_SWIM',
-  'REST', 'YOGA',
+  'P3',
+  'WALK30',
+  'MOBILITY',
+  'RUNWALK',
+  'CORE',
+  'INTERVALS',
+  'TEMPO_OR_INTERVALS',
+  'LONG_RUN_OR_SPORT',
+  'SPORT_EASY',
+  'SPORT_OR_SWIM',
+  'REST',
+  'YOGA',
 };
 
 /// Parses and validates plan JSON text. Throws [PlanException] on any problem.
@@ -48,7 +57,8 @@ List<String> validatePlan(Plan plan) {
         continue;
       }
       for (final token in value.split(RegExp(r'[+|]'))) {
-        if (!scheduleKeywords.contains(token) && !plan.workouts.containsKey(token)) {
+        if (!scheduleKeywords.contains(token) &&
+            !plan.workouts.containsKey(token)) {
           errors.add('schedule[${phase.id}][$day]: unknown token "$token"');
         }
       }
@@ -71,11 +81,16 @@ List<String> validatePlan(Plan plan) {
     }
     final expected = plan.mealPlanTotals[day];
     if (expected == null) continue;
-    final foods = slots.values.expand((ids) => ids).map((id) => plan.foods[id]).nonNulls;
+    final foods = slots.values
+        .expand((ids) => ids)
+        .map((id) => plan.foods[id])
+        .nonNulls;
     void check(String name, double exp, double Function(Food) f) {
       final got = foods.fold(0.0, (s, food) => s + f(food));
       if ((got - exp).abs() > 1) {
-        errors.add('mealPlanTotals[$day].$name: JSON $exp, recomputed ${got.toStringAsFixed(1)}');
+        errors.add(
+          'mealPlanTotals[$day].$name: JSON $exp, recomputed ${got.toStringAsFixed(1)}',
+        );
       }
     }
 
@@ -86,7 +101,10 @@ List<String> validatePlan(Plan plan) {
     check('fibreG', expected.fibreG, (f) => f.fibreG);
   }
 
-  final lastWeek = plan.phases.fold(0, (m, p) => p.weeks.max > m ? p.weeks.max.toInt() : m);
+  final lastWeek = plan.phases.fold(
+    0,
+    (m, p) => p.weeks.max > m ? p.weeks.max.toInt() : m,
+  );
   for (var week = 1; week <= lastWeek; week++) {
     if (!plan.nutritionTargets.any((t) => t.weeks.contains(week))) {
       errors.add('nutritionTargets: no entry for week $week');
@@ -103,7 +121,9 @@ List<String> validatePlan(Plan plan) {
 Plan parseImport(String text, int currentVersion) {
   final plan = parsePlan(text);
   if (plan.meta.version <= currentVersion) {
-    throw PlanException(['meta.version ${plan.meta.version} is not newer than the current $currentVersion']);
+    throw PlanException([
+      'meta.version ${plan.meta.version} is not newer than the current $currentVersion',
+    ]);
   }
   return plan;
 }

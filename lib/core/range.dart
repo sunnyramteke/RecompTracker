@@ -39,5 +39,6 @@ class Range {
   @override
   String toString() => isSingle ? _fmt(min) : '${_fmt(min)}–${_fmt(max)}';
 
-  static String _fmt(num n) => n == n.roundToDouble() ? n.round().toString() : '$n';
+  static String _fmt(num n) =>
+      n == n.roundToDouble() ? n.round().toString() : '$n';
 }

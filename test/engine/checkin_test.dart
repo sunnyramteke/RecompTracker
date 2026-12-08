@@ -42,7 +42,10 @@ void main() {
 
   test('windowMean needs 10 readings in 14 days', () {
     final end = DateTime.utc(2026, 12, 20);
-    final w = {for (var i = 0; i < 10; i++) isoDate(end.subtract(Duration(days: i))): 65.0 + i};
+    final w = {
+      for (var i = 0; i < 10; i++)
+        isoDate(end.subtract(Duration(days: i))): 65.0 + i,
+    };
     expect(windowMean(w, end), 69.5);
     w.remove(isoDate(end));
     expect(windowMean(w, end), isNull);
@@ -51,21 +54,35 @@ void main() {
   test('advice flags: HR +5 and two lifts dropping', () {
     SetPoint s(String d, String ex, double w) => SetPoint(d, ex, w, 5, null);
     final sets = [
-      for (final ex in ['squat', 'deadlift']) ...[s('1', ex, 100), s('2', ex, 95), s('3', ex, 90)],
+      for (final ex in ['squat', 'deadlift']) ...[
+        s('1', ex, 100),
+        s('2', ex, 95),
+        s('3', ex, 90),
+      ],
     ];
     expect(adviceFlags(sets, hrNow: 70, hrPrev: 65), hasLength(2));
     expect(adviceFlags(sets.take(3), hrNow: 70, hrPrev: 66), isEmpty);
   });
 
   test('top set and e1RM', () {
-    final sets = [const SetPoint('1', 'squat', 60, 8, 7), const SetPoint('1', 'squat', 70, 5, 8)];
+    final sets = [
+      const SetPoint('1', 'squat', 60, 8, 7),
+      const SetPoint('1', 'squat', 70, 5, 8),
+    ];
     expect(topSet(sets, 'squat'), '70×5@8');
     expect(topSet(sets, 'bb_bench'), isNull);
-    expect(e1rmSeries(sets, 'squat').single.value, closeTo(70 * (1 + 5 / 30), 1e-9));
+    expect(
+      e1rmSeries(sets, 'squat').single.value,
+      closeTo(70 * (1 + 5 / 30), 1e-9),
+    );
   });
 
   test('PHOTO_SUMMARY parse', () {
-    expect(parsePhotoSummary('PHOTO_SUMMARY | 20 | 24 | mild | slight | core')!.bfHigh, 24);
+    expect(
+      parsePhotoSummary('PHOTO_SUMMARY | 20 | 24 | mild | slight | core')!
+          .bfHigh,
+      24,
+    );
     expect(parsePhotoSummary('PHOTO_SUMMARY | 20'), isNull);
   });
 
@@ -73,7 +90,8 @@ void main() {
     final plan = parsePlan(File('test/fixtures/plan.json').readAsStringSync());
     final m = nextMilestone(plan.milestones, 5)!;
     expect(m['week'], 12);
-    MilestoneStatus st(List<MilestoneRow> r, String label) => r.firstWhere((x) => x.label == label).status;
+    MilestoneStatus st(List<MilestoneRow> r, String label) =>
+        r.firstWhere((x) => x.label == label).status;
     var rows = milestoneRows(m, weightKg: 62.5, waistCm: 100, pullups: 3);
     expect(st(rows, 'Weight kg'), MilestoneStatus.met);
     expect(st(rows, 'Waist cm (max)'), MilestoneStatus.behind);
@@ -85,23 +103,30 @@ void main() {
   });
 
   test('report has the SPEC §8 lines', () {
-    final text = buildReport(const ReportData(
-      week: 2,
-      phase: 0,
-      date: '2026-12-20',
-      wNow: 65,
-      wPrev: 66,
-      circumference: {'Waist': 89, 'Hip': null},
-      rule: '4',
-      suggestion: 'No change (on track)',
-      decision: 'skipped',
-      photoLine: 'PHOTO_SUMMARY | 1 | 2 | a | b | c',
-    ));
+    final text = buildReport(
+      const ReportData(
+        week: 2,
+        phase: 0,
+        date: '2026-12-20',
+        wNow: 65,
+        wPrev: 66,
+        circumference: {'Waist': 89, 'Hip': null},
+        rule: '4',
+        suggestion: 'No change (on track)',
+        decision: 'skipped',
+        photoLine: 'PHOTO_SUMMARY | 1 | 2 | a | b | c',
+      ),
+    );
     final lines = text.split('\n');
     expect(lines.first, 'CHECK-IN — Week 2, Phase 0 (2026-12-20)');
     expect(lines[1], 'Weight: 14-day avg 65.00 kg (prev 66.00, change -1.00)');
     expect(lines[2], 'Waist 89.0 | Hip — cm | Scale BF —%');
-    expect(lines.where((l) => l.startsWith('Rule fired: 4 → No change (on track) (skipped)')), hasLength(1));
+    expect(
+      lines.where(
+        (l) => l.startsWith('Rule fired: 4 → No change (on track) (skipped)'),
+      ),
+      hasLength(1),
+    );
     expect(lines.last, startsWith('PHOTO_SUMMARY'));
   });
 }

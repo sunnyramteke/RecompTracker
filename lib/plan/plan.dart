@@ -76,7 +76,8 @@ abstract class Workout with _$Workout {
     int? restBetweenRoundsSec,
     required List<Exercise> exercises,
   }) = _Workout;
-  factory Workout.fromJson(Map<String, dynamic> json) => _$WorkoutFromJson(json);
+  factory Workout.fromJson(Map<String, dynamic> json) =>
+      _$WorkoutFromJson(json);
 }
 
 @freezed
@@ -95,7 +96,8 @@ abstract class Exercise with _$Exercise {
     @Default('') String cue,
     @Default([]) List<String> substitutes,
   }) = _Exercise;
-  factory Exercise.fromJson(Map<String, dynamic> json) => _$ExerciseFromJson(json);
+  factory Exercise.fromJson(Map<String, dynamic> json) =>
+      _$ExerciseFromJson(json);
 
   bool get isAmrap => repMax == null;
   Range? get rpeRange => rpe == null ? null : Range.fromJson(rpe!);
@@ -115,7 +117,8 @@ abstract class Running with _$Running {
     required Map<String, String> phase3,
     @Default([]) List<RunTest> tests,
   }) = _Running;
-  factory Running.fromJson(Map<String, dynamic> json) => _$RunningFromJson(json);
+  factory Running.fromJson(Map<String, dynamic> json) =>
+      _$RunningFromJson(json);
 }
 
 @freezed
@@ -126,13 +129,15 @@ abstract class RunBlock with _$RunBlock {
     int? totalMin,
     Range? min,
   }) = _RunBlock;
-  factory RunBlock.fromJson(Map<String, dynamic> json) => _$RunBlockFromJson(json);
+  factory RunBlock.fromJson(Map<String, dynamic> json) =>
+      _$RunBlockFromJson(json);
 }
 
 @freezed
 abstract class RunTest with _$RunTest {
   const factory RunTest({required int week, required String target}) = _RunTest;
-  factory RunTest.fromJson(Map<String, dynamic> json) => _$RunTestFromJson(json);
+  factory RunTest.fromJson(Map<String, dynamic> json) =>
+      _$RunTestFromJson(json);
 }
 
 @freezed
@@ -154,8 +159,10 @@ abstract class NutritionTarget with _$NutritionTarget {
 /// is maintenance, week 15 is not).
 @freezed
 abstract class MaintenanceWeeks with _$MaintenanceWeeks {
-  const factory MaintenanceWeeks({required List<int> weeks, required int kcal}) =
-      _MaintenanceWeeks;
+  const factory MaintenanceWeeks({
+    required List<int> weeks,
+    required int kcal,
+  }) = _MaintenanceWeeks;
   factory MaintenanceWeeks.fromJson(Map<String, dynamic> json) =>
       _$MaintenanceWeeksFromJson(json);
 }
@@ -175,14 +182,17 @@ abstract class DailyTargets with _$DailyTargets {
 
 @freezed
 abstract class StepTarget with _$StepTarget {
-  const factory StepTarget({required Range weeks, required int steps}) = _StepTarget;
-  factory StepTarget.fromJson(Map<String, dynamic> json) => _$StepTargetFromJson(json);
+  const factory StepTarget({required Range weeks, required int steps}) =
+      _StepTarget;
+  factory StepTarget.fromJson(Map<String, dynamic> json) =>
+      _$StepTargetFromJson(json);
 }
 
 @freezed
 abstract class MealSlot with _$MealSlot {
   const factory MealSlot({required String time}) = _MealSlot;
-  factory MealSlot.fromJson(Map<String, dynamic> json) => _$MealSlotFromJson(json);
+  factory MealSlot.fromJson(Map<String, dynamic> json) =>
+      _$MealSlotFromJson(json);
 }
 
 @freezed
@@ -235,7 +245,8 @@ abstract class Smoking with _$Smoking {
     required String quitDate,
     required String quitline,
   }) = _Smoking;
-  factory Smoking.fromJson(Map<String, dynamic> json) => _$SmokingFromJson(json);
+  factory Smoking.fromJson(Map<String, dynamic> json) =>
+      _$SmokingFromJson(json);
 }
 
 @freezed
@@ -244,7 +255,8 @@ abstract class Tracking with _$Tracking {
     required int checkInEveryDays,
     required PhotoAnalysis photoAnalysis,
   }) = _Tracking;
-  factory Tracking.fromJson(Map<String, dynamic> json) => _$TrackingFromJson(json);
+  factory Tracking.fromJson(Map<String, dynamic> json) =>
+      _$TrackingFromJson(json);
 }
 
 @freezed

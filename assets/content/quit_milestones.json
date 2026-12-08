@@ -1,0 +1,14 @@
+{
+  "source": "World Health Organization, \"Tobacco: Health benefits of smoking cessation\" (Questions and answers), https://www.who.int/news-room/questions-and-answers/item/tobacco-health-benefits-of-smoking-cessation",
+  "note": "General population averages from the WHO page above, reworded with 'starts to' / 'begins to'. Not medical advice; individual timelines vary. Review before merge (STORIES Decision 4).",
+  "milestones": [
+    { "afterMinutes": 20, "label": "20 minutes", "text": "Heart rate and blood pressure start to drop." },
+    { "afterMinutes": 720, "label": "12 hours", "text": "Carbon monoxide in the blood begins to fall back to normal." },
+    { "afterMinutes": 20160, "label": "2 to 12 weeks", "text": "Circulation starts to improve and lung function begins to increase." },
+    { "afterMinutes": 43200, "label": "1 to 9 months", "text": "Coughing and shortness of breath begin to ease." },
+    { "afterMinutes": 525600, "label": "1 year", "text": "Risk of coronary heart disease falls to about half that of a smoker." },
+    { "afterMinutes": 2628000, "label": "5 to 15 years", "text": "Stroke risk begins to approach that of a non-smoker." },
+    { "afterMinutes": 5256000, "label": "10 years", "text": "Risk of lung cancer falls to about half that of a smoker." },
+    { "afterMinutes": 7884000, "label": "15 years", "text": "Risk of coronary heart disease is close to that of a non-smoker." }
+  ]
+}

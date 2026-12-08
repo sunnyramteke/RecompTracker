@@ -1,0 +1,53 @@
+# Weeks 1-2 (2 wk)
+## Buy now
+ | eggs Eggs 40 pc 1 x 12 pc + 1 x 30 pc
+ | grains Besan (gram flour) 60 g 1 x 500 g
+ | grains Jowar flour 300 g 1 x 500 g
+ | grains Poha (medium/thick) 120 g 1 x 500 g
+ | grains Rice (sona masoori / kolam) 580 g 1 x 1 kg
+ | grains Rolled oats 200 g 1 x 500 g
+ | grains Whole wheat atta 720 g 1 x 1 kg
+ | nuts Dates 6 pc 1 x 20 pc
+ | nuts Makhana (fox nuts) 50 g 1 x 100 g
+ | nuts Raw peanuts 20 g 1 x 250 g
+ | oils Cooking oil (groundnut / mustard / rice bran) 294 ml 1 x 500 ml
+ | oils Ghee 15 g 1 x 200 g
+ | pantry Kokum 8 pc 1 x 50 pc
+ | pantry Sugar 74 g 1 x 500 g
+ | pantry Tamarind 12 g 1 x 100 g
+ | pantry Tea leaves 56 g 1 x 250 g
+ | produce Carrot 700 g 750 g loose
+ | produce Garlic 90 g 100 g loose
+ | produce Ginger 60 g 100 g loose
+ | produce Grated coconut (fresh or desiccated) 20 g 1 x 100 g
+ | produce Green chillies 12 g 50 g loose
+ | produce Green peas (frozen ok) 40 g 1 x 200 g
+ | produce Lemon 9 pc 9 pc loose
+ | produce Onion 2.44 kg 2.50 kg loose
+ | produce Sweet potato 300 g 500 g loose
+ | pulses Moong dal (yellow split) 120 g 1 x 500 g
+ | pulses Rajma (or kabuli chana) 80 g 1 x 500 g
+ | pulses Roasted chana 80 g 1 x 200 g
+ | pulses Soya chunks 60 g 1 x 200 g
+ | pulses Toor dal 360 g 1 x 500 g
+ | pulses Whole green moong 80 g 1 x 500 g
+ | supplements Whey protein 360 g 1 x 1 kg
+## Fresh top-ups
+ | bakery Whole wheat bread every 1 wk: 2 slice -> 1 x 20 slice  <-- low use: consider swapping
+ | dairy_fresh Curd (dahi) every 1 wk: 610 g -> 2 x 400 g
+ | dairy_fresh Hung curd / Greek yoghurt every 1 wk: 500 g -> 1 x 100 g + 1 x 400 g
+ | dairy_fresh Idli/dosa batter every 1 wk: 215 g -> 1 x 500 g
+ | dairy_fresh Paneer every 1 wk: 75 g -> 1 x 200 g  <-- low use: consider swapping
+ | dairy_fresh Tofu (firm) every 1 wk: 100 g -> 1 x 200 g
+ | dairy_fresh Toned milk every 1 wk: 1.70 L -> 2 x 1 L
+ | fruit Seasonal fruit (guava, orange, papaya, apple) every 1 wk: 900 g -> 1 kg loose
+ | meat_fish Boneless chicken breast every 1 wk: 720 g -> 750 g loose
+ | meat_fish Fish fillet/steaks (surmai, rohu, bangda) every 1 wk: 300 g -> 300 g loose
+ | produce Capsicum every 1 wk: 50 g -> 100 g loose
+ | produce Coriander leaves every 1 wk: 2 bunch -> 2 x 1 bunch
+ | produce Cucumber every 1 wk: 760 g -> 1 kg loose
+ | produce Curry leaves every 1 wk: 1 bunch -> 1 x 1 bunch
+ | produce Seasonal sabzi vegetables (bhindi, gobi, beans, palak, methi, lauki, capsicum) every 1 wk: 1.67 kg -> 1.75 kg loose
+ | produce Tomato every 1 wk: 1.47 kg -> 1.50 kg loose
+## Spices / pantry check
+Chaat masala (3 g), Coriander powder (14 g), Cumin seeds (15 g), Garam masala / goda masala (12 g), Hing (asafoetida) (2 g), Mustard seeds (23 g), Red chilli powder (30 g), Salt (121 g), Sambar powder (16 g), Tandoori masala (6 g), Turmeric powder (20 g)

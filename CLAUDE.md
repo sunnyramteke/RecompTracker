@@ -7,6 +7,10 @@ Personal Flutter app that runs a 12-month body recomposition plan: today's worko
 - `docs/SPEC.md` — the app specification. Build to it; section numbers are referenced below.
 - `assets/plan/plan.json` — the plan as data. Source of truth for all plan content in code.
 - `docs/plan/recomp_plan.md` — the human-readable plan (reasoning, cues, wording). Reference only; never parse it.
+- `docs/phase2/00_INDEX.md` — Phase 2 feature specs; build in the order listed there.
+- `docs/phase2/STORIES.md` — Phase 2 stories and tasks (US-24 onward); tick tasks as they land.
+- `assets/content/*.json` — exercise library and recipes; never edit them to make code pass.
+- `docs/phase2/reference/shopping_reference.py` — generate shopping-list test fixtures from it.
 
 ## Rules
 
@@ -17,6 +21,8 @@ Personal Flutter app that runs a 12-month body recomposition plan: today's worko
 - The app suggests changes; it never applies plan adjustments without the user accepting them.
 - No photos are stored, only the `PHOTO_SUMMARY` line.
 - Units: kg, cm, kcal, g, L. No unit conversion in v1.
+- Always tick completed tasks in `docs/phase2/STORIES.md` (`- [x]`) as soon as they land, in the same turn.
+
 
 ## Stack
 
@@ -30,4 +36,7 @@ Flutter (stable), Riverpod with codegen, Drift, freezed + json_serializable, go_
 
 ## Current milestone
 
-M5 (SPEC §12):  done.
+Phase 1 (M1–M5, SPEC §12): complete (2026-12-07).
+Phase 2: US-24–48 built; awaiting phone tests (US-32–36, US-43, US-48) and your review of the quit-milestone text (US-46).
+
+

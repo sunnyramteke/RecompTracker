@@ -18,11 +18,10 @@ List<Supplement> supplementsDue(
   int week, {
   Set<String> conditionsMet = const {},
   Set<String> disabled = const {},
-}) =>
-    plan.supplements.where((s) {
-      if (disabled.contains(s.id)) return false;
-      if (s.startWeek != null && week < s.startWeek!) return false;
-      if (s.condition != null && !conditionsMet.contains(s.id)) return false;
-      if (s.id == 'ashwagandha') return ashwagandhaOn(week, s.startWeek ?? 1);
-      return true;
-    }).toList();
+}) => plan.supplements.where((s) {
+  if (disabled.contains(s.id)) return false;
+  if (s.startWeek != null && week < s.startWeek!) return false;
+  if (s.condition != null && !conditionsMet.contains(s.id)) return false;
+  if (s.id == 'ashwagandha') return ashwagandhaOn(week, s.startWeek ?? 1);
+  return true;
+}).toList();
