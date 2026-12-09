@@ -18,7 +18,7 @@ class CigaretteDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.accents.habits;
+    final color = AppColors.of(context).habits;
     return Wrap(
       spacing: 2,
       children: [

@@ -60,7 +60,7 @@ class SleepFields extends ConsumerWidget {
     return Card(
       margin: const EdgeInsets.only(top: 8),
       child: ListTile(
-        leading: Icon(Icons.bedtime, color: context.accents.habits),
+        leading: Icon(Icons.bedtime, color: AppColors.of(context).habits),
         title: Text(
           saved
               ? 'Slept ${sleepHours(bed, wake).toStringAsFixed(1)} h'

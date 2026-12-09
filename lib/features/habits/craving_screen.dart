@@ -64,7 +64,7 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
     final now = ref.read(clockProvider).now();
     final left = _end.difference(now).inSeconds;
     final text = Theme.of(context).textTheme;
-    final accent = context.accents.habits;
+    final accent = AppColors.of(context).habits;
 
     if (left <= 0) {
       _tick.cancel();

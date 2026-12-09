@@ -242,6 +242,12 @@ class SettingsScreen extends ConsumerWidget {
                 'domain under the Unlicense.',
               ),
             ),
+            ListTile(
+              leading: const Icon(Icons.description_outlined),
+              title: const Text('Licences'),
+              subtitle: const Text('Includes Manrope (SIL OFL)'),
+              onTap: () => showLicensePage(context: context),
+            ),
             if (kDebugMode) ...[
               ListTile(title: Text('Debug', style: header)),
               ref
