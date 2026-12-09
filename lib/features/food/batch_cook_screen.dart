@@ -42,9 +42,9 @@ class BatchCookScreen extends ConsumerWidget {
     final start = plan.startDate.add(Duration(days: (week - 1) * 7));
     final end = start.add(const Duration(days: 6));
     final items = batchCook(plan, r, week);
-    final accent = context.accents.food;
     return ListView(
-      padding: const EdgeInsets.all(AppSpace.screen),
+      padding: EdgeInsets.fromLTRB(AppSpace.screen, AppSpace.screen,
+          AppSpace.screen, AppSpace.screen + pillClearance(context)),
       children: [
         Text(
           'Batch cook for ${_dayMonth.format(start)} – ${_dayMonth.format(end)}',
@@ -59,14 +59,21 @@ class BatchCookScreen extends ConsumerWidget {
           ),
         for (final b in items)
           AppCard(
-            accent: accent,
             onTap: () => context.push('/food/recipe/${b.recipe.id}'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '${b.recipe.name} × ${b.servings}',
-                  style: Theme.of(context).textTheme.titleMedium,
+                Row(
+                  children: [
+                    const CategorySwatch(SwatchCategory.food),
+                    const SizedBox(width: AppSpace.s),
+                    Expanded(
+                      child: Text(
+                        '${b.recipe.name} × ${b.servings}',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                  ],
                 ),
                 Text(
                   [

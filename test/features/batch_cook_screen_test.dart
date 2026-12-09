@@ -46,7 +46,7 @@ void main() {
           contentProvider.overrideWith((ref) async => content),
         ],
         child: MaterialApp.router(
-          theme: ThemeData(extensions: const [AppAccents.light]),
+          theme: buildTheme(Brightness.light),
           routerConfig: router,
         ),
       ),

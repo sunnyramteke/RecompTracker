@@ -98,7 +98,7 @@ class _RecipeState extends ConsumerState<_Recipe> {
       _servings,
     );
     final text = Theme.of(context).textTheme;
-    final food = context.accents.food;
+    final food = AppColors.of(context).foodText;
     final online = ref.watch(onlineProvider).value ?? true;
 
     Widget header(String s) => Padding(
@@ -106,7 +106,6 @@ class _RecipeState extends ConsumerState<_Recipe> {
       child: Text(s, style: text.titleSmall?.copyWith(color: food)),
     );
     Widget note(IconData icon, String label, String body) => AppCard(
-      accent: food,
       child: Text.rich(
         TextSpan(
           children: [
@@ -139,7 +138,8 @@ class _RecipeState extends ConsumerState<_Recipe> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpace.screen),
+        padding: EdgeInsets.fromLTRB(AppSpace.screen, AppSpace.screen,
+            AppSpace.screen, AppSpace.screen + pillClearance(context)),
         children: [
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -193,9 +193,9 @@ class _RecipeState extends ConsumerState<_Recipe> {
           ],
           if (r.youtubeSearch != null) ...[
             const SizedBox(height: AppSpace.l),
-            FilledButton.icon(
-              icon: Icon(online ? Icons.play_arrow : Icons.wifi_off),
-              label: Text(online ? 'Find a video' : 'Needs internet'),
+            AppButton(
+              icon: online ? Icons.play_arrow : Icons.wifi_off,
+              label: online ? 'Find a video' : 'Needs internet',
               onPressed: online
                   ? () => launchUrl(
                       videoSearchUri(r.youtubeSearch!),

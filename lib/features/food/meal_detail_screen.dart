@@ -65,7 +65,8 @@ class _MealDetail extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpace.screen),
+      padding: EdgeInsets.fromLTRB(AppSpace.screen, AppSpace.screen,
+          AppSpace.screen, AppSpace.screen + pillClearance(context)),
       children: [
         Row(
           children: [
@@ -97,9 +98,10 @@ class _MealDetail extends ConsumerWidget {
           runSpacing: AppSpace.s,
           alignment: WrapAlignment.spaceBetween,
           children: [
-            OutlinedButton.icon(
-              icon: const Icon(Icons.swap_horiz),
-              label: const Text('Swap an item'),
+            AppButton(
+              icon: Icons.swap_horiz,
+              variant: AppButtonVariant.secondary,
+              label: 'Swap an item',
               onPressed: () async {
                 final ids = await showDialog<List<String>>(
                   context: context,
@@ -110,9 +112,9 @@ class _MealDetail extends ConsumerWidget {
                 }
               },
             ),
-            FilledButton.icon(
-              icon: Icon(eaten ? Icons.check_circle : Icons.check),
-              label: Text(eaten ? 'Eaten' : 'Mark eaten'),
+            AppButton(
+              icon: eaten ? Icons.check_circle : Icons.check,
+              label: eaten ? 'Eaten' : 'Mark eaten',
               onPressed: () => saveMeal(ref, plan, day, slotId, eaten: !eaten),
             ),
           ],

@@ -13,7 +13,7 @@ import 'package:recomp_tracker/features/food/recipe_list_screen.dart';
 import 'package:recomp_tracker/features/meals/meals_screen.dart';
 import 'package:recomp_tracker/plan/plan.dart';
 import 'package:recomp_tracker/plan/plan_parser.dart';
-import 'package:recomp_tracker/ui/theme/app_theme.dart';
+import 'package:recomp_tracker/ui/ui.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +24,13 @@ void main() {
     content = await loadContent(rootBundle);
   });
 
-  Future<void> pump(WidgetTester tester, Widget screen, String iso) async {
+  Future<void> pump(
+    WidgetTester tester,
+    Widget screen,
+    String iso, {
+    Brightness b = Brightness.light,
+    double scale = 1,
+  }) async {
     tester.view.devicePixelRatio = 1; // tall view: ListView builds every row
     tester.view.physicalSize = const Size(800, 4000);
     addTearDown(tester.view.reset);
@@ -47,7 +53,12 @@ void main() {
           contentProvider.overrideWith((ref) async => content),
         ],
         child: MaterialApp.router(
-          theme: ThemeData(extensions: const [AppAccents.light]),
+          theme: buildTheme(b),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
           routerConfig: router,
         ),
       ),
@@ -70,10 +81,10 @@ void main() {
       greaterThan(other),
     );
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Breakfast'));
+    await tester.tap(find.widgetWithText(SelectChip, 'Breakfast'));
     await tester.pumpAndSettle();
     expect(find.text('Dal tadka'), findsNothing);
-    await tester.tap(find.widgetWithText(FilterChip, 'Lunch'));
+    await tester.tap(find.widgetWithText(SelectChip, 'Lunch'));
     await tester.pumpAndSettle();
     expect(find.text('Dal tadka'), findsOneWidget);
 
@@ -97,4 +108,19 @@ void main() {
     final dal = content.recipes.recipes['dal_tadka']!.timeMin;
     expect(find.textContaining('⏱ $dal min'), findsWidgets);
   });
+
+  for (final b in Brightness.values) {
+    testWidgets('golden food ${b.name} at 130% text', (tester) async {
+      tester.view.physicalSize = const Size(360, 780);
+      await pump(tester, const RecipeListScreen(), '2026-12-09',
+          b: b, scale: 1.3);
+      tester.view.physicalSize = const Size(360, 780);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/food_${b.name}.png'),
+      );
+    });
+  }
 }

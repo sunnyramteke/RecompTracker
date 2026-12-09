@@ -12,6 +12,7 @@ import '../../data/database.dart';
 import '../../engine/nutrition.dart';
 import '../../engine/plan_clock.dart';
 import '../../plan/plan.dart';
+import '../../ui/ui.dart';
 
 /// Logged swaps for a day: slot → food ids (SPEC §6 `swapped_food_ids`).
 Map<String, List<String>> swapsOf(List<MealLogData> rows) => {
@@ -305,7 +306,7 @@ class _Meals extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
 
     return ListView(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.fromLTRB(12, 12, 12, 12 + pillClearance(context)),
       children: [
         Card(
           child: Padding(
