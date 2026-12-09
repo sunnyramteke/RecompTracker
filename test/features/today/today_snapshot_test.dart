@@ -43,4 +43,36 @@ void main() {
     );
     await db.close();
   });
+
+  test('cold load with 90 days of logs is well under 500 ms', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    final start = parseDate('2026-09-22');
+    for (var d = 0; d < 90; d++) {
+      final date = dateKey(start.add(Duration(days: d)));
+      await db.upsertDaily(
+        date,
+        DailyLogCompanion(steps: Value(5000 + d), waterL: const Value(2.5)),
+      );
+      await db.putMeal(
+        date,
+        'lunch',
+        const MealLogCompanion(eaten: Value(true)),
+      );
+      await db.markTimeline(date, 'walk:14:00', TimelineMark.done);
+    }
+    final sw = Stopwatch()..start();
+    await loadTodaySnapshot(
+      db,
+      plan,
+      DateTime.parse('2026-12-21T12:00:00+05:30'),
+    );
+    sw.stop();
+    // Headless JIT proxy for the on-device profile-build check (US-57).
+    expect(sw.elapsedMilliseconds, lessThan(500));
+    // ignore: avoid_print
+    print(
+      'loadTodaySnapshot with 90 days of logs: ${sw.elapsedMilliseconds} ms',
+    );
+    await db.close();
+  });
 }

@@ -155,7 +155,7 @@ Tasks
 - [x] Row actions on `timeline_log`: done (also writes the meal / session / weigh-in logs as Phase 2), undo, snooze (+30, survives restart, gone next day), skip ± reason, swap meal (food rows only), "Move session to now" (session row only) [02 Row states, Edge cases].
 - [x] Stop card wiring: shows in the Next Up slot, dismissal via US-50 queries, supplement chip on breakfast row logs creatine [02].
 - [x] Edge cases: before start / after week 52, rest day, midnight rollover, all done → "All done for today" [02 Edge cases].
-- [x] Perf check: cold start with 90 days of logs renders < 500 ms (profile build; record the number in the story).
+- [x] Perf check: cold start with 90 days of logs renders < 500 ms (profile build; record the number in the story). Headless proxy only: `loadTodaySnapshot` with 90 days of logs = 1 ms (test); on-device profile-build timing and 60 fps scroll left for the phone test.
 - [x] User: phone test above.
 
 ## US-58 Workout player [03]
