@@ -329,10 +329,10 @@ Tasks
 Phone test: none (engine).
 
 Tasks
-- [ ] `MetricTileModel` per the 06 JSON for weight, waist, strength (Epley e1RM ≤ 10 reps, main lift trained most recently), cigarettes (smoke-free days from week 10), steps, sleep; tones `good | neutral` only; spark = last 28 days.
-- [ ] `MilestoneCardModel`: next milestone week, date (last day of plan week) and days left; one row per field present, in order; baseline → current → target; progress 0–1 clamped; no bar when no current value; resting HR hidden when the beta-blocker setting is on; status hidden before week 4, then met / close (within 10%) / behind, never an error tone; result card for 7 days after the date.
-- [ ] "First weekly summary arrives Mon ‹date›" date helper.
-- [ ] Tests (fixed clocks): milestone week 1 → week 12, "28 Feb · 81 days" on 9 Dec, five rows, no chips; from week 4 chips; weight 66.2 "+0.2 since start"; goblet squat e1RM 16.7 "▲ 3.3"; cigarettes 8.5 "▼ 1.5 vs baseline 10"; week 10 smoke-free days; weight change switches to 7-day avg at 14 weigh-ins.
+- [x] `MetricTileModel` per the 06 JSON for weight, waist, strength (Epley e1RM ≤ 10 reps, main lift trained most recently), cigarettes (smoke-free days from week 10), steps, sleep; tones `good | neutral` only; spark = last 28 days.
+- [x] `MilestoneCardModel`: next milestone week, date (last day of plan week) and days left; one row per field present, in order; baseline → current → target; progress 0–1 clamped; no bar when no current value; resting HR hidden when the beta-blocker setting is on; status hidden before week 4, then met / close (within 10%) / behind, never an error tone; result card for 7 days after the date.
+- [x] "First weekly summary arrives Mon ‹date›" date helper.
+- [x] Tests (fixed clocks): milestone week 1 → week 12, "28 Feb · 81 days" on 9 Dec, five rows, no chips; from week 4 chips; weight 66.2 "+0.2 since start"; goblet squat e1RM 16.7 "▲ 3.3"; cigarettes 8.5 "▼ 1.5 vs baseline 10"; week 10 smoke-free days; weight change switches to 7-day avg at 14 weigh-ins.
 
 ## US-68 Smoking card engine [07 Data, Rules]
 **Owns:** `lib/engine/smoking.dart` (additions only; keep existing API), `test/engine/smoking_test.dart`. Check what already exists first (limit, money saved, trigger insight) and add only what is missing.
