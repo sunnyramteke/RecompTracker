@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../engine/plates.dart';
+import '../../ui/ui.dart';
 
 String _kg(double v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
 
@@ -26,7 +27,10 @@ Future<double?> showPlateSheet(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${_kg(weight)} kg', style: Theme.of(c).textTheme.titleLarge),
+            Text(
+              '${_kg(weight)} kg',
+              style: tabular(Theme.of(c).textTheme.titleLarge),
+            ),
             const SizedBox(height: 8),
             if (exact)
               Text('bar ${_kg(bar)} + $side')

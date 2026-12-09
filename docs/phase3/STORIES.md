@@ -164,14 +164,14 @@ Tasks
 Phone test: run `P0_LIGHT` end to end (pre-session → warm-up → 7 exercises → cooldown → summary): log a full exercise in 2 taps per set, side plank counts itself, rest bar never covers the card, Skip warm-up needs two taps; trigger a stop card mid-session → logging pauses, "End session and save N sets"; summary numbers match; leave mid-session and resume.
 
 Tasks
-- [ ] Pre-session screen: session, length, readiness; no HR field when the heart-rate setting is off; one-tap start [03 Pre-session].
-- [ ] Warm-up / cooldown screens; "Skip warm-up" needs two taps within 4 s [03 Warm-up and cooldown].
-- [ ] Exercise screen with `ActiveSetCard`, `SetRowSlim`, `RestTimerBar`; pager advances 600 ms after the last set and rest bar shows "Next: …" [03 Exercise screen, Rest timer].
-- [ ] Hold timer UI (3-2-1, hold, switch per side) on the existing state machine; add the fake-clock unit test if missing [03 Hold timer].
-- [ ] Stop card in the player: pause logging, stop rest timer, `end_reason = stopped`, dismissal keeps logging disabled [03 Stop card].
-- [ ] Summary: three stat cards, PERSONAL BESTS, NEXT TIME (▲ raises), note, energy chips, "Done" writes `end_reason` [03 Summary].
-- [ ] Phase 2 behaviours kept: `P1_UPPER_CIRCUIT` rounds as checklist, plate sheet restyled, run-walk untouched, resume prompt [03 Not designed].
-- [ ] Tests: 2-taps-per-exercise count, summary volume vs fixtures, PB rows, leave/resume integration, 130% overflow.
+- [x] Pre-session screen: session, length, readiness; no HR field when the heart-rate setting is off; one-tap start [03 Pre-session].
+- [x] Warm-up / cooldown screens; "Skip warm-up" needs two taps within 4 s [03 Warm-up and cooldown].
+- [x] Exercise screen with `ActiveSetCard`, `SetRowSlim`, `RestTimerBar`; pager advances 600 ms after the last set and rest bar shows "Next: …" [03 Exercise screen, Rest timer].
+- [x] Hold timer UI (3-2-1, hold, switch per side) on the existing state machine; add the fake-clock unit test if missing [03 Hold timer].
+- [x] Stop card in the player: pause logging, stop rest timer, `end_reason = stopped`, dismissal keeps logging disabled [03 Stop card].
+- [x] Summary: three stat cards, PERSONAL BESTS, NEXT TIME (▲ raises), note, energy chips, "Done" writes `end_reason` [03 Summary].
+- [x] Phase 2 behaviours kept: `P1_UPPER_CIRCUIT` rounds as checklist, plate sheet restyled, run-walk untouched, resume prompt [03 Not designed].
+- [x] Tests: 2-taps-per-exercise count, summary volume vs fixtures, PB rows, leave/resume integration, 130% overflow.
 - [ ] User: phone test above.
 
 ## US-59 Food, recipes and shopping restyle [00_INDEX row 04]
