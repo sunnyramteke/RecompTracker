@@ -40,6 +40,10 @@ void main() {
       final title = await HomeWidget.getWidgetData<String>('title');
       expect(title, isNotNull);
       expect(find.textContaining(title!), findsWidgets);
+      expect(
+        await HomeWidget.getWidgetData<String>('protein'),
+        matches(r'g · .*(to go|done)$'),
+      );
     });
   }
 }

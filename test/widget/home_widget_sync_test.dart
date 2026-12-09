@@ -15,36 +15,37 @@ TodaySnapshot _snap(NextUp n) => TodaySnapshot(
 );
 
 void main() {
-  test('meal Next Up opens the meal detail with its time and an Open button', () {
-    const lunch = TimelineItem(
-      key: 'meal:lunch',
-      kind: TimelineKind.meal,
-      minute: 13 * 60 + 30,
-      title: 'Lunch (tiffin)',
-      mealSlot: 'lunch',
-    );
-    final d = widgetData(
-      _snap(
-        const NextUp(
-          NextUpKind.meal,
-          item: lunch,
-          title: 'Lunch (tiffin)',
-          minute: 13 * 60 + 30,
+  test(
+    'meal Next Up opens the meal detail with its time and an Open button',
+    () {
+      const lunch = TimelineItem(
+        key: 'meal:lunch',
+        kind: TimelineKind.meal,
+        minute: 13 * 60 + 30,
+        title: 'Lunch (tiffin)',
+        mealSlot: 'lunch',
+      );
+      final d = widgetData(
+        _snap(
+          const NextUp(
+            NextUpKind.meal,
+            item: lunch,
+            title: 'Lunch (tiffin)',
+            minute: 13 * 60 + 30,
+          ),
         ),
-      ),
-    );
-    expect(d['title'], 'Lunch (tiffin)');
-    expect(d['time'], '13:30');
-    expect(d['uri'], 'recomp://app/food/meal/lunch');
-    expect(d['action'], 'Open');
-    expect(d['action_log'], false);
-    expect(d['protein'], 'Protein 46/125 g');
-    expect(d['protein_pct'], 37);
-    expect(d['steps'], 'Steps 3.2k/7k');
-    expect(d['water'], 'Water 1.2/3 L');
-    expect(d['water_pct'], 40);
-    expect(d['cigarettes'], 'Cigarettes 7 of 9');
-  });
+      );
+      expect(d['title'], 'Lunch (tiffin)');
+      expect(d['time'], '13:30');
+      expect(d['uri'], 'recomp://app/food/meal/lunch');
+      expect(d['action'], 'Open');
+      expect(d['action_log'], false);
+      expect(d['protein'], '46 g · 79 to go');
+      expect(d['steps'], '3.2k · 3.8k to go');
+      expect(d['water'], '1.2 L · 1.8 to go');
+      expect(d['cigarettes'], 'Cigarettes 7 of 9');
+    },
+  );
 
   test('nothing due: Log cigarette button, opens Today', () {
     final d = widgetData(_snap(const NextUp(NextUpKind.none)));
@@ -70,7 +71,7 @@ void main() {
     }
   });
 
-  test('a met or zero target fills the bar', () {
+  test('a met or zero target reads done', () {
     final s = TodaySnapshot(
       timeline: const [],
       nextUp: const NextUp(NextUpKind.none),
@@ -81,8 +82,8 @@ void main() {
       cigaretteTarget: 0,
     );
     final d = widgetData(s);
-    expect(d['protein_pct'], 100);
-    expect(d['steps_pct'], 100);
-    expect(d['water_pct'], 0);
+    expect(d['protein'], '140 g · done');
+    expect(d['steps'], '0 · done');
+    expect(d['water'], '0 L · 3 to go');
   });
 }
