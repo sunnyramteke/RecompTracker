@@ -120,4 +120,68 @@ void main() {
       );
     });
   });
+
+  group('smoking card model', () {
+    test('week 1: limit 9, taper, 68 days to quit on 9 Dec 2026', () {
+      final m = buildSmokingCard(
+        plan,
+        d('2026-12-09'),
+        perDay: {
+          start: 9,
+          start.add(const Duration(days: 1)): 8,
+          d('2026-12-09'): 10,
+        },
+        resistedDates: [d('2026-12-08'), d('2026-12-09'), d('2026-12-14')],
+      );
+      expect(m.week, 1);
+      expect(m.limit, 9);
+      expect(m.mode, SmokingMode.taper);
+      expect(m.daysToQuit, 68);
+      expect(m.moneySavedInr, 54); // Mon 9, Tue 8 at 18; today excluded
+      expect(m.resistedThisWeek, 2);
+      expect(m.today, 10);
+      expect(m.overLimit, isTrue);
+      expect(m.smokeFreeSince, isNull);
+    });
+
+    test(
+      'week 10 (8 Feb 2027) is smoke-free; after quit date, since 15 Feb',
+      () {
+        final m = buildSmokingCard(
+          plan,
+          d('2027-02-08'),
+          perDay: {d('2027-02-06'): 1},
+          resistedDates: [],
+        );
+        expect(m.week, 10);
+        expect(m.limit, 0);
+        expect(m.mode, SmokingMode.smokeFree);
+        expect(m.overLimit, isFalse);
+        expect(m.smokeFreeDays, 1);
+        final after = buildSmokingCard(
+          plan,
+          d('2027-02-20'),
+          perDay: {},
+          resistedDates: [],
+        );
+        expect(after.daysToQuit, 0);
+        expect(shortDate(after.smokeFreeSince!), '15 Feb');
+      },
+    );
+  });
+
+  test('Indian digit grouping', () {
+    expect(formatInr(0), '₹0');
+    expect(formatInr(54), '₹54');
+    expect(formatInr(1234), '₹1,234');
+    expect(formatInr(123456), '₹1,23,456');
+    expect(formatInr(12345678), '₹1,23,45,678');
+  });
+
+  test('sleep last night', () {
+    final s = sleepLastNight('23:05', '06:15')!;
+    expect(s.range, '23:05 – 06:15');
+    expect(s.hours, closeTo(7 + 10 / 60, 1e-9));
+    expect(sleepLastNight(null, '06:15'), isNull);
+  });
 }

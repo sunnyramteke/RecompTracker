@@ -340,10 +340,10 @@ Tasks
 Phone test: none (engine).
 
 Tasks
-- [ ] `SmokingCardModel` per the 07 JSON: `week, limit, today, mode (taper | smokeFree), quitDate, daysToQuit, moneySavedInr, resistedThisWeek, smokeFreeDays, bestSmokeFreeStreak`; over-limit flag (no extra dots).
-- [ ] Money saved: complete days only, per-day `max(0, baseline − logged) × price`, today excluded until midnight; Indian digit grouping formatter (₹1,23,456).
-- [ ] Info tile values: sleep last night (hours and "23:05 – 06:15" from bedtime / wake), cravings resisted this plan week, "Smoke-free since 15 Feb" after the quit date.
-- [ ] Tests: week 1 limit 9, week 10 (8 Feb 2027) smoke-free; Mon 9, Tue 8 at ₹18 = ₹54; 9 Dec 2026 → 68 days to quit; never negative per day; grouping.
+- [x] `SmokingCardModel` per the 07 JSON: `week, limit, today, mode (taper | smokeFree), quitDate, daysToQuit, moneySavedInr, resistedThisWeek, smokeFreeDays, bestSmokeFreeStreak`; over-limit flag (no extra dots).
+- [x] Money saved: complete days only, per-day `max(0, baseline − logged) × price`, today excluded until midnight; Indian digit grouping formatter (₹1,23,456).
+- [x] Info tile values: sleep last night (hours and "23:05 – 06:15" from bedtime / wake), cravings resisted this plan week, "Smoke-free since 15 Feb" after the quit date.
+- [x] Tests: week 1 limit 9, week 10 (8 Feb 2027) smoke-free; Mon 9, Tue 8 at ₹18 = ₹54; 9 Dec 2026 → 68 days to quit; never negative per day; grouping.
 
 ---
 
