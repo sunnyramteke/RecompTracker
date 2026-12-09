@@ -319,9 +319,9 @@ Tasks
 Phone test: none (engine).
 
 Tasks
-- [ ] `DayNutrition` per the 05 JSON: planned / eaten / left kcal (left floored at 0, `overBy` for the muted "N kcal over plan"), protein eaten vs week's minimum, carbs and fat vs planned menu totals, `currentSlot` = first not-eaten, not-skipped slot in time order.
-- [ ] Slot list model for the Meals view: time, name, kcal, dish short names (`foods[id].name` up to first comma, parentheses removed, duplicates once), state (eaten / current / upcoming / skipped); empty slots omitted.
-- [ ] Tests against `plan.json`: Wednesday weeks 1–30 totals 1,919 kcal / 127 g protein and slot kcal 374, 107, 633, 160, 529, 116; breakfast + mid-morning eaten at 13:10 → 1,438 left of 1,919, protein 28/125; current slot rules; swap changes planned totals; over-plan case.
+- [x] `DayNutrition` per the 05 JSON: planned / eaten / left kcal (left floored at 0, `overBy` for the muted "N kcal over plan"), protein eaten vs week's minimum, carbs and fat vs planned menu totals, `currentSlot` = first not-eaten, not-skipped slot in time order.
+- [x] Slot list model for the Meals view: time, name, kcal, dish short names (`foods[id].name` up to first comma, parentheses removed, duplicates once), state (eaten / current / upcoming / skipped); empty slots omitted.
+- [x] Tests against `plan.json`: Wednesday weeks 1–30 totals 1,919 kcal / 127 g protein and slot kcal 374, 107, 633, 160, 529, 116; breakfast + mid-morning eaten at 13:10 → 1,438 left of 1,919, protein 28/125; current slot rules; swap changes planned totals; over-plan case.
 
 ## US-67 Progress engine [06 Data, Rules]
 **Owns:** `lib/engine/progress_tiles.dart` (new), `lib/engine/milestone_status.dart` (new), `test/engine/progress_tiles_test.dart`, `test/engine/milestone_status_test.dart`. Reuse `weekly_summary.dart`, `streaks.dart`, `personal_best.dart`, `target_band.dart`; do not change them.
