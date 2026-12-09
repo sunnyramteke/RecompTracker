@@ -150,12 +150,12 @@ Tasks
 Phone test (date simulated where needed): 13:10 → "Lunch · in 20 min", Mark eaten in one tap; swipe a row right → done + Undo 5 s; swipe left → snooze / skip / swap; protein tile and progress update at once; Sunday → "Rest + 30-min yoga"; stop-card day: card first, "I've spoken to them" hides it until midnight; dark mode; 130% text.
 
 Tasks
-- [ ] Layout top to bottom per 02 §Layout using `NextUpCard`, `DayProgressBar`, three `StatTile`s, `TimelineRow`s, `DoneGroup`; transparent → glass app bar [02 Layout].
-- [ ] Next Up rules unchanged (reuse `engine/`); tests at fixed clocks: 06:05, 06:40, 13:00, Sunday 08:00 check-in, active stop card; "in N min" labels [02 Acceptance].
-- [ ] Row actions on `timeline_log`: done (also writes the meal / session / weigh-in logs as Phase 2), undo, snooze (+30, survives restart, gone next day), skip ± reason, swap meal (food rows only), "Move session to now" (session row only) [02 Row states, Edge cases].
-- [ ] Stop card wiring: shows in the Next Up slot, dismissal via US-50 queries, supplement chip on breakfast row logs creatine [02].
-- [ ] Edge cases: before start / after week 52, rest day, midnight rollover, all done → "All done for today" [02 Edge cases].
-- [ ] Perf check: cold start with 90 days of logs renders < 500 ms (profile build; record the number in the story).
+- [x] Layout top to bottom per 02 §Layout using `NextUpCard`, `DayProgressBar`, three `StatTile`s, `TimelineRow`s, `DoneGroup`; transparent → glass app bar [02 Layout].
+- [x] Next Up rules unchanged (reuse `engine/`); tests at fixed clocks: 06:05, 06:40, 13:00, Sunday 08:00 check-in, active stop card; "in N min" labels [02 Acceptance].
+- [x] Row actions on `timeline_log`: done (also writes the meal / session / weigh-in logs as Phase 2), undo, snooze (+30, survives restart, gone next day), skip ± reason, swap meal (food rows only), "Move session to now" (session row only) [02 Row states, Edge cases].
+- [x] Stop card wiring: shows in the Next Up slot, dismissal via US-50 queries, supplement chip on breakfast row logs creatine [02].
+- [x] Edge cases: before start / after week 52, rest day, midnight rollover, all done → "All done for today" [02 Edge cases].
+- [x] Perf check: cold start with 90 days of logs renders < 500 ms (profile build; record the number in the story). Headless proxy only: `loadTodaySnapshot` with 90 days of logs = 1 ms (test); on-device profile-build timing and 60 fps scroll left for the phone test.
 - [ ] User: phone test above.
 
 ## US-58 Workout player [03]
