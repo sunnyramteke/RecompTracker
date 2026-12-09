@@ -170,7 +170,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 
 <aside class="controls" aria-label="Prototype controls">
   <h1>Today · Phase 3</h1>
-  <p>Clickable reference for the Phase 3 UI. Palette S (Wada No. 179), Manrope + Roboto, soft cards. Clock fixed at Wed 9 Dec, 13:10 IST. Sample data.</p>
+  <p>Clickable reference for the Phase 3 UI. Palette S (Wada No. 179), Manrope + Roboto, soft cards. Clock fixed at Wed 9 Dec, 13:10 IST. Menu from plan.json (Wednesday); logs are sample data.</p>
   <label>Theme
     <span class="seg" role="group" aria-label="Theme">
       <button id="tLight" aria-pressed="true">Light</button><button id="tDark" aria-pressed="false">Dark</button>
@@ -218,18 +218,18 @@ button{font:inherit;cursor:pointer;color:inherit}
 <script>
 (function(){
 const NOW_MIN = 13*60+10; // 13:10
-const BASE_PROTEIN = 46, BASE_STEPS = 3200;
+const BASE_PROTEIN = 0, BASE_STEPS = 3200;
 const ITEMS0 = [
   {id:'w', min:6*60+10, title:'Water + weigh-in', meta:'66.2 kg', cat:'habits', sub:'Weight, waking HR and sleep · one Save', primary:'Save', secondary:'Skip'},
   {id:'s', min:6*60+30, title:'Light full body', meta:'52 min', cat:'training', sub:'Light day · 6 exercises · about 50 min', primary:'Start', secondary:'Details'},
-  {id:'b', min:7*60+55, title:'Breakfast', meta:'', cat:'food', chip:'creatine', sub:'Besan chilla · curd · creatine 3 g', primary:'Mark eaten', secondary:'View recipe'},
-  {id:'f', min:10*60+30, title:'Fruit + tea', meta:'', cat:'food', sub:'Guava or apple · tea, less sugar', primary:'Mark eaten', secondary:'Swap'},
-  {id:'l', min:13*60+30, title:'Lunch (tiffin)', meta:'', cat:'food', protein:38, sub:'2 roti · chicken curry · sabzi · salad', primary:'Mark eaten', secondary:'View recipe'},
+  {id:'b', min:7*60+55, title:'Breakfast', meta:'', cat:'food', chip:'creatine', protein:26, sub:'Bread · veg omelette · 2 egg whites · creatine 3 g', primary:'Mark eaten', secondary:'View recipe'},
+  {id:'f', min:10*60+30, title:'Dates + tea', meta:'', cat:'food', protein:2, sub:'3 dates · tea (light)', primary:'Mark eaten', secondary:'Swap'},
+  {id:'l', min:13*60+30, title:'Lunch (tiffin)', meta:'', cat:'food', protein:43, sub:'Rice · dal · tandoori chicken · sabzi · salad', primary:'Mark eaten', secondary:'View recipe'},
   {id:'k', min:14*60, title:'10-min walk', meta:'', cat:'training', steps:1000, sub:'After lunch · about 1,000 steps', primary:'Done', secondary:'Snooze'},
-  {id:'c', min:16*60+30, title:'Sprouts chaat + tea', meta:'', cat:'food', protein:12, sub:'Moong sprouts · onion · lemon', primary:'Mark eaten', secondary:'View recipe'},
-  {id:'d', min:20*60, title:'Dinner', meta:'', cat:'food', protein:32, sub:'Paneer bhurji · 1 roti · salad', primary:'Mark eaten', secondary:'View recipe'},
+  {id:'c', min:16*60+30, title:'Whey + tea', meta:'', cat:'food', protein:26, sub:'1 scoop whey · tea (light)', primary:'Mark eaten', secondary:'Swap'},
+  {id:'d', min:20*60, title:'Dinner', meta:'', cat:'food', protein:25, sub:'2 roti · paneer · sabzi · salad', primary:'Mark eaten', secondary:'View recipe'},
   {id:'z', min:22*60+15, title:'Wind-down', meta:'', cat:'habits', sub:'Phone away · lights low', primary:'Done', secondary:'Snooze'},
-  {id:'h', min:22*60+45, title:'Hung curd', meta:'', cat:'food', protein:10, sub:'150 g · before bed', primary:'Mark eaten', secondary:'Skip'}
+  {id:'h', min:22*60+45, title:'Milk', meta:'', cat:'food', protein:6, sub:'Toned milk, 200 ml', primary:'Mark eaten', secondary:'Skip'}
 ];
 let S;
 function fresh(){
@@ -312,7 +312,7 @@ function render(){
   if(remaining.length){
     html+=`<div class="card">${remaining.map(i=>rowHtml(i,cur&&cur.id===i.id)).join('')}</div>`;
   }
-  html+=`<div class="mini"><i class="sw" style="background:var(--habits)"></i><div style="flex:1;display:flex;flex-direction:column;gap:1px"><span class="k">HABITS</span><span class="v">Cigarettes <b class="num" id="cigN" style="font-weight:700">${S.cigs??4}</b> today · limit 10</span></div><button class="iconbtn" data-act="cig" aria-label="Log one cigarette">${ICON.plus}</button></div>
+  html+=`<div class="mini"><i class="sw" style="background:var(--habits)"></i><div style="flex:1;display:flex;flex-direction:column;gap:1px"><span class="k">HABITS</span><span class="v">Cigarettes <b class="num" id="cigN" style="font-weight:700">${S.cigs??4}</b> today · limit 9</span></div><button class="iconbtn" data-act="cig" aria-label="Log one cigarette">${ICON.plus}</button></div>
   <div class="mini"><i class="sw" style="background:var(--foodTint)"></i><div style="flex:1;display:flex;flex-direction:column;gap:1px"><span class="k">SHOPPING</span><span class="v">Fresh top-up due · 23 items</span></div></div>`;
   content.innerHTML=html;
   bind();

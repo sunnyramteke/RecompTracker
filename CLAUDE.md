@@ -35,6 +35,7 @@ Personal Flutter app that runs a 12-month body recomposition plan: today's worko
 - `timeline_log` is the spec's `day_item_state`; do not add a second table. Schema changes for Phase 3 are only in US-50 (v6); other stories must not touch `lib/data/database.dart` tables.
 - Parallel agents: each story owns the files in its "Owns" line in `docs/phase3/STORIES.md`; do not edit outside it (report instead). One branch / worktree per story (`p3/us-NN-slug`) off `phase3/ui`; start a wave only after the previous one is merged and green. Old Phase 2 components stay (deprecated) until US-62.
 - Never commit hand-merged `*.g.dart`; re-run build_runner after a rebase.
+- Navigation: a tab owns only its root screen. Every other screen is a separate route opened with `context.push(AppRoutes…)`, never `context.go` and never nested in a tab branch; the `PillNavBar` stays on pushed screens and hides only on the player, cooking view and craving timer (`docs/phase3/00_INDEX.md` §Navigation model). Only US-63 edits `lib/app/router.dart`.
 
 
 ## Stack

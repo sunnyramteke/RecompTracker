@@ -1,6 +1,6 @@
 # Phase 3 — User stories and tasks (UI/UX refresh)
 
-Derived from `docs/phase3/00_INDEX.md` and feature files 01–03 (file numbers in brackets). Continues the numbering from Phase 2 (US-49 onward). Each story = one PR / one branch / one agent. Tick tasks (`- [x]`) in the same turn they land.
+Derived from `docs/phase3/00_INDEX.md` and feature files 01–07 (file numbers in brackets). US-49–62 (Waves 0–3) cover 01–03 and are built; US-63–77 (Waves 4–6, added 9 Dec 2026) cover the Train, Food, Progress and More tabs (04–07) and the navigation model. Continues the numbering from Phase 2 (US-49 onward). Each story = one PR / one branch / one agent. Tick tasks (`- [x]`) in the same turn they land.
 
 ## How to run this with multiple agents
 
@@ -10,7 +10,10 @@ Stories are grouped into **waves**. Every story inside a wave owns a **disjoint 
 Wave 0  US-49 theme ─┬─ US-50 schema            (2 agents)
 Wave 1  US-51 glass+nav · US-52 basics · US-53 stat/next-up/stop · US-54 timeline · US-55 player parts · US-56 widget   (6 agents)
 Wave 2  US-57 Today · US-58 Player · US-59 Food+shopping · US-60 Progress+check-in · US-61 Habits/More/Train/Run/Settings   (5 agents)
-Wave 3  US-62 cleanup and acceptance            (1 agent)
+Wave 3  US-62 cleanup and acceptance            (1 agent)            DONE
+Wave 4  US-63 navigation · US-64 shared tab components · US-65 train engine · US-66 food engine · US-67 progress engine · US-68 smoking engine   (6 agents)
+Wave 5  US-69 Train · US-70 Food home+meals · US-71 Recipes · US-72 Shopping · US-73 Progress home · US-74 Charts+summaries · US-75 More+smoking card · US-76 Craving+details+history+about+settings   (8 agents)
+Wave 6  US-77 cross-tab acceptance and close-out   (1 agent)
 ```
 
 **Agent rules (in addition to CLAUDE.md)**
@@ -222,7 +225,240 @@ Tasks
 
 ---
 
+# Waves 4–6 — all tabs (added 9 Dec 2026)
+
+**Navigation model (decided by the user, 9 Dec; see `00_INDEX.md` §Navigation model).** Tabs own only their root screen. Every other screen is a separate route opened with `context.push`, so changing tabs never leaves a sub-screen open inside a tab. Example: More → Settings → Food → More shows the More root; Settings opens fresh again. The floating `PillNavBar` stays visible on pushed screens; it is hidden only on the workout player, cooking view and craving timer.
+
+**Extra agent rules for Waves 4–6**
+- Wave 4 and Wave 5 stories are independent inside their wave. Wave 5 starts only after Wave 4 is merged and green. Wave 6 starts after Wave 5.
+- After US-63 merges, **nobody edits `lib/app/router.dart` or `lib/app/app.dart`**. US-63 registers every route up front, pointing at stub screen files; the owning story fills the stub. Need a new route? Stop and report.
+- Never use `context.go` for a sub-screen. Use `context.push(AppRoutes.xxx(...))` (US-63). `context.go` is for tab roots only.
+- Engines (US-65–68) are pure Dart under `lib/engine/` with unit tests and the dated cases of the spec's acceptance list. They take the clock and data as arguments. Screens (Wave 5) call them through providers; screens never re-implement a rule.
+- `lib/ui/ui.dart` is edited only by US-64 in this phase (append export lines).
+- Every screen story: light + dark goldens, 130% text-scale test, bottom padding that clears the pill (`kNavClearance`, US-63), widget test per acceptance bullet it owns.
+- Visual reference is `prototypes/tabs.html`, except that it hides the nav bar on sub-screens; the spec wins.
+
+**Reconciliation with what exists**
+- Wave 2 stories US-57–61 already restyled the old screens. Wave 5 re-lays-out the tabs to 04–07; reuse their providers and logic, change layout only. Rules and engines named in each spec as "stay" do not change.
+- Existing route paths (`/food/meal/:slot`, `/more/settings`, ...) are kept as strings so deep links and tests keep working; they move out of the tab branches to the pushed layer (US-63).
+- `/food/recipes` and `/food/shopping` stop being screens: they become the Recipes and Shopping segments of Food home (US-63 keeps them as redirects that set the segment).
+
+---
+
+# Wave 4 — navigation, shared components, engines (6 agents in parallel)
+
+## US-63 Navigation architecture and route table [00_INDEX §Navigation model; 01 PillNavBar]
+**As** the user, **I want** screens I open to stay separate from the tabs, **so that** changing tabs and coming back never lands me inside an old Settings or library screen.
+
+**Owns:** `lib/app/app.dart`, `lib/app/router.dart` (new, router moves here), `lib/app/routes.dart` (new, `AppRoutes` path builders), `lib/app/nav_state.dart` (new: `foodSegmentProvider`, selected-tab provider), `lib/ui/pill_nav_bar.dart` (only if the API needs a visibility parameter), one-line call-site changes `context.go(...)` → `context.push(...)` in `lib/features/**` (mechanical, nothing else in those files), **new empty stub files** listed below, `test/app_test.dart`, `test/app/**`, `integration_test/navigation_test.dart`.
+
+Phone test: More → Settings → tap Food → tap More: you see More, not Settings. Open Settings again: opens fresh. On Settings the pill is visible, More highlighted; tap Train: closes Settings, shows Train root. Today → a meal row → meal detail with pill visible; back returns to Today. Workout player, a recipe and the craving timer hide the pill. A bottom sheet or dialog is never covered by the pill.
+
+Design (recommended; the agent may choose another if the tests below pass)
+- Outer `ShellRoute` (key `_appKey`) builds the scaffold + `PillNavBar`. Inside it: the existing `StatefulShellRoute.indexedStack` with exactly one root route per tab, plus every sub-screen as a top-level child with `parentNavigatorKey: _appKey`, opened by `push`. Full-screen flows (player, run, recipe, craving) use `parentNavigatorKey: _rootKey` (bar hidden, sits above the shell). Modals use the root navigator so they cover the pill.
+- Selecting a tab while a sub-screen is open: `router.go(tabRoot)` (drops pushed pages, shows that tab's root). Tapping the current tab while a sub-screen is open: same, back to the root. Highlighted tab on a pushed screen = the tab it was opened from.
+- `kNavClearance` = 84 + system bottom inset, exposed for every scrollable body (already applied by the shell today for tab roots; extend to pushed screens).
+- Android back: pops the pushed screen; on a tab root keeps today's behaviour.
+
+Stub files (empty `ConsumerWidget`s returning a placeholder; owners fill them): `lib/features/meals/food_home_screen.dart`, `lib/features/food/recipes_view.dart`, `lib/features/shopping/shopping_view.dart`, `lib/features/progress/chart_screen.dart`, `lib/features/progress/past_summaries_screen.dart`, `lib/features/habits/habits_history_screen.dart`, `lib/features/settings/about_screen.dart`, `lib/features/train/session_summary_route.dart` (only if the 03 summary has no standalone route yet), `lib/features/run/run_log_screen.dart` (only if the Phase 1 run log is not already a screen).
+
+Route table (all registered here, once)
+
+| Path | Layer | Notes |
+| --- | --- | --- |
+| `/today` `/train` `/food` `/progress` `/more` | tab roots | one route per branch, nothing nested |
+| `/train/exercises`, `/train/exercises/:id`, `/train/workout/:id`, `/train/run`, `/train/summary/:sessionId` | pushed, bar visible | `/train/run` = run log |
+| `/food/meal/:slot`, `/food/batch`, `/food/shopping/have` | pushed, bar visible | |
+| `/food/recipe/:id` | full screen, bar hidden | cooking view |
+| `/food/recipes`, `/food/shopping` | redirect | → `/food` with `foodSegmentProvider` set |
+| `/progress/chart/:metric` (`weight waist lifts cigarettes steps sleep water`), `/progress/summaries` | pushed, bar visible | `metric` ids are the contract between US-73, US-74, US-75, US-76 |
+| `/more/log`, `/more/checkin`, `/more/history`, `/more/plan`, `/more/plan/workout/:id`, `/more/settings`, `/more/about`, `/more/smoking` | pushed, bar visible | `/more/log?date=` kept |
+| `/more/smoking/craving` | full screen, bar hidden | |
+| `/today/workout/:token`, `/today/run` | full screen, bar hidden | as today |
+
+Tasks
+- [ ] Split the router into `router.dart` with the layers above; `app.dart` keeps `RecompApp`, `AppShell`, `PlanBuilder`.
+- [ ] `AppRoutes` path builders (no string literals in features) and `kNavClearance`.
+- [ ] `PillNavBar` visible on pushed screens, hidden on full-screen flows; highlight = origin tab; tab tap closes pushed screens and shows the tab root.
+- [ ] Replace every sub-screen `context.go` with `context.push` across `lib/features/**` (list found by grep; tab-root navigation stays `go`). The Today Shopping row and the Next Up shopping action keep switching tabs: `foodSegmentProvider = shopping` then `go('/food')`.
+- [ ] Stub screens above + redirects for `/food/recipes` and `/food/shopping`.
+- [ ] Widget tests: (1) More → Settings → Food → More shows More root; (2) Settings reopens fresh; (3) pill visible on a pushed screen, hidden on player / recipe / craving; (4) tab tap from a pushed screen shows that tab's root; (5) a modal bottom sheet covers the pill; (6) back button pops one pushed screen at a time; (7) deep link `/more/settings` opens Settings above the More root with More highlighted. Update `test/app_test.dart` for the new structure.
+
+## US-64 Shared tab components [01 Component map; 04–07 Rules]
+**As** the user, **I want** all four tabs to look and behave as one family, **so that** nothing feels pasted together.
+
+**Owns:** new files `lib/ui/segmented_control.dart`, `lib/ui/check_row.dart`, `lib/ui/list_card.dart`, `lib/ui/section_label.dart`, `lib/ui/search_field.dart`, `lib/ui/chip_row.dart`, `lib/ui/metric_tile.dart`, `lib/ui/sparkline.dart`, `lib/ui/state_icon.dart` (only if the timeline icons are not already reusable from `timeline_row.dart`; check first and reuse), `lib/ui/ui.dart` (append export lines), `test/ui/**` for these, goldens. Presentation only: data comes in through arguments.
+
+Phone test: none alone (wired in Wave 5). Verified by goldens and a widget gallery test.
+
+Tasks
+- [ ] `SegmentedControl<T>` (2–4 options, 48 dp, radius 12, track `surface2`, selected `brand` + `onBrand`, tick-free but the selected option is also announced by Semantics) [05 Food home].
+- [ ] `CheckRow` (44 dp min, rounded-square check: unticked 1.5 dp `muted`, ticked `success` + tick; struck-through 62% text; trailing quantity, tabular) used by recipe ingredients and shopping [05 Recipe, Shopping].
+- [ ] `ListCard` + `ListRow` (56 dp, title, optional second line, chevron, optional trailing text; dividers `hairline`) [07 Lists; 05 Meals].
+- [ ] `SectionLabel` (`labelSmall` caps `muted`, optional trailing hint / count) used on every tab.
+- [ ] `SearchField` (48 dp, radius 12, `hairline` border, clear button) [04, 05].
+- [ ] `ChipRow` (horizontal-scroll row of `SelectChip`, single-select, optional trailing "▾" sheet chips) [04, 05].
+- [ ] `MetricTile` (label, value + unit, change line with `good` / `neutral` tone and ▲/▼ glyph, optional `Sparkline` slot; whole tile tappable; no red tone exists in the API) and `Sparkline` (2 dp line from `AppColors`, no axes, hidden with < 2 points) [06 Metric tiles; 07 Info tiles reuse it without the sparkline].
+- [ ] Tests: selected states never colour-only, 130% text without overflow, equal heights in a 2-column grid, sparkline hidden at 0 and 1 points; goldens light/dark.
+
+## US-65 Train week engine [04 Data, Rules]
+**Owns:** `lib/engine/week_summary.dart` (new), `test/engine/week_summary_test.dart`. Pure Dart, injected clock.
+
+Phone test: none (engine); verified by tests.
+
+Tasks
+- [ ] `DaySummary` model per the 04 JSON: `date, weekday, tokens, title, subtitle, kind, isRest, isToday, status, badges`; `buildWeek(plan, date, logs, settings)` for Mon–Sun of the plan week using `schedule_resolver`; titles per token (04 Data); subtitle from `session_estimate`.
+- [ ] Status rules: `done | partial | upcoming | missed | rest` from session / activity / walk / run / checklist log inputs (passed in as plain value types, no Drift import); rest days always `rest`.
+- [ ] Badges: Deload (week 8), Light day (SPEC §5.5), Maintenance week.
+- [ ] `sessionsDone / sessionsPlanned` excluding rest days.
+- [ ] Tests: week 1 Mon P0_LIGHT … Sun rest; each status from fixture logs incl. past undone → missed; N of M excludes rest; deload week 8 and light-day badges; fixed clock on Wed 9 Dec 2026.
+
+## US-66 Food day engine [05 Data, Rules]
+**Owns:** `lib/engine/day_nutrition.dart` (new), `test/engine/day_nutrition_test.dart`. Reuse `nutrition.dart`; do not change it.
+
+Phone test: none (engine).
+
+Tasks
+- [ ] `DayNutrition` per the 05 JSON: planned / eaten / left kcal (left floored at 0, `overBy` for the muted "N kcal over plan"), protein eaten vs week's minimum, carbs and fat vs planned menu totals, `currentSlot` = first not-eaten, not-skipped slot in time order.
+- [ ] Slot list model for the Meals view: time, name, kcal, dish short names (`foods[id].name` up to first comma, parentheses removed, duplicates once), state (eaten / current / upcoming / skipped); empty slots omitted.
+- [ ] Tests against `plan.json`: Wednesday weeks 1–30 totals 1,919 kcal / 127 g protein and slot kcal 374, 107, 633, 160, 529, 116; breakfast + mid-morning eaten at 13:10 → 1,438 left of 1,919, protein 28/125; current slot rules; swap changes planned totals; over-plan case.
+
+## US-67 Progress engine [06 Data, Rules]
+**Owns:** `lib/engine/progress_tiles.dart` (new), `lib/engine/milestone_status.dart` (new), `test/engine/progress_tiles_test.dart`, `test/engine/milestone_status_test.dart`. Reuse `weekly_summary.dart`, `streaks.dart`, `personal_best.dart`, `target_band.dart`; do not change them.
+
+Phone test: none (engine).
+
+Tasks
+- [ ] `MetricTileModel` per the 06 JSON for weight, waist, strength (Epley e1RM ≤ 10 reps, main lift trained most recently), cigarettes (smoke-free days from week 10), steps, sleep; tones `good | neutral` only; spark = last 28 days.
+- [ ] `MilestoneCardModel`: next milestone week, date (last day of plan week) and days left; one row per field present, in order; baseline → current → target; progress 0–1 clamped; no bar when no current value; resting HR hidden when the beta-blocker setting is on; status hidden before week 4, then met / close (within 10%) / behind, never an error tone; result card for 7 days after the date.
+- [ ] "First weekly summary arrives Mon ‹date›" date helper.
+- [ ] Tests (fixed clocks): milestone week 1 → week 12, "28 Feb · 81 days" on 9 Dec, five rows, no chips; from week 4 chips; weight 66.2 "+0.2 since start"; goblet squat e1RM 16.7 "▲ 3.3"; cigarettes 8.5 "▼ 1.5 vs baseline 10"; week 10 smoke-free days; weight change switches to 7-day avg at 14 weigh-ins.
+
+## US-68 Smoking card engine [07 Data, Rules]
+**Owns:** `lib/engine/smoking.dart` (additions only; keep existing API), `test/engine/smoking_test.dart`. Check what already exists first (limit, money saved, trigger insight) and add only what is missing.
+
+Phone test: none (engine).
+
+Tasks
+- [ ] `SmokingCardModel` per the 07 JSON: `week, limit, today, mode (taper | smokeFree), quitDate, daysToQuit, moneySavedInr, resistedThisWeek, smokeFreeDays, bestSmokeFreeStreak`; over-limit flag (no extra dots).
+- [ ] Money saved: complete days only, per-day `max(0, baseline − logged) × price`, today excluded until midnight; Indian digit grouping formatter (₹1,23,456).
+- [ ] Info tile values: sleep last night (hours and "23:05 – 06:15" from bedtime / wake), cravings resisted this plan week, "Smoke-free since 15 Feb" after the quit date.
+- [ ] Tests: week 1 limit 9, week 10 (8 Feb 2027) smoke-free; Mon 9, Tue 8 at ₹18 = ₹54; 9 Dec 2026 → 68 days to quit; never negative per day; grouping.
+
+---
+
+# Wave 5 — tab screens (8 agents in parallel; start after Wave 4 is merged)
+
+Each story fills the stub files and screens it owns; no one edits router or app files.
+
+## US-69 Train tab [04]
+**Owns:** `lib/features/train/**`, `lib/features/exercise/**`, `lib/features/run/**`, `lib/features/plan_browser/**`, `test/features/train/**`, `test/features/exercise/**`, goldens.
+
+Phone test: Train shows the week strip with today selected, tap Fri → card updates; Start from today's card opens the player; library opens as a pushed screen with the pill visible, search "pull" finds 5 exercises with "This week" on; switch to Food and back → Train root.
+
+Tasks
+- [ ] Train home: `WeekStrip`, `SessionCard` with the button table per day state, This-week list, three link tiles (Exercises, Run log, Plan) [04 Screens, Rules].
+- [ ] Providers over `buildWeek` (US-65); selecting a day updates the card; row tap = strip tap; Semantics "Fri 11 Dec, Light full body, upcoming".
+- [ ] Exercise library: `SearchField` ignoring filters, `ChipRow` (This week / In this phase / All, Muscle ▾, Equipment ▾ multi-select sheets), 2-column grid with photo or placeholder, sort today → phase → A–Z [04 Exercise library].
+- [ ] Guide, run log and plan browser keep Phase 1/2 behaviour with 01 tokens; opened with `push`.
+- [ ] Tests: the 04 acceptance bullets that are widget-level (buttons per state, badges in week 8 / light day, "pull" search, tab switch returns to Train root); goldens Train home + library light/dark; 130%.
+
+## US-70 Food home, Meals view and Meal detail [05 Food home, Meals view, Meal detail]
+**Owns:** `lib/features/meals/**` (incl. `food_home_screen.dart`), `lib/features/food/meal_detail_screen.dart`, `test/features/meals/**`, goldens.
+
+Phone test: at 13:10 Food shows "1,438 kcal left · 481 of 1,919 planned", lunch highlighted; tap lunch → detail; Mark eaten → Today's protein tile and progress update; Undo reverts; switch tabs and back: the same segment stays.
+
+Tasks
+- [ ] Food home scaffold: top bar, `SegmentedControl` (Meals · Recipes · Shopping) bound to `foodSegmentProvider`; hosts `RecipesView` (US-71) and `ShoppingView` (US-72) as children.
+- [ ] Meals view: summary card with macro bars (protein turns `success` + ✓ at target), slot list with state icons, long-press Skip / Swap sheet [05 Meals view].
+- [ ] Meal detail (pushed, bar visible): header card, dish list (recipe chevron or "no recipe"), supplements row, Swap + Mark eaten / Eaten ✓ · Undo; writes meal log and `timeline_log`, Undo snackbar, updates Today [05 Meal detail].
+- [ ] Tests: summary at fixed clock 13:10, mark-eaten ripple to Today tile + progress and undo, segment kept across tab switch, Today's Shopping row opens Food → Shopping; goldens Meals + Meal detail; 130%.
+
+## US-71 Recipes view, Recipe and Batch cook [05 Recipes view, Recipe]
+**Owns:** `lib/features/food/recipes_view.dart`, `lib/features/food/recipe_list_screen.dart`, `lib/features/food/recipe_screen.dart`, `lib/features/food/batch_cook_screen.dart`, `test/features/food/**` (except meal detail tests), goldens.
+
+Phone test: Recipes segment: search, "This week" chips, batch-cook card; open tandoori chicken (pill hidden, screen stays on), scale 1 → 2, tick ingredients and steps, leave and reopen → ticks reset.
+
+Tasks
+- [ ] `RecipesView`: `SearchField`, `ChipRow` (This week · Breakfast · Lunch · Dinner · Snack · Batch-cookable · Under 15 min), batch-cook card, list card, `EmptyState` "No recipes match" [05 Recipes view].
+- [ ] Recipe screen (full-screen route): servings card with 48 dp stepper (1–6), ingredient `CheckRow`s, step rows, batch / quick notes, "Find a video" (disabled offline "Needs internet") [05 Recipe].
+- [ ] Batch-cook screen (pushed, bar visible) restyled; logic untouched.
+- [ ] Tests: scaling 1 → 2 doubles quantities and re-applies kitchen units (tandoori chicken), ticks reset on close, empty result; goldens Recipes + Recipe; 130%.
+
+## US-72 Shopping view and Have-at-home [05 Shopping view]
+**Owns:** `lib/features/shopping/**`, `test/features/shopping/**`, goldens.
+
+Phone test: Shopping segment: 1 wk / 2 wk / Month, tick items (moves to the bottom of its section, survives restart), Share, "Have at home" opens a pushed screen with the pill, low-use warning on paneer and bread.
+
+Tasks
+- [ ] `ShoppingView`: equal-width period chips, info row + Share, "Have at home", BUY NOW sections as separate cards using `CheckRow`, ticked-to-bottom ordering, low-use warning icon + text, top-up sections for 2-week / month, PANTRY CHECK card [05 Shopping view].
+- [ ] Have-at-home screen restyled (pushed, bar visible); Phase 2 03 logic and golden values untouched.
+- [ ] Tests: existing shopping golden tests stay green; ordering widget test; paneer and bread warning with icon + text; restart persistence; goldens; 130%.
+
+## US-73 Progress home [06 Order, Weekly summary, Milestone, Metric tiles, PBs and streaks]
+**Owns:** `lib/features/progress/progress_screen.dart`, `lib/features/progress/progress_providers.dart`, `lib/features/progress/weekly_summary_card.dart`, `lib/features/progress/milestone_card.dart` (new), `lib/features/progress/metric_grid.dart` (new), `test/features/progress/progress_home_test.dart`, goldens.
+
+Phone test: Progress with 28 seeded days: milestone card, six tiles with sparklines, PBs, streaks; tap a tile → chart opens as a pushed screen with the pill visible; back; Monday summary card Dismiss.
+
+Tasks
+- [ ] Order per 06: top bar "Week N of 52", weekly summary card or "first summary arrives" info card, `MilestoneCard` (rows + chips), "THIS WEEK" 2 × 3 `MetricTile` grid, PBs (latest 5), Streaks, "Past weekly summaries" text button (→ `/progress/summaries`).
+- [ ] Tiles push `/progress/chart/<metric>`; Cigarettes tile pushes `/more/history`; long-press nothing.
+- [ ] Providers over US-67 models; no rule logic in widgets.
+- [ ] Tests: milestone card week 1 (no chips), from week 4 chips, tiles from fixtures, sparkline hidden under 2 points, no red tone; goldens; 130%.
+
+## US-74 Chart screen and past summaries [06 Chart screen, Weekly summary]
+**Owns:** `lib/features/progress/chart_screen.dart`, `lib/features/progress/progress_chart.dart`, `lib/features/progress/past_summaries_screen.dart`, `lib/features/progress/chart_providers.dart` (new), `test/features/progress/chart_*_test.dart`, goldens.
+
+Phone test: open Weight, Waist, Lifts, Steps, Sleep charts from Progress; switch 4 wk / 12 wk / All; entries list with long-press to that day's log; Past summaries lists earlier weeks and milestone results.
+
+Tasks
+- [ ] `ChartScreen(metric)` for `weight waist lifts cigarettes steps sleep water`: range chips, chart card with headline, fl_chart styled from `AppColors` and text theme (band, dots, 7-day line, milestone markers, deload shading, gaps > 7 days), legend row, Semantics summary, entries list [06 Chart screen].
+- [ ] Weight chart band from 66 kg (week 0) to 62–63 kg (week 12); handles 0, 1 and 365 points.
+- [ ] `PastSummariesScreen`: past weekly summaries and "Milestones" results.
+- [ ] Tests: 0 / 1 / 365 points, range chips, long-press opens the log, series distinguishable without colour; goldens weight chart; 130%.
+
+## US-75 More tab, smoking card and log flow [07 Smoking card, Logging, Info tiles, Lists]
+**Owns:** `lib/features/more/**`, `lib/features/habits/smoking_card.dart` (new, the More card), `lib/features/habits/smoking_log.dart`, `lib/features/habits/trigger_sheet.dart` (new), `test/features/more/**`, goldens.
+
+Phone test: More shows "5 of 9 today" with dots, log a cigarette in one tap (trigger sheet, Undo 5 s), "I have a craving" opens the timer, quit date / money saved / sleep / cravings tiles, the two list cards; tap Settings → pushed with pill; tab away and back → More root.
+
+Tasks
+- [ ] More screen: `SmokingCard` (taper dots, over-limit neutral line, smoke-free mode, "Details" → `/more/smoking`), 2 × 2 info tiles (Sleep → `/more/history`), two `ListCard`s with the 07 rows and second lines (Check-in "First one Sun 20 Dec · in 11 days" / "Due today") [07 Screens, Lists].
+- [ ] Log flow: immediate row, trigger sheet with `SelectChip`s and Skip, snackbar "Logged · N today" with Undo 5 s, `mediumImpact`, Today row and widget refresh [07 Logging].
+- [ ] All navigation via `AppRoutes` + `push`.
+- [ ] Tests: week 1 limit 9 and 9 dots, week 10 smoke-free, log + undo, over limit (no dots, no red), tiles values; goldens More light/dark; 130%.
+
+## US-76 Craving timer, smoking details, habits history, About and Settings [07 Craving, Smoking details, Lists]
+**Owns:** `lib/features/habits/craving_screen.dart`, `lib/features/habits/smoking_screen.dart`, `lib/features/habits/habits_history_screen.dart`, `lib/features/settings/**`, `lib/features/daily_log/**`, `lib/features/checkin/**`, `test/features/habits/**`, `test/features/settings/**`, goldens.
+
+Phone test: craving timer runs 4:00 with the breathing circle and keeps running with the screen off, "It passed" logs a resisted craving, "End now" asks the question; Smoking details shows the trigger insight, WHAT'S IMPROVING and quitline Call; Habits history lists smoking / sleep / steps / water and opens their charts; About shows the palette credit and licences; Settings shows Glass effects and Doctor's number.
+
+Tasks
+- [ ] Craving timer (full-screen, pill hidden): 4 s in / 6 s out circle, m:ss from 4:00, quick-option chips, "End now" question sheet, `disableAnimations` label-only mode, keeps running screen-off [07 Craving timer].
+- [ ] Smoking details (pushed): trigger insight, WHAT'S IMPROVING from `quit_milestones.json` with source, Quitline card with `tel:` [07 Smoking details].
+- [ ] Habits history: `ListCard` of smoking / sleep / steps / water, each `push`es `/progress/chart/<metric>` (US-74).
+- [ ] About screen (stub from US-63): plan version, content credits, palette credit "Colours from Sanzo Wada, A Dictionary of Color Combinations, 1933", licences including Manrope OFL; Settings second lines per 07.
+- [ ] Daily log and check-in restyled to 01 tokens, pushed with the pill visible.
+- [ ] Tests: craving flow with fake async (4:00, 4 s / 6 s, 0 → resisted, End now question), Settings contains Glass effects and Doctor's phone number, About shows credit and licence; goldens craving + smoking details; 130%.
+
+---
+
+# Wave 6 — acceptance (1 agent)
+
+## US-77 Cross-tab acceptance and close-out
+**Owns:** everything, sequentially; no other Phase 3 branch may be open.
+
+Tasks
+- [ ] Integration test (`integration_test/navigation_test.dart`): for every tab, open each pushed screen, switch tabs and back, assert the tab root shows; pill visible on pushed screens and hidden on player / recipe / craving; the user's scenario More → Settings → Food → More.
+- [ ] Walk the acceptance lists of 04–07: every box ticked, or deferred with a reason in `00_INDEX.md`.
+- [ ] `flutter analyze` clean, `flutter test` green, goldens reviewed, no `Color(0x…)` / `Colors.*` outside `lib/ui/theme/`, release APK size growth recorded.
+- [ ] Update CLAUDE.md "Current milestone"; tick this file.
+- [ ] User: phone pass over all four tabs and their sub-screens in light and dark at 130% text.
+
+---
+
 ## Phase 3 done when
-- Every acceptance criterion in 01–03 is ticked or explicitly deferred to Phase 4 in `00_INDEX.md`.
+- Every acceptance criterion in 01–07 is ticked or explicitly deferred to Phase 4 in `00_INDEX.md`.
 - No `Color(0x…)` / `Colors.*` outside `lib/ui/theme/`; no deprecated Phase 2 components left.
 - `flutter analyze` clean, `flutter test` green (goldens regenerated and reviewed), phone passes done in light and dark.
+- Sub-screens never persist inside a tab; the pill stays on pushed screens (US-63, US-77).

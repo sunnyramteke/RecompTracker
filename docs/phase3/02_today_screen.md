@@ -1,6 +1,6 @@
 # 02 — Today screen (Phase 3)
 
-Replaces the layout, timeline interaction and rings of Phase 2 `04_today_screen.md`. The Phase 2 **Next Up rules**, **timeline item kinds** and **edge cases** stay and are repeated here so this file stands alone. Visual reference: `prototypes/today.html`.
+Replaces the layout, timeline interaction and rings of Phase 2 `04_today_screen.md`. The Phase 2 **Next Up rules**, **timeline item kinds** and **edge cases** stay and are repeated here so this file stands alone. Visual reference: `prototypes/today.html` (Wednesday menu from `plan.json`, week 1; logs are sample data).
 
 ## Goal
 
@@ -11,7 +11,7 @@ Opening the app at any time shows the one thing to do next, today's three key nu
 - As the user, at 13:10 I open the app and see "Lunch (tiffin) · 13:30 · in 20 min" as the biggest thing on screen, with "Mark eaten" one tap away.
 - As the user, I swipe the walk right when I'm back and it's done; if I swiped the wrong row I tap Undo.
 - As the user, I swipe the snack left to snooze it 30 minutes, skip it with a reason, or swap the meal.
-- As the user, I see "41 g to go" for protein instead of a ring I have to interpret.
+- As the user, I see "97 g to go" for protein instead of a ring I have to interpret.
 - As the user, finished items fold away so the list shows what's left; I can expand them to check.
 - As the user, if a stop card is active it is the first thing I see and can't be hidden.
 
@@ -59,14 +59,14 @@ Example:
 │ 9 Dec                                │
 │ ┌────────┐ ┌────────┐ ┌────────┐     │
 │ │Protein │ │Steps   │ │Water ✓ │     │  StatTiles
-│ │84 g    │ │3.2k    │ │3 L     │     │
+│ │28 g    │ │3.2k    │ │3 L     │     │
 │ │▬▬▬▬░░  │ │▬▬▬░░░  │ │▬▬▬▬▬▬  │     │
-│ │41 g to go│3.8k to go│Target met│   │
+│ │97 g to go│3.8k to go│Target met│   │
 │ └────────┘ └────────┘ └────────┘     │
 │ ┌──────────────────────────────────┐ │
 │ │■ NEXT UP        13:30 · in 20 min│ │  NextUpCard (or StopCard)
 │ │Lunch (tiffin)                    │ │
-│ │2 roti · chicken curry · sabzi    │ │
+│ │Rice · dal · tandoori chicken · … │ │
 │ │[ View recipe ] [ ✓ Mark eaten ]  │ │
 │ └──────────────────────────────────┘ │
 │ ▬▬▬▬▬▬▬░░░░░░░░░░░░       4 of 10 done│  DayProgressBar
@@ -77,12 +77,12 @@ Example:
 │ ┌──────────────────────────────────┐ │
 │ │◉ 13:30 ■ Lunch (tiffin)      now │ │  TimelineCard (remaining)
 │ │○ 14:00 ■ 10-min walk             │ │
-│ │○ 16:30 ■ Sprouts chaat + tea     │ │
+│ │○ 16:30 ■ Whey + tea              │ │
 │ │◌ 20:00 ■ Dinner        [Skipped] │ │
 │ │○ 22:15 ■ Wind-down               │ │
 │ └──────────────────────────────────┘ │
 │ ┌──────────────────────────────────┐ │
-│ │■ HABITS  Cigarettes 4 today · limit 10 [+]│ compact rows (Phase 2 07, 03)
+│ │■ HABITS  Cigarettes 4 today · limit 9 [+]│ compact rows (Phase 2 07, 03)
 │ │■ SHOPPING  Fresh top-up due · 23 items  │
 │ └──────────────────────────────────┘ │
 │  ╭────────────────────────────────╮  │
@@ -105,6 +105,7 @@ Action sheet (swipe left)          Skip step
 
 1. Top app bar: day name (`labelSmall` caps, `muted`) over the date (`headlineSmall`), badges on the right (01 §Badges: Week N, phase name, Deload, Light day with reason tooltip, Maintenance week). Transparent at scroll offset 0; glass after.
 2. Stat tiles row (Protein · Steps · Water).
+   - On Mondays, until dismissed: the weekly summary card (06 §Weekly summary card) sits here, between the tiles and the Next Up card.
 3. `StopCard` if one is active, otherwise `NextUpCard`.
 4. `DayProgressBar`.
 5. Section label "TODAY" + hint "Swipe a row → done · ← more" (hint hidden after the user has completed 5 swipes in total; store `swipeHintCount` in settings).
