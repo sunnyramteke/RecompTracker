@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,19 +7,23 @@ import 'package:flutter/services.dart';
 import '../../engine/set_timer.dart';
 import '../../ui/ui.dart';
 
-/// The active row of a time-based set: Start, 3-2-1, hold, auto-stop; per-side
-/// sets run twice. Calls [onDone] with the seconds held (the longer side).
+/// The active card of a time-based set (03 Hold timer): Start hold, 3-2-1,
+/// hold, switch sides (per side runs twice), auto-log at 0. "Done" logs the
+/// seconds actually held; "Stop" cancels without logging.
 class HoldRow extends StatefulWidget {
   const HoldRow({
     super.key,
     required this.setNo,
+    required this.setCount,
     required this.targetSec,
     required this.perSide,
     required this.onDone,
+    this.onStart,
   });
-  final int setNo, targetSec;
+  final int setNo, setCount, targetSec;
   final bool perSide;
   final ValueChanged<int> onDone;
+  final VoidCallback? onStart; // the player cancels a running rest
 
   @override
   State<HoldRow> createState() => _HoldRowState();
@@ -45,8 +50,10 @@ class _HoldRowState extends State<HoldRow> {
       case TimerPhase.hold:
         AppHaptics.setDone();
       case TimerPhase.switchSides:
-        _tick?.cancel();
-        HapticFeedback.heavyImpact(); // "Switch sides"
+        HapticFeedback.heavyImpact();
+        ScaffoldMessenger.maybeOf(context)
+            ?.showSnackBar(const SnackBar(content: Text('Switch sides')));
+        _apply(n.start()); // 3-2-1 again, no tap needed
       case TimerPhase.done:
         _tick?.cancel();
         AppHaptics.setDone();
@@ -57,6 +64,7 @@ class _HoldRowState extends State<HoldRow> {
   }
 
   void _start() {
+    widget.onStart?.call();
     _apply(_t.start());
     _tick?.cancel();
     _tick = Timer.periodic(
@@ -65,53 +73,93 @@ class _HoldRowState extends State<HoldRow> {
     );
   }
 
+  void _cancel() {
+    _tick?.cancel();
+    setState(() => _t = SetTimer(widget.targetSec, perSide: widget.perSide));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     final text = Theme.of(context).textTheme;
-    final side = widget.perSide ? ' · side ${_t.side} of 2' : '';
-    final (big, label, action) = switch (_t.phase) {
+    final side = _t.side == 1 ? 'left' : 'right';
+    final each = widget.perSide ? ' each side' : '';
+    final (big, label) = switch (_t.phase) {
       TimerPhase.idle => (
         '${widget.targetSec} s',
-        'Set ${widget.setNo}$side',
-        FilledButton(onPressed: _start, child: const Text('Start')),
+        'Target ${widget.targetSec} s$each',
       ),
       TimerPhase.countdown => (
         '${_t.left}',
-        'Get ready$side',
-        const SizedBox.shrink(),
+        'Get ready${widget.perSide ? ' · $side side' : ''}',
       ),
       TimerPhase.hold => (
-        '${_t.left} s',
-        'Hold$side',
-        FilledButton.tonal(
-          onPressed: () => _apply(_t.stop()),
-          child: const Text('Stop'),
-        ),
+        '${_t.left ~/ 60}:${(_t.left % 60).toString().padLeft(2, '0')}',
+        'Hold${widget.perSide ? ' · $side side' : ''}',
       ),
-      TimerPhase.switchSides => (
-        'Switch sides',
-        'Side ${_t.side} of 2',
-        FilledButton(onPressed: _start, child: const Text('Start')),
-      ),
-      TimerPhase.done => (
-        'Done',
-        'Set ${widget.setNo}',
-        const SizedBox.shrink(),
-      ),
+      _ => ('', ''),
     };
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: text.labelLarge),
-              Text(big, style: tabular(text.headlineMedium)),
-            ],
+    final idle = _t.phase == TimerPhase.idle;
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.m),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border.all(color: c.brand, width: 2),
+        borderRadius: BorderRadius.circular(AppRadius.hero),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Set ${widget.setNo} of ${widget.setCount}$each',
+            style: text.labelLarge,
           ),
-        ),
-        action,
-      ],
+          const SizedBox(height: AppSpace.s),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: text.bodyMedium?.copyWith(color: c.muted),
+          ),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              big,
+              textAlign: TextAlign.center,
+              style: tabular(text.displayMedium),
+            ),
+          ),
+          const SizedBox(height: AppSpace.m),
+          if (idle)
+            AppButton(label: 'Start hold', large: true, onPressed: _start)
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    label: 'Stop',
+                    large: true,
+                    variant: AppButtonVariant.secondary,
+                    onPressed: _cancel,
+                  ),
+                ),
+                if (_t.phase == TimerPhase.hold) ...[
+                  const SizedBox(width: AppSpace.m),
+                  Expanded(
+                    child: AppButton(
+                      label: '✓ Done',
+                      large: true,
+                      onPressed: () {
+                        _tick?.cancel();
+                        AppHaptics.setDone();
+                        widget.onDone(math.max(1, _t.elapsed));
+                      },
+                    ),
+                  ),
+                ],
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

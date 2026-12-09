@@ -156,7 +156,7 @@ Tasks
 - [x] Stop card wiring: shows in the Next Up slot, dismissal via US-50 queries, supplement chip on breakfast row logs creatine [02].
 - [x] Edge cases: before start / after week 52, rest day, midnight rollover, all done → "All done for today" [02 Edge cases].
 - [x] Perf check: cold start with 90 days of logs renders < 500 ms (profile build; record the number in the story). Headless proxy only: `loadTodaySnapshot` with 90 days of logs = 1 ms (test); on-device profile-build timing and 60 fps scroll left for the phone test.
-- [x] User: phone test above.
+- [ ] User: phone test above.
 
 ## US-58 Workout player [03]
 **Owns:** `lib/features/workout/**`, `test/features/workout/**`, goldens for the player.
@@ -172,7 +172,7 @@ Tasks
 - [x] Summary: three stat cards, PERSONAL BESTS, NEXT TIME (▲ raises), note, energy chips, "Done" writes `end_reason` [03 Summary].
 - [x] Phase 2 behaviours kept: `P1_UPPER_CIRCUIT` rounds as checklist, plate sheet restyled, run-walk untouched, resume prompt [03 Not designed].
 - [x] Tests: 2-taps-per-exercise count, summary volume vs fixtures, PB rows, leave/resume integration, 130% overflow.
-- [x] User: phone test above.
+- [ ] User: phone test above.
 
 ## US-59 Food, recipes and shopping restyle [00_INDEX row 04]
 **Owns:** `lib/features/food/**`, `lib/features/meals/**`, `lib/features/shopping/**`, their tests and goldens. (Not designed in Phase 3: build with 01 components, no new behaviour.)
