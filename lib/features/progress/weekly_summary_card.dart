@@ -24,7 +24,6 @@ class WeeklySummaryTodayCard extends ConsumerWidget {
         .firstOrNull;
     if (row == null) return const SizedBox.shrink();
     return AppCard(
-      accent: Theme.of(context).colorScheme.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -87,7 +86,7 @@ class WeekSummaryView extends StatelessWidget {
           ),
         if (s.highlight != null) ...[
           const SizedBox(height: AppSpace.xs),
-          BadgeChip(s.highlight!, color: context.accents.success),
+          StatusBadge(s.highlight!, kind: BadgeKind.best),
         ],
         const SizedBox(height: AppSpace.s),
         Text('Focus next week: ${s.focus}', style: t.titleSmall),

@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recomp_tracker/features/progress/progress_chart.dart';
+import 'package:recomp_tracker/ui/theme/app_theme.dart';
 
 final start = DateTime.utc(2026, 12, 7);
 
@@ -10,12 +11,20 @@ Future<void> pumpChart(
   List<FlSpot> spots, {
   List<int> deload = const [],
   bool band = false,
+  Brightness brightness = Brightness.light,
+  double scale = 1,
 }) => tester.pumpWidget(
   MaterialApp(
+    theme: buildTheme(brightness),
+    builder: (c, w) => MediaQuery(
+      data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)),
+      child: w!,
+    ),
     home: Scaffold(
       body: ProgressChart(
         title: 'Weight',
         start: start,
+        legend: const ['Weight'],
         lines: [ChartLine(spots, Colors.blue, dots: true)],
         deloadWeeks: deload,
         band: band
@@ -75,5 +84,34 @@ void main() {
       FlSpot(16, 4),
     ]);
     expect(out.map((s) => s.isNull()), [false, false, true, false, false]);
+  });
+
+  for (final b in Brightness.values) {
+    testWidgets('golden ${b.name}', (tester) async {
+      await pumpChart(
+        tester,
+        [for (var i = 0; i < 20; i++) FlSpot(i.toDouble(), 66 - i / 10)],
+        brightness: b,
+        band: true,
+      );
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(ProgressChart),
+        matchesGoldenFile('goldens/progress_chart_${b.name}.png'),
+      );
+    });
+  }
+
+  testWidgets('130% text: no overflow, legend has a marker glyph', (
+    tester,
+  ) async {
+    await pumpChart(
+      tester,
+      [for (var i = 0; i < 20; i++) FlSpot(i.toDouble(), 66 - i / 10)],
+      scale: 1.3,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('● Weight'), findsOneWidget);
   });
 }

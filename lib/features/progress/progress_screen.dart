@@ -68,7 +68,12 @@ class _ProgressState extends ConsumerState<_Progress> {
     );
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpace.screen),
+      padding: EdgeInsets.fromLTRB(
+        AppSpace.screen,
+        AppSpace.screen,
+        AppSpace.screen,
+        AppSpace.screen + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         SegmentedButton<int>(
           segments: const [
@@ -171,13 +176,8 @@ class _ProgressState extends ConsumerState<_Progress> {
     required double? minX,
     required int phase,
   }) {
-    final scheme = Theme.of(context).colorScheme;
-    final palette = [
-      scheme.primary,
-      context.accents.food,
-      context.accents.training,
-      context.accents.habits,
-    ];
+    final c = AppColors.of(context);
+    final palette = [c.brand, c.food, c.training, c.habits];
     double x(String date) =>
         parseDate(date).difference(plan.startDate).inDays.toDouble();
     ProgressChart chart(
@@ -224,7 +224,7 @@ class _ProgressState extends ConsumerState<_Progress> {
             [
               ChartLine(
                 [for (final e in w.entries) FlSpot(x(e.key), e.value)],
-                scheme.outline,
+                c.muted,
                 dots: true,
                 width: 1,
               ),
@@ -235,7 +235,7 @@ class _ProgressState extends ConsumerState<_Progress> {
                         case final m?)
                       FlSpot(x(e.key), m),
                 ],
-                scheme.primary,
+                c.brand,
                 width: 3,
               ),
             ],
@@ -252,7 +252,7 @@ class _ProgressState extends ConsumerState<_Progress> {
             [
               ChartLine(
                 [for (final e in d.waists.entries) FlSpot(x(e.key), e.value)],
-                scheme.primary,
+                c.brand,
                 dots: true,
               ),
             ],
@@ -305,7 +305,7 @@ class _ProgressState extends ConsumerState<_Progress> {
                 for (final e in pullups.entries)
                   FlSpot(x(e.key), e.value.toDouble()),
               ],
-              scheme.primary,
+              c.brand,
               dots: true,
             ),
           ], deload: plan.deloadWeeks),
@@ -323,7 +323,7 @@ class _ProgressState extends ConsumerState<_Progress> {
                         r.durationMin != null)
                       FlSpot(x(r.date), r.durationMin!),
                 ],
-                scheme.primary,
+                c.brand,
                 dots: true,
               ),
             ])
@@ -334,7 +334,7 @@ class _ProgressState extends ConsumerState<_Progress> {
                   for (final r in d.tests)
                     if (r.fiveKMin != null) FlSpot(x(r.date), r.fiveKMin!),
                 ],
-                scheme.primary,
+                c.brand,
                 dots: true,
               ),
             ], invert: true),
@@ -351,7 +351,7 @@ class _ProgressState extends ConsumerState<_Progress> {
                   if (m.shoulderCm != null && m.waistCm != null)
                     FlSpot(x(m.date), m.shoulderCm! / m.waistCm!),
               ],
-              scheme.primary,
+              c.brand,
               dots: true,
             ),
           ]),
@@ -396,12 +396,15 @@ const _startKeys = {
   'Resting': 'restingHrBpm',
 };
 
-Color _statusColor(BuildContext context, MilestoneStatus s) => switch (s) {
-  MilestoneStatus.met => context.accents.success,
-  MilestoneStatus.close => context.accents.warning,
-  MilestoneStatus.behind => context.accents.danger,
-  MilestoneStatus.unknown => Theme.of(context).colorScheme.outline,
-};
+Color _statusColor(BuildContext context, MilestoneStatus s) {
+  final c = AppColors.of(context);
+  return switch (s) {
+    MilestoneStatus.met => c.success,
+    MilestoneStatus.close => c.warning,
+    MilestoneStatus.behind => c.danger,
+    MilestoneStatus.unknown => c.muted,
+  };
+}
 
 class _MilestoneBars extends StatelessWidget {
   const _MilestoneBars(this.rows, this.profile);
@@ -467,7 +470,7 @@ class _MilestoneResult extends StatelessWidget {
                 : r.status == MilestoneStatus.unknown
                 ? 'no data'
                 : 'not met'}',
-            style: TextStyle(color: _statusColor(context, r.status)),
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
       ],
     ),

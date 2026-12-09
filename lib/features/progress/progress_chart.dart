@@ -62,7 +62,7 @@ class ProgressChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final c = AppColors.of(context);
     final t = Theme.of(context).textTheme;
     final sign = invert ? -1.0 : 1.0;
     List<FlSpot> visible(List<FlSpot> s) => [
@@ -88,19 +88,34 @@ class ProgressChart extends StatelessWidget {
               show: l.dots,
               checkToShowDot: (s, _) =>
                   spots.length < 60 || l.filledX.contains(s.x),
-              getDotPainter: (s, _, _, _) => FlDotCirclePainter(
-                radius: l.filledX.contains(s.x) ? 4 : 2.5,
-                color: l.filledX.contains(s.x) ? l.color : scheme.surface,
-                strokeColor: l.color,
-                strokeWidth: 1.5,
-              ),
+              getDotPainter: (s, _, _, _) {
+                final filled = l.filledX.contains(s.x);
+                final fill = filled ? l.color : c.surface;
+                final r = filled ? 4.0 : 2.5;
+                // Shape per series so lines differ without colour.
+                return switch (lines.indexOf(l) % 3) {
+                  1 => FlDotSquarePainter(
+                    size: r * 2,
+                    color: fill,
+                    strokeColor: l.color,
+                    strokeWidth: 1.5,
+                  ),
+                  2 => FlDotCrossPainter(size: r * 2, color: l.color),
+                  _ => FlDotCirclePainter(
+                    radius: r,
+                    color: fill,
+                    strokeColor: l.color,
+                    strokeWidth: 1.5,
+                  ),
+                };
+              },
             ),
           ),
         if (band != null)
           for (final b in [band!.$1, band!.$2])
             LineChartBarData(
               spots: [for (final p in b) FlSpot(p.x, p.y * sign)],
-              color: scheme.primary.withValues(alpha: 0.3),
+              color: c.brand.withValues(alpha: 0.3),
               barWidth: 1,
               dotData: const FlDotData(show: false),
             ),
@@ -120,7 +135,7 @@ class ProgressChart extends StatelessWidget {
               BetweenBarsData(
                 fromIndex: bandFrom,
                 toIndex: bandFrom + 1,
-                color: scheme.primary.withValues(alpha: 0.12),
+                color: c.brand.withValues(alpha: 0.12),
               ),
           ],
           rangeAnnotations: RangeAnnotations(
@@ -130,7 +145,7 @@ class ProgressChart extends StatelessWidget {
                   VerticalRangeAnnotation(
                     x1: ((w - 1) * 7.0).clamp(lo, maxX),
                     x2: (w * 7.0).clamp(lo, maxX),
-                    color: scheme.outline.withValues(alpha: 0.15),
+                    color: c.track,
                   ),
             ],
           ),
@@ -139,7 +154,7 @@ class ProgressChart extends StatelessWidget {
               for (final y in targets)
                 HorizontalLine(
                   y: y * sign,
-                  color: scheme.outline,
+                  color: c.muted,
                   strokeWidth: 1,
                   dashArray: [6, 4],
                 ),
@@ -149,7 +164,7 @@ class ProgressChart extends StatelessWidget {
                 if (x >= lo && x <= maxX)
                   VerticalLine(
                     x: x,
-                    color: scheme.tertiary,
+                    color: c.muted,
                     strokeWidth: 1,
                     dashArray: [2, 3],
                   ),
@@ -181,13 +196,14 @@ class ProgressChart extends StatelessWidget {
           ),
           lineTouchData: LineTouchData(
             touchTooltipData: LineTouchTooltipData(
+              getTooltipColor: (_) => c.ink,
               getTooltipItems: (spots) => [
                 for (final s in spots)
                   s.barIndex >= bandFrom
                       ? null
                       : LineTooltipItem(
                           '${date(s.x)}\n${value(s.y)}',
-                          TextStyle(color: s.bar.color),
+                          t.labelSmall!.copyWith(color: c.bg),
                         ),
               ],
             ),
@@ -213,7 +229,7 @@ class ProgressChart extends StatelessWidget {
               children: [
                 for (final (i, label) in legend!.indexed)
                   Text(
-                    label,
+                    '${const ['●', '■', '✕'][i % 3]} $label',
                     style: t.labelSmall?.copyWith(color: lines[i].color),
                   ),
               ],
