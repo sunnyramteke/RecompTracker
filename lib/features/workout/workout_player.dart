@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../app/routes.dart';
 import '../../app/app.dart';
 import '../../app/db_providers.dart';
 import '../../app/providers.dart';
@@ -537,7 +538,7 @@ class _PlayerState extends ConsumerState<_Player> with WidgetsBindingObserver {
                       child: StopCard(
                         reason: stop.reason,
                         doctorPhone: ref.watch(doctorPhoneProvider),
-                        onAddNumber: () => context.go('/more/settings'),
+                        onAddNumber: () => context.push(AppRoutes.settings),
                         onSpoken: () {
                           ref
                               .read(databaseProvider)

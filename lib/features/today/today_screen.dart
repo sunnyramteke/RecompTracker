@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../app/routes.dart';
 import '../../app/app.dart';
 import '../../app/db_providers.dart';
 import '../../app/providers.dart';
@@ -118,7 +119,7 @@ class _Today extends ConsumerWidget {
               TextButton.icon(
                 icon: const Icon(Icons.edit_note),
                 label: const Text('Daily log'),
-                onPressed: () => context.go('/more/log'),
+                onPressed: () => context.push(AppRoutes.log()),
               ),
             ],
           ),
@@ -369,7 +370,7 @@ class _PartTile extends StatelessWidget {
             child: FilledButton.icon(
               icon: const Icon(Icons.play_arrow),
               label: const Text('Start workout'),
-              onPressed: () => context.go('/today/workout/$token'),
+              onPressed: () => context.push(AppRoutes.todayWorkout(token)),
             ),
           ),
         ),
@@ -399,15 +400,12 @@ class _PartTile extends StatelessWidget {
         ].join(' · '),
       ),
       trailing: const Icon(Icons.timer),
-      onTap: () => context.go(
-        Uri(
-          path: '/today/run',
-          queryParameters: {
-            'kind': run.kind.name,
-            'set': run.description,
-            if (run.orSport) 'sport': '1',
-          },
-        ).toString(),
+      onTap: () => context.push(
+        AppRoutes.todayRun({
+          'kind': run.kind.name,
+          'set': run.description,
+          if (run.orSport) 'sport': '1',
+        }),
       ),
     ),
     ActivityPart(:final label) => ListTile(
@@ -559,7 +557,7 @@ class _ResumeCard extends ConsumerWidget {
           'Resume session (started ${DateFormat.Hm().format(s.startedAt)})?',
         ),
         trailing: FilledButton(
-          onPressed: () => context.go('/today/workout/${s.workoutId}'),
+          onPressed: () => context.push(AppRoutes.todayWorkout(s.workoutId)),
           child: const Text('Resume'),
         ),
       ),

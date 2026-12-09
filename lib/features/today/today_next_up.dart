@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/nav_state.dart';
+import '../../app/routes.dart';
 import '../../app/db_providers.dart';
 import '../../app/providers.dart';
 import '../../data/database.dart';
@@ -55,7 +57,7 @@ class TodayNextUp extends ConsumerWidget {
       return StopCard(
         reason: stop.reason,
         doctorPhone: ref.watch(doctorPhoneProvider),
-        onAddNumber: () => context.go('/more/settings'),
+        onAddNumber: () => context.push(AppRoutes.settings),
         onSpoken: () async {
           await ref
               .read(databaseProvider)
@@ -110,7 +112,7 @@ class TodayNextUp extends ConsumerWidget {
         secondary = 'Skip';
         primary = 'Log';
         onSecondary = () => skipItem(ref, t, item!);
-        onPrimary = () => context.go('/more/log');
+        onPrimary = () => context.push(AppRoutes.log());
       case NextUpKind.checkIn:
         title = '2-week check-in';
         subtitle = 'About 5 min';
@@ -118,7 +120,7 @@ class TodayNextUp extends ConsumerWidget {
         primary = 'Start';
         cat = SwatchCategory.habits;
         onSecondary = () => later(kCheckInLater);
-        onPrimary = () => context.go('/more/checkin');
+        onPrimary = () => context.push(AppRoutes.checkin);
       case NextUpKind.shopping:
         title = 'Fresh top-up';
         subtitle = 'Fresh items due this week';
@@ -126,7 +128,7 @@ class TodayNextUp extends ConsumerWidget {
         primary = 'Open list';
         cat = SwatchCategory.food;
         onSecondary = () => later(kShoppingLater);
-        onPrimary = () => context.go('/food/shopping');
+        onPrimary = () => openShopping(context, ref);
       case _ when item?.kind == TimelineKind.session:
         subtitle = [
           ?sessionSubtitle(t),
@@ -140,7 +142,7 @@ class TodayNextUp extends ConsumerWidget {
       case _ when item?.kind == TimelineKind.meal:
         secondary = 'View recipe';
         primary = 'Mark eaten';
-        onSecondary = () => context.go('/food/meal/${item!.mealSlot}');
+        onSecondary = () => context.push(AppRoutes.foodMeal(item!.mealSlot!));
       default:
     }
     return NextUpCard(

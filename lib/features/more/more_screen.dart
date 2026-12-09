@@ -20,7 +20,7 @@ class MoreScreen extends StatelessWidget {
             leading: Icon(icon),
             title: Text(label),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.go(path),
+            onTap: () => context.push(path),
           ),
       ],
     ),

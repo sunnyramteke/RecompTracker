@@ -277,12 +277,12 @@ Route table (all registered here, once)
 | `/today/workout/:token`, `/today/run` | full screen, bar hidden | as today |
 
 Tasks
-- [ ] Split the router into `router.dart` with the layers above; `app.dart` keeps `RecompApp`, `AppShell`, `PlanBuilder`.
-- [ ] `AppRoutes` path builders (no string literals in features) and `kNavClearance`.
-- [ ] `PillNavBar` visible on pushed screens, hidden on full-screen flows; highlight = origin tab; tab tap closes pushed screens and shows the tab root.
-- [ ] Replace every sub-screen `context.go` with `context.push` across `lib/features/**` (list found by grep; tab-root navigation stays `go`). The Today Shopping row and the Next Up shopping action keep switching tabs: `foodSegmentProvider = shopping` then `go('/food')`.
-- [ ] Stub screens above + redirects for `/food/recipes` and `/food/shopping`.
-- [ ] Widget tests: (1) More → Settings → Food → More shows More root; (2) Settings reopens fresh; (3) pill visible on a pushed screen, hidden on player / recipe / craving; (4) tab tap from a pushed screen shows that tab's root; (5) a modal bottom sheet covers the pill; (6) back button pops one pushed screen at a time; (7) deep link `/more/settings` opens Settings above the More root with More highlighted. Update `test/app_test.dart` for the new structure.
+- [x] Split the router into `router.dart` with the layers above; `app.dart` keeps `RecompApp`, `AppShell`, `PlanBuilder`.
+- [x] `AppRoutes` path builders (no string literals in features) and `kNavClearance`.
+- [x] `PillNavBar` visible on pushed screens, hidden on full-screen flows; highlight = origin tab; tab tap closes pushed screens and shows the tab root.
+- [x] Replace every sub-screen `context.go` with `context.push` across `lib/features/**` (list found by grep; tab-root navigation stays `go`). The Today Shopping row and the Next Up shopping action keep switching tabs: `foodSegmentProvider = shopping` then `go('/food')`.
+- [x] Stub screens above + redirects for `/food/recipes` and `/food/shopping`.
+- [x] Widget tests: (1) More → Settings → Food → More shows More root; (2) Settings reopens fresh; (3) pill visible on a pushed screen, hidden on player / recipe / craving; (4) tab tap from a pushed screen shows that tab's root; (5) a modal bottom sheet covers the pill; (6) back button pops one pushed screen at a time; (7) deep link `/more/settings` opens Settings above the More root with More highlighted. Update `test/app_test.dart` for the new structure.
 
 ## US-64 Shared tab components [01 Component map; 04–07 Rules]
 **As** the user, **I want** all four tabs to look and behave as one family, **so that** nothing feels pasted together.
