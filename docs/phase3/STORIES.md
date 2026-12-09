@@ -449,10 +449,10 @@ Tasks
 **Owns:** everything, sequentially; no other Phase 3 branch may be open.
 
 Tasks
-- [ ] Integration test (`integration_test/navigation_test.dart`): for every tab, open each pushed screen, switch tabs and back, assert the tab root shows; pill visible on pushed screens and hidden on player / recipe / craving; the user's scenario More → Settings → Food → More.
-- [ ] Walk the acceptance lists of 04–07: every box ticked, or deferred with a reason in `00_INDEX.md`.
-- [ ] `flutter analyze` clean, `flutter test` green, goldens reviewed, no `Color(0x…)` / `Colors.*` outside `lib/ui/theme/`, release APK size growth recorded.
-- [ ] Update CLAUDE.md "Current milestone"; tick this file.
+- [x] Integration test (`integration_test/navigation_test.dart`): for every tab, open each pushed screen, switch tabs and back, assert the tab root shows; pill visible on pushed screens and hidden on player / recipe / craving; the user's scenario More → Settings → Food → More.
+- [x] Walk the acceptance lists of 04–07: every box ticked, or deferred with a reason in `00_INDEX.md`.
+- [x] `flutter analyze` clean, `flutter test` green, goldens reviewed, no `Color(0x…)` / `Colors.*` outside `lib/ui/theme/`, release APK size growth recorded.
+- [x] Update CLAUDE.md "Current milestone"; tick this file.
 - [ ] User: phone pass over all four tabs and their sub-screens in light and dark at 130% text.
 
 ---

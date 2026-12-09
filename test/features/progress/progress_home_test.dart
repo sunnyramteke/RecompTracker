@@ -12,8 +12,11 @@ import 'package:recomp_tracker/data/database.dart';
 import 'package:recomp_tracker/engine/checkin.dart';
 import 'package:recomp_tracker/features/progress/progress_screen.dart';
 import 'package:recomp_tracker/plan/plan_parser.dart';
+import 'package:recomp_tracker/ui/metric_tile.dart';
 import 'package:recomp_tracker/ui/sparkline.dart';
 import 'package:recomp_tracker/ui/theme/app_theme.dart';
+
+import '../../support/no_danger.dart';
 
 final plan = parsePlan(File('test/fixtures/plan.json').readAsStringSync());
 
@@ -112,6 +115,7 @@ void main() {
     await pump(tester, db, '2026-12-29', week1);
     expect(find.text('Behind'), findsWidgets);
     expect(find.textContaining("Status shows from week 4"), findsNothing);
+    expectNoDanger(tester, find.byType(Scaffold)); // no row is ever red
   });
 
   testWidgets('tiles from fixtures, tap pushes the chart', (tester) async {
@@ -122,6 +126,7 @@ void main() {
     expect(find.text('▲ 3.3 since Mon'), findsOneWidget);
     expect(find.text('8.5', findRichText: true), findsOneWidget);
     expect(find.text('▼ 1.5 vs baseline 10'), findsOneWidget);
+    expectNoDanger(tester, find.byType(MetricTile)); // tiles never red
     expect(pushed, isNull);
     await tester.tap(find.text('Weight').last);
     await tester.pumpAndSettle();

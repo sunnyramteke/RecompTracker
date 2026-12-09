@@ -170,10 +170,8 @@ void main() {
         ),
       );
       await settle(t);
-      expect(
-        find.text('This week'),
-        findsWidgets,
-      ); // Recipes view still showing
+      // Recipes view still showing; the selected chip reads "✓ This week".
+      expect(find.textContaining('This week'), findsWidgets);
       container.read(foodSegmentProvider.notifier).set(FoodSegment.meals);
       selectFoodSegment(
         t.element(find.byType(FoodHomeScreen)),

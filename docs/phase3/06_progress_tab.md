@@ -130,11 +130,11 @@ Chart (pushed)
 
 ## Acceptance criteria
 
-- [ ] Milestone card for week 1 shows week 12, "28 Feb · 81 days" on 9 Dec, five rows (weight, waist, pull-ups, push-ups, run) and no status chips (unit + widget test, fixed clock).
-- [ ] From week 4, status chips follow met / close (within 10%) / behind; no row is ever red (unit test).
-- [ ] Tile values from fixture logs: weight 66.2 "+0.2 since start"; goblet squat e1RM 16.7 (Epley, 12.5 × 10) "▲ 3.3" vs Monday's 13.3; cigarettes 8.5 (Mon 9, Tue 8) "▼ 1.5 vs baseline 10" (unit tests).
-- [ ] From week 10 the cigarettes tile becomes "Smoke-free days" (unit test with a fixed clock).
-- [ ] Sparklines are hidden with fewer than 2 points; tiles never show a red tone (widget test).
-- [ ] The weight chart draws the target band from 66 kg (week 0) to 62–63 kg (week 12) and handles 0, 1 and 365 points (Phase 2 tests, restyled).
-- [ ] Before the first weekly summary exists, the info card shows the correct Monday date (unit test).
-- [ ] Light and dark goldens for Progress and the weight chart; no overflow at 130% text scale.
+- [x] Milestone card for week 1 shows week 12, "28 Feb · 81 days" on 9 Dec, five rows (weight, waist, pull-ups, push-ups, run) and no status chips (unit + widget test, fixed clock).
+- [x] From week 4, status chips follow met / close (within 10%) / behind; no row is ever red (unit test).
+- [x] Tile values from fixture logs: weight 66.2 "+0.2 since start"; goblet squat e1RM 16.7 (Epley, 12.5 × 10) "▲ 3.3" vs Monday's 13.3; cigarettes 8.5 (Mon 9, Tue 8) "▼ 1.5 vs baseline 10" (unit tests).
+- [x] From week 10 the cigarettes tile becomes "Smoke-free days" (unit test with a fixed clock).
+- [x] Sparklines are hidden with fewer than 2 points; tiles never show a red tone (widget test).
+- [x] The weight chart draws the target band from 66 kg (week 0) to 62–63 kg (week 12) and handles 0, 1 and 365 points (Phase 2 tests, restyled).
+- [x] Before the first weekly summary exists, the info card shows the correct Monday date (unit test).
+- [x] Light and dark goldens for Progress and the weight chart; no overflow at 130% text scale.

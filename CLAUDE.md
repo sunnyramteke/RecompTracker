@@ -52,4 +52,4 @@ Flutter (stable), Riverpod with codegen, Drift, freezed + json_serializable, go_
 
 Phase 1 (M1–M5, SPEC §12): complete (2026-12-07).
 Phase 2: US-24–48 built; awaiting phone tests (US-32–36, US-43, US-48) and your review of the quit-milestone text (US-46).
-Phase 3 (UI/UX refresh, US-49–62): built and merged through Wave 3 (US-62 cleanup done: old components removed, no colour literals outside `lib/ui/theme/`, APK +0.21 MB). Awaiting the user's phone pass in light and dark (US-56, US-57, US-58) and the Wada palette sign-off.
+Phase 3 (UI/UX refresh, US-49–77): built and merged, including the four-tab rework (US-63–76) and US-77 acceptance: cross-tab integration test, 04–07 acceptance walked (one deferral to the US-70 phone test, see `docs/phase3/00_INDEX.md` §Acceptance walk), no colour literals outside `lib/ui/theme/`, release APK 71.94 MB (+0.78 MB vs Phase 2). Awaiting the user's phone passes in light and dark at 130% (US-56, US-57, US-58, US-77, plus each tab story's phone test), running `integration_test/navigation_test.dart` on the phone, and the Wada palette sign-off.

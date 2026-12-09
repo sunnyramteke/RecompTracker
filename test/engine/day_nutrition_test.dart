@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recomp_tracker/core/clock.dart';
 import 'package:recomp_tracker/engine/day_nutrition.dart';
+import 'package:recomp_tracker/engine/nutrition.dart';
 import 'package:recomp_tracker/engine/plan_clock.dart';
 import 'package:recomp_tracker/plan/plan_parser.dart';
 
@@ -15,6 +16,7 @@ void main() {
   test('Wednesday totals and slot kcal', () {
     final d = dayNutrition(plan, wed);
     expect(d.plannedKcal.round(), 1919);
+    expect(dayTotals(menuFor(plan, wed)).proteinG.round(), 127);
     expect(d.proteinEatenG, 0);
     expect(d.carbsPlannedG.round(), 210);
     expect(d.fatPlannedG.round(), 64);

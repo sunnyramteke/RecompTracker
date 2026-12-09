@@ -148,7 +148,20 @@ void main() {
     await t.pumpAndSettle();
     // lat pulldown, pull-up, pull-up negative, pull-through, face pull
     expect(find.byType(ExerciseThumb), findsNWidgets(5));
-    expect(find.textContaining('Lat pulldown'), findsOneWidget);
+    expect(find.textContaining('This week'), findsOneWidget); // still on
+    for (final name in [
+      'Lat pulldown',
+      'Pull-up',
+      'Pull-up negative',
+      'Pull-through',
+      'Face pull',
+    ]) {
+      expect(
+        find.textContaining(RegExp(name, caseSensitive: false)),
+        findsWidgets,
+        reason: name,
+      );
+    }
   });
 
   for (final b in Brightness.values) {

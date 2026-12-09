@@ -12,6 +12,8 @@ import 'package:recomp_tracker/features/more/more_screen.dart';
 import 'package:recomp_tracker/plan/plan_parser.dart';
 import 'package:recomp_tracker/ui/ui.dart';
 
+import '../../support/no_danger.dart';
+
 Future<AppDatabase> pump(
   WidgetTester tester,
   String now, {
@@ -121,6 +123,7 @@ void main() {
     await pump(tester, wk1, seed: (db) => log(db, '2026-12-09', 11));
     expect(dots('dot-filled'), findsNWidgets(9));
     expect(find.textContaining('Over today'), findsOneWidget);
+    expectNoDanger(tester, find.byType(MoreScreen)); // no red, no alarm
   });
 
   tw('log opens trigger sheet; Undo removes the row', (tester) async {

@@ -84,3 +84,14 @@ flutter:
 - Colour never carries meaning alone: done = tick icon, selected = tick, target met = tick + text, stop = icon + fixed title.
 - `plan.json` is never edited by any Phase 3 screen. Snooze, skip and swap affect today's log only.
 - Every Phase 3 acceptance criterion is checked in both themes.
+
+## Acceptance walk (US-77, 9 Dec 2026)
+
+All 34 criteria in 04–07 are ticked except one, deferred below. Notes on how some are met:
+
+- **Deferred: 05 "Marking lunch eaten from Meal detail updates Food, Today's Protein tile and the day progress bar, and Undo reverts all three."** `meals_test.dart` asserts the meal row, the `timeline_log` row and `todaySnapshotProvider` (which both Today widgets read) going forward and back on Undo. It does not render Today's tile or bar. Left to the US-70 phone test, which checks exactly this.
+- 05 Today's Shopping row: `integration_test/navigation_test.dart` calls `openShopping` (the row's and Next Up's handler) from the Today screen. The row itself only shows on a shopping day with a stored list, so it is not tapped.
+- 05 low-use warning on paneer and bread: `shopping_golden_test.dart` flags both in the real 1-week list; `shopping_view_test.dart` shows a flagged line renders icon + text.
+- 06 / 07 "never red": `test/support/no_danger.dart` fails if any text, icon, box or Material under the screen uses `AppColors.danger` (Progress week 4, metric tiles, More over limit). `danger` is used only by the stop cards.
+- `integration_test/navigation_test.dart` runs on a device and also passes on the host runner (copied into `test/` to run, as no device was connected). Run it on the phone during the US-77 phone pass.
+- Release APK: 71.94 MB vs 71.16 MB for Phase 2 (+0.78 MB).

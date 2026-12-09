@@ -136,13 +136,13 @@ Recipes                               │ For  [−]  2 servings  [+]    │
 
 ## Acceptance criteria
 
-- [ ] Wednesday (weeks 1–30) menu totals: 1,919 kcal, 127 g protein; slot kcal breakfast 374, mid-morning 107, lunch 633, evening 160, dinner 529, late 116 (unit test against `plan.json`).
-- [ ] With breakfast and mid-morning eaten, the summary reads "1,438 kcal left · 481 of 1,919 planned" and protein 28/125 (widget test, fixed clock 13:10).
+- [x] Wednesday (weeks 1–30) menu totals: 1,919 kcal, 127 g protein; slot kcal breakfast 374, mid-morning 107, lunch 633, evening 160, dinner 529, late 116 (unit test against `plan.json`).
+- [x] With breakfast and mid-morning eaten, the summary reads "1,438 kcal left · 481 of 1,919 planned" and protein 28/125 (widget test, fixed clock 13:10).
 - [ ] Marking lunch eaten from Meal detail updates Food, Today's Protein tile and the day progress bar, and Undo reverts all three (widget test).
-- [ ] The current slot is the first not-eaten, not-skipped slot (unit test).
-- [ ] Recipe scaling 1 → 2 doubles every quantity and re-applies kitchen units (unit test on tandoori chicken).
-- [ ] Ingredient and step ticks reset when the recipe is closed (widget test).
-- [ ] Shopping 1-week list reproduces the Phase 2 03 golden values; ticked items move to the bottom of their section and stay ticked after restart (existing 03 tests + widget test for ordering).
-- [ ] The low-use warning shows on paneer and bread in the 1-week list, with icon + text (widget test).
-- [ ] The segmented control keeps its selection when switching tabs and back within one app run; Today's Shopping row opens Food → Shopping (widget test).
-- [ ] Light and dark goldens for Meals, Meal detail, Recipe, Recipes and Shopping; no overflow at 130% text scale.
+- [x] The current slot is the first not-eaten, not-skipped slot (unit test).
+- [x] Recipe scaling 1 → 2 doubles every quantity and re-applies kitchen units (unit test on tandoori chicken).
+- [x] Ingredient and step ticks reset when the recipe is closed (widget test).
+- [x] Shopping 1-week list reproduces the Phase 2 03 golden values; ticked items move to the bottom of their section and stay ticked after restart (existing 03 tests + widget test for ordering).
+- [x] The low-use warning shows on paneer and bread in the 1-week list, with icon + text (widget test).
+- [x] The segmented control keeps its selection when switching tabs and back within one app run; Today's Shopping row opens Food → Shopping (widget test).
+- [x] Light and dark goldens for Meals, Meal detail, Recipe, Recipes and Shopping; no overflow at 130% text scale.
