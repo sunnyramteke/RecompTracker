@@ -307,11 +307,11 @@ Tasks
 Phone test: none (engine); verified by tests.
 
 Tasks
-- [ ] `DaySummary` model per the 04 JSON: `date, weekday, tokens, title, subtitle, kind, isRest, isToday, status, badges`; `buildWeek(plan, date, logs, settings)` for Mon–Sun of the plan week using `schedule_resolver`; titles per token (04 Data); subtitle from `session_estimate`.
-- [ ] Status rules: `done | partial | upcoming | missed | rest` from session / activity / walk / run / checklist log inputs (passed in as plain value types, no Drift import); rest days always `rest`.
-- [ ] Badges: Deload (week 8), Light day (SPEC §5.5), Maintenance week.
-- [ ] `sessionsDone / sessionsPlanned` excluding rest days.
-- [ ] Tests: week 1 Mon P0_LIGHT … Sun rest; each status from fixture logs incl. past undone → missed; N of M excludes rest; deload week 8 and light-day badges; fixed clock on Wed 9 Dec 2026.
+- [x] `DaySummary` model per the 04 JSON: `date, weekday, tokens, title, subtitle, kind, isRest, isToday, status, badges`; `buildWeek(plan, date, logs, settings)` for Mon–Sun of the plan week using `schedule_resolver`; titles per token (04 Data); subtitle from `session_estimate`.
+- [x] Status rules: `done | partial | upcoming | missed | rest` from session / activity / walk / run / checklist log inputs (passed in as plain value types, no Drift import); rest days always `rest`.
+- [x] Badges: Deload (week 8), Light day (SPEC §5.5), Maintenance week.
+- [x] `sessionsDone / sessionsPlanned` excluding rest days.
+- [x] Tests: week 1 Mon P0_LIGHT … Sun rest; each status from fixture logs incl. past undone → missed; N of M excludes rest; deload week 8 and light-day badges; fixed clock on Wed 9 Dec 2026.
 
 ## US-66 Food day engine [05 Data, Rules]
 **Owns:** `lib/engine/day_nutrition.dart` (new), `test/engine/day_nutrition_test.dart`. Reuse `nutrition.dart`; do not change it.
