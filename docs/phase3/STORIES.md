@@ -101,10 +101,10 @@ Tasks
 Phone test: none alone (wired in US-57). Verified by goldens and the widget gallery test.
 
 Tasks
-- [ ] `StatTile`: label, value, unit, bar, "N to go" and met state (tick + "Target met") at exactly the target; equal heights at 130% [01 StatTile].
-- [ ] `NextUpCard` for each item kind in 02 §Next Up content (props, not providers), `DayProgressBar` "N of M done" [01 NextUpCard; 02 Next Up content].
-- [ ] `StopCard`: icon + fixed title, "Call doctor" (`tel:` via `url_launcher`; when `doctorPhone` is null shows "Add doctor's number"), "I've spoken to them" callback; never glass, never swipeable [01 StopCard].
-- [ ] Tests: met state at target − 1 and target; stop card with and without a number (mock `url_launcher`); goldens.
+- [x] `StatTile`: label, value, unit, bar, "N to go" and met state (tick + "Target met") at exactly the target; equal heights at 130% [01 StatTile].
+- [x] `NextUpCard` for each item kind in 02 §Next Up content (props, not providers), `DayProgressBar` "N of M done" [01 NextUpCard; 02 Next Up content].
+- [x] `StopCard`: icon + fixed title, "Call doctor" (`tel:` via `url_launcher`; when `doctorPhone` is null shows "Add doctor's number"), "I've spoken to them" callback; never glass, never swipeable [01 StopCard].
+- [x] Tests: met state at target − 1 and target; stop card with and without a number (mock `url_launcher`); goldens.
 
 ## US-54 Timeline components [01 Timeline; 02 Row states and actions]
 **Owns:** `lib/ui/timeline_row.dart`, `lib/ui/done_group.dart`, `lib/ui/timeline_card.dart`, matching tests and goldens. Presentation + gesture only; no database access.
