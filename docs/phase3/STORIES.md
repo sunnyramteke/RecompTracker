@@ -412,10 +412,10 @@ Tasks
 Phone test: open Weight, Waist, Lifts, Steps, Sleep charts from Progress; switch 4 wk / 12 wk / All; entries list with long-press to that day's log; Past summaries lists earlier weeks and milestone results.
 
 Tasks
-- [ ] `ChartScreen(metric)` for `weight waist lifts cigarettes steps sleep water`: range chips, chart card with headline, fl_chart styled from `AppColors` and text theme (band, dots, 7-day line, milestone markers, deload shading, gaps > 7 days), legend row, Semantics summary, entries list [06 Chart screen].
-- [ ] Weight chart band from 66 kg (week 0) to 62–63 kg (week 12); handles 0, 1 and 365 points.
-- [ ] `PastSummariesScreen`: past weekly summaries and "Milestones" results.
-- [ ] Tests: 0 / 1 / 365 points, range chips, long-press opens the log, series distinguishable without colour; goldens weight chart; 130%.
+- [x] `ChartScreen(metric)` for `weight waist lifts cigarettes steps sleep water`: range chips, chart card with headline, fl_chart styled from `AppColors` and text theme (band, dots, 7-day line, milestone markers, deload shading, gaps > 7 days), legend row, Semantics summary, entries list [06 Chart screen].
+- [x] Weight chart band from 66 kg (week 0) to 62–63 kg (week 12); handles 0, 1 and 365 points.
+- [x] `PastSummariesScreen`: past weekly summaries and "Milestones" results.
+- [x] Tests: 0 / 1 / 365 points, range chips, long-press opens the log, series distinguishable without colour; goldens weight chart; 130%.
 
 ## US-75 More tab, smoking card and log flow [07 Smoking card, Logging, Info tiles, Lists]
 **Owns:** `lib/features/more/**`, `lib/features/habits/smoking_card.dart` (new, the More card), `lib/features/habits/smoking_log.dart`, `lib/features/habits/trigger_sheet.dart` (new), `test/features/more/**`, goldens.
