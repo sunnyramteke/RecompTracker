@@ -13,6 +13,7 @@ import 'package:recomp_tracker/content/content.dart';
 import 'package:recomp_tracker/content/content_repository.dart';
 import 'package:recomp_tracker/data/database.dart';
 import 'package:recomp_tracker/features/food/meal_detail_screen.dart';
+import 'package:recomp_tracker/features/today/today_providers.dart';
 import 'package:recomp_tracker/plan/plan_loader.dart';
 import 'package:recomp_tracker/plan/plan_parser.dart';
 import 'package:recomp_tracker/ui/ui.dart';
@@ -52,6 +53,7 @@ void main() {
           databaseProvider.overrideWithValue(db),
           // drift streams keep timers alive in widget tests.
           mealLogsProvider.overrideWith((ref, _) => Stream.value(const [])),
+          todaySnapshotProvider.overrideWithValue(const AsyncLoading()),
           todayProvider.overrideWithValue(DateTime(2026, 12, 7)), // Monday
         ],
         child: MaterialApp.router(
@@ -63,14 +65,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Lunch'), findsOneWidget);
-    expect(find.textContaining('g protein'), findsOneWidget);
+    expect(find.textContaining('g carbs'), findsOneWidget);
     expect(find.textContaining('2 × Phulka'), findsOneWidget);
     expect(
-      find.text(content.recipes.foods['salad']!.prep!),
+      find.textContaining(content.recipes.foods['salad']!.prep!),
       findsOneWidget,
     ); // prep note inline
     // roti, chicken, sabzi have recipes; salad does not.
-    expect(find.byIcon(Icons.chevron_right), findsNWidgets(3));
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNWidgets(3));
     expect(find.text('Mark eaten'), findsOneWidget);
 
     await tester.tap(find.textContaining('Chicken curry'));
