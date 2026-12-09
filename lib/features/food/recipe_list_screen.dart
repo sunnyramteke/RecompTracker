@@ -62,7 +62,7 @@ class _RecipeListState extends ConsumerState<RecipeListScreen> {
     final shown = filterRecipes(plan, r, query: _query, filters: _filters);
     final first = shown.where((x) => thisWeek.contains(x.id)).toList();
     final rest = shown.where((x) => !thisWeek.contains(x.id)).toList();
-    final accent = context.accents.food;
+    final accent = AppColors.of(context).food;
 
     Widget header(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -107,10 +107,10 @@ class _RecipeListState extends ConsumerState<RecipeListScreen> {
                   in recipeFilterLabels.entries)
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpace.s),
-                  child: FilterChip(
-                    label: Text(label),
+                  child: SelectChip(
+                    label: label,
                     selected: _filters.contains(f),
-                    onSelected: (v) => _toggle(f, v),
+                    onTap: () => _toggle(f, !_filters.contains(f)),
                   ),
                 ),
             ],

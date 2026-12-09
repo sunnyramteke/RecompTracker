@@ -43,7 +43,6 @@ class ShoppingTopUpCard extends ConsumerWidget {
         : topUpsDue(stored.list.startDate, stored.items, today);
     if (n == 0) return const SizedBox.shrink();
     return AppCard(
-      accent: context.accents.food,
       onTap: () => context.go('/food/shopping'),
       child: Row(
         children: [

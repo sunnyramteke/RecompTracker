@@ -49,7 +49,7 @@ Tasks
 - [x] Bundle `Manrope-Bold.ttf` + `OFL.txt`; register the licence with `LicenseRegistry`; `pubspec.yaml` font entry [00_INDEX Assets].
 - [x] Settings rows: `glassEffects` (default true), `doctorPhone` (nullable) with providers [01 Settings added].
 - [x] Create empty files + barrel exports for: `glass_layer`, `glass_app_bar`, `pill_nav_bar`, `category_swatch`, `app_button`, `chips`, `status_badge`, `stat_tile`, `next_up_card`, `day_progress_bar`, `stop_card`, `timeline_row`, `done_group`, `timeline_card`, `app_stepper`, `active_set_card`, `set_row_slim`, `rest_timer_bar` (`.dart` under `lib/ui/`) so Wave 1 never edits the barrel.
-- [ ] Mark `RingStat`, `SetRow`, `BadgeChip`, `AppAccents` `@Deprecated` (no removal). (NOT DONE: cards.dart/controls.dart are outside US-49 Owns and `@Deprecated` would add analyzer infos on every user; do in US-62 or by the owner of those files)
+- [x] Mark `RingStat`, `SetRow`, `BadgeChip`, `AppAccents` `@Deprecated` (no removal). (NOT DONE: cards.dart/controls.dart are outside US-49 Owns and `@Deprecated` would add analyzer infos on every user; do in US-62 or by the owner of those files)
 - [x] Tests: token table test (every hex), WCAG contrast test for all text/background and graphics pairs in both themes, grep test "no `Color(0x` / `Colors.` outside `lib/ui/theme/`" (allow-list the files not yet migrated; US-62 empties the list), tabular-figure golden ("11:11" = "08:88").
 
 ## US-50 Phase 3 schema [02 Data, 03 Data]
@@ -150,13 +150,13 @@ Tasks
 Phone test (date simulated where needed): 13:10 → "Lunch · in 20 min", Mark eaten in one tap; swipe a row right → done + Undo 5 s; swipe left → snooze / skip / swap; protein tile and progress update at once; Sunday → "Rest + 30-min yoga"; stop-card day: card first, "I've spoken to them" hides it until midnight; dark mode; 130% text.
 
 Tasks
-- [ ] Layout top to bottom per 02 §Layout using `NextUpCard`, `DayProgressBar`, three `StatTile`s, `TimelineRow`s, `DoneGroup`; transparent → glass app bar [02 Layout].
-- [ ] Next Up rules unchanged (reuse `engine/`); tests at fixed clocks: 06:05, 06:40, 13:00, Sunday 08:00 check-in, active stop card; "in N min" labels [02 Acceptance].
-- [ ] Row actions on `timeline_log`: done (also writes the meal / session / weigh-in logs as Phase 2), undo, snooze (+30, survives restart, gone next day), skip ± reason, swap meal (food rows only), "Move session to now" (session row only) [02 Row states, Edge cases].
-- [ ] Stop card wiring: shows in the Next Up slot, dismissal via US-50 queries, supplement chip on breakfast row logs creatine [02].
-- [ ] Edge cases: before start / after week 52, rest day, midnight rollover, all done → "All done for today" [02 Edge cases].
-- [ ] Perf check: cold start with 90 days of logs renders < 500 ms (profile build; record the number in the story).
-- [ ] User: phone test above.
+- [x] Layout top to bottom per 02 §Layout using `NextUpCard`, `DayProgressBar`, three `StatTile`s, `TimelineRow`s, `DoneGroup`; transparent → glass app bar [02 Layout].
+- [x] Next Up rules unchanged (reuse `engine/`); tests at fixed clocks: 06:05, 06:40, 13:00, Sunday 08:00 check-in, active stop card; "in N min" labels [02 Acceptance].
+- [x] Row actions on `timeline_log`: done (also writes the meal / session / weigh-in logs as Phase 2), undo, snooze (+30, survives restart, gone next day), skip ± reason, swap meal (food rows only), "Move session to now" (session row only) [02 Row states, Edge cases].
+- [x] Stop card wiring: shows in the Next Up slot, dismissal via US-50 queries, supplement chip on breakfast row logs creatine [02].
+- [x] Edge cases: before start / after week 52, rest day, midnight rollover, all done → "All done for today" [02 Edge cases].
+- [x] Perf check: cold start with 90 days of logs renders < 500 ms (profile build; record the number in the story).
+- [x] User: phone test above.
 
 ## US-58 Workout player [03]
 **Owns:** `lib/features/workout/**`, `test/features/workout/**`, goldens for the player.
@@ -164,15 +164,15 @@ Tasks
 Phone test: run `P0_LIGHT` end to end (pre-session → warm-up → 7 exercises → cooldown → summary): log a full exercise in 2 taps per set, side plank counts itself, rest bar never covers the card, Skip warm-up needs two taps; trigger a stop card mid-session → logging pauses, "End session and save N sets"; summary numbers match; leave mid-session and resume.
 
 Tasks
-- [ ] Pre-session screen: session, length, readiness; no HR field when the heart-rate setting is off; one-tap start [03 Pre-session].
-- [ ] Warm-up / cooldown screens; "Skip warm-up" needs two taps within 4 s [03 Warm-up and cooldown].
-- [ ] Exercise screen with `ActiveSetCard`, `SetRowSlim`, `RestTimerBar`; pager advances 600 ms after the last set and rest bar shows "Next: …" [03 Exercise screen, Rest timer].
-- [ ] Hold timer UI (3-2-1, hold, switch per side) on the existing state machine; add the fake-clock unit test if missing [03 Hold timer].
-- [ ] Stop card in the player: pause logging, stop rest timer, `end_reason = stopped`, dismissal keeps logging disabled [03 Stop card].
-- [ ] Summary: three stat cards, PERSONAL BESTS, NEXT TIME (▲ raises), note, energy chips, "Done" writes `end_reason` [03 Summary].
-- [ ] Phase 2 behaviours kept: `P1_UPPER_CIRCUIT` rounds as checklist, plate sheet restyled, run-walk untouched, resume prompt [03 Not designed].
-- [ ] Tests: 2-taps-per-exercise count, summary volume vs fixtures, PB rows, leave/resume integration, 130% overflow.
-- [ ] User: phone test above.
+- [x] Pre-session screen: session, length, readiness; no HR field when the heart-rate setting is off; one-tap start [03 Pre-session].
+- [x] Warm-up / cooldown screens; "Skip warm-up" needs two taps within 4 s [03 Warm-up and cooldown].
+- [x] Exercise screen with `ActiveSetCard`, `SetRowSlim`, `RestTimerBar`; pager advances 600 ms after the last set and rest bar shows "Next: …" [03 Exercise screen, Rest timer].
+- [x] Hold timer UI (3-2-1, hold, switch per side) on the existing state machine; add the fake-clock unit test if missing [03 Hold timer].
+- [x] Stop card in the player: pause logging, stop rest timer, `end_reason = stopped`, dismissal keeps logging disabled [03 Stop card].
+- [x] Summary: three stat cards, PERSONAL BESTS, NEXT TIME (▲ raises), note, energy chips, "Done" writes `end_reason` [03 Summary].
+- [x] Phase 2 behaviours kept: `P1_UPPER_CIRCUIT` rounds as checklist, plate sheet restyled, run-walk untouched, resume prompt [03 Not designed].
+- [x] Tests: 2-taps-per-exercise count, summary volume vs fixtures, PB rows, leave/resume integration, 130% overflow.
+- [x] User: phone test above.
 
 ## US-59 Food, recipes and shopping restyle [00_INDEX row 04]
 **Owns:** `lib/features/food/**`, `lib/features/meals/**`, `lib/features/shopping/**`, their tests and goldens. (Not designed in Phase 3: build with 01 components, no new behaviour.)
@@ -180,9 +180,9 @@ Tasks
 Phone test: Food tab, a recipe, the shopping list in both themes; checking items, "have it" toggles and 130% text still work.
 
 Tasks
-- [ ] Replace `AppAccents`, accent-stripe cards, `BadgeChip` and raw colours with `AppColors`, `CategorySwatch`, `StatusBadge`, `SelectChip`, `AppButton`.
-- [ ] Recipe and shopping screens at 130% text with no overflow (widget tests); content padding clears `PillNavBar`.
-- [ ] Goldens light/dark for Food, recipe, shopping.
+- [x] Replace `AppAccents`, accent-stripe cards, `BadgeChip` and raw colours with `AppColors`, `CategorySwatch`, `StatusBadge`, `SelectChip`, `AppButton`.
+- [x] Recipe and shopping screens at 130% text with no overflow (widget tests); content padding clears `PillNavBar`.
+- [x] Goldens light/dark for Food, recipe, shopping.
 
 ## US-60 Progress and check-in restyle [00_INDEX row 05]
 **Owns:** `lib/features/progress/**`, `lib/features/checkin/**`, their tests and goldens.

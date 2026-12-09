@@ -22,6 +22,7 @@ void main() {
     String id, {
     bool online = true,
     double scale = 1,
+    Brightness b = Brightness.light,
   }) async {
     tester.view.devicePixelRatio = 1; // tall, phone-wide view: every row builds
     tester.view.physicalSize = const Size(360, 5000);
@@ -36,7 +37,7 @@ void main() {
           onlineProvider.overrideWith((ref) => Stream.value(online)),
         ],
         child: MaterialApp(
-          theme: buildTheme(Brightness.light),
+          theme: buildTheme(b),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(scale)),
@@ -111,4 +112,16 @@ void main() {
       'https://www.youtube.com/results?search_query=Light+chicken+curry+recipe',
     );
   });
+
+  for (final b in Brightness.values) {
+    testWidgets('golden recipe ${b.name}', (tester) async {
+      await pump(tester, 'chicken_curry', b: b, scale: 1.3);
+      tester.view.physicalSize = const Size(360, 780);
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/recipe_${b.name}.png'),
+      );
+    });
+  }
 }

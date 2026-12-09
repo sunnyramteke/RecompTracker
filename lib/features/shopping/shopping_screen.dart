@@ -183,7 +183,7 @@ class _ListBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
-    final food = context.accents.food;
+    final food = AppColors.of(context).foodText;
     final db = ref.read(databaseProvider);
     final start = DateTime.parse(stored.list.startDate);
     final end = DateTime.parse(stored.list.endDate);
@@ -222,7 +222,7 @@ class _ListBody extends ConsumerWidget {
     final pantry = of({ShopSection.pantry});
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: AppSpace.xl),
+      padding: EdgeInsets.only(bottom: AppSpace.xl + pillClearance(context)),
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.l),
@@ -237,16 +237,18 @@ class _ListBody extends ConsumerWidget {
             spacing: AppSpace.s,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              OutlinedButton.icon(
-                icon: const Icon(Icons.share),
-                label: const Text('Share'),
+              AppButton(
+                icon: Icons.share,
+                variant: AppButtonVariant.secondary,
+                label: 'Share',
                 onPressed: () => SharePlus.instance.share(
                   ShareParams(text: shoppingShareText(start, end, rows)),
                 ),
               ),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.kitchen),
-                label: const Text('Have at home'),
+              AppButton(
+                icon: Icons.kitchen,
+                variant: AppButtonVariant.secondary,
+                label: 'Have at home',
                 onPressed: () async {
                   await context.push('/food/shopping/have');
                   onRegenerate(); // marks changed: rebuild, keeping ticks
@@ -341,7 +343,7 @@ class _ItemRow extends StatelessWidget {
     final strike = ticked
         ? TextStyle(
             decoration: TextDecoration.lineThrough,
-            color: Theme.of(context).colorScheme.outline,
+            color: AppColors.of(context).muted,
           )
         : null;
     return InkWell(
@@ -353,7 +355,7 @@ class _ItemRow extends StatelessWidget {
           children: [
             Checkbox(
               value: ticked,
-              activeColor: context.accents.food,
+              activeColor: AppColors.of(context).brand,
               onChanged: (_) => onTick(),
             ),
             Expanded(
@@ -367,7 +369,7 @@ class _ItemRow extends StatelessWidget {
                         Icon(
                           Icons.warning_amber,
                           size: 16,
-                          color: context.accents.warning,
+                          color: AppColors.of(context).warning,
                         ),
                         const SizedBox(width: AppSpace.xs),
                         Expanded(

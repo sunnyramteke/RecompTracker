@@ -97,7 +97,11 @@ final built = ShopList(
   ],
 );
 
-Future<void> pump(WidgetTester tester, AppDatabase db) async {
+Future<void> pump(
+  WidgetTester tester,
+  AppDatabase db, [
+  Brightness b = Brightness.light,
+]) async {
   tester.view.physicalSize = const Size(360, 780);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -121,7 +125,7 @@ Future<void> pump(WidgetTester tester, AppDatabase db) async {
         shopLabelProvider.overrideWithValue((c) => labels[c] ?? 'Other'),
       ],
       child: MaterialApp(
-        theme: buildTheme(Brightness.light),
+        theme: buildTheme(b),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: const TextScaler.linear(1.3)),
@@ -187,6 +191,17 @@ void main() {
     expect(find.text('Chicken curry (Mon, Thu)'), findsOneWidget);
     await unmount(tester);
   });
+
+  for (final b in Brightness.values) {
+    testWidgets('golden shopping ${b.name}', (tester) async {
+      await pump(tester, db, b);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/shopping_${b.name}.png'),
+      );
+      await unmount(tester);
+    });
+  }
 
   test('share text: unticked items only, grouped by section', () {
     ShoppingItemData item(String id, String section, String text, bool t) =>
