@@ -10,6 +10,8 @@ import '../../data/database.dart';
 import '../../data/progress_queries.dart';
 import '../../data/timeline_queries.dart';
 import '../../engine/checkin.dart';
+import '../../engine/milestone_status.dart' hide MilestoneStatus;
+import '../../engine/progress_tiles.dart';
 import '../../engine/nutrition.dart';
 import '../../engine/plan_clock.dart';
 import '../../engine/schedule_resolver.dart';
@@ -313,3 +315,111 @@ final progressStatsProvider =
             : null,
       );
     });
+
+/// Everything the Progress home renders besides streaks and PBs (US-67 engine).
+typedef ProgressHome = ({
+  int week,
+  MilestoneCardModel? milestone,
+  List<MetricTileModel> tiles,
+});
+
+/// Main lifts for the Strength tile, in tie-break order (06 Metric tiles).
+const mainLiftNames = {
+  'squat': 'Squat',
+  'goblet_squat': 'Goblet squat',
+  'deadlift': 'Deadlift',
+  'bb_bench': 'Bench',
+  'db_ohp': 'Overhead press',
+};
+
+final progressHomeProvider = Provider.autoDispose<ProgressHome?>((ref) {
+  final plan = ref.watch(planProvider).value;
+  final d = ref.watch(progressDataProvider).value;
+  if (plan == null || d == null) return null;
+  final today = ref.watch(todayProvider);
+  final stepOffset = ref.watch(stepOffsetProvider);
+  final week = planDay(plan, today).week.clamp(1, 52);
+  final profile = plan.profile;
+  double? prof(String k) => (profile[k] as num?)?.toDouble();
+  double? last(Iterable<double?> v) => v.nonNulls.lastOrNull;
+  final hrs = {
+    for (final x in d.daily)
+      if (x.wakingHr != null) x.date: x.wakingHr!.toDouble(),
+  };
+  final jogs = [
+    for (final r in d.runs)
+      if (r.type != 'runwalk' && r.type != 'interval' && r.durationMin != null)
+        r.durationMin!,
+  ];
+  final fives = [
+    for (final t in d.tests)
+      if (t.fiveKMin != null) t.fiveKMin!,
+  ];
+  final current = MilestoneCurrent(
+    weightKg: last(d.daily.map((x) => x.weightKg)),
+    waistCm: d.waists.isEmpty ? null : d.waists.entries.last.value,
+    pullups: d.tests.map((t) => t.maxPullups).nonNulls.lastOrNull,
+    pushups: d.tests.map((t) => t.maxPushups).nonNulls.lastOrNull,
+    jogMin: jogs.isEmpty ? null : jogs.reduce(max),
+    fiveKmMin: fives.isEmpty ? null : fives.reduce(min),
+    restingHr: hrs.isEmpty
+        ? null
+        : windowMean(hrs, parseDate(hrs.keys.last), days: 7, min: 1),
+  );
+  final every = plan.tracking.checkInEveryDays;
+  final k = max(
+    1,
+    ((today.difference(plan.startDate).inDays + 1) / every).ceil(),
+  );
+  return (
+    week: week,
+    milestone: milestoneCard(
+      milestones: plan.milestones,
+      planStart: plan.startDate,
+      today: today,
+      week: week,
+      current: current,
+      baseline: MilestoneCurrent(
+        weightKg: prof('weightKg'),
+        waistCm: prof('waistCm'),
+        restingHr: prof('restingHrBpm'),
+        pullups: 0,
+        pushups: 0,
+      ),
+      betaBlocker: ref.watch(betaBlockerProvider),
+    ),
+    tiles: buildTiles(
+      today: today,
+      planStart: plan.startDate,
+      week: week,
+      milestones: plan.milestones,
+      startWeightKg: prof('weightKg') ?? 66,
+      startWaistCm: prof('waistCm') ?? 90,
+      weights: {
+        for (final x in d.daily)
+          if (x.weightKg != null) x.date: x.weightKg!,
+      },
+      waists: d.waists,
+      nextCheckIn: plan.startDate.add(Duration(days: k * every - 1)),
+      liftSets: [
+        for (final s in d.sets)
+          LiftSet(s.exerciseId, parseDate(s.date), s.weightKg, s.reps),
+      ],
+      liftNames: mainLiftNames,
+      cigarettes: {
+        for (final x in d.daily)
+          if (x.cigarettes != null) x.date: x.cigarettes!,
+      },
+      baselineCigarettes: plan.smoking.baselinePerDay,
+      steps: {
+        for (final x in d.daily)
+          if (x.steps != null) x.date: x.steps!.toDouble(),
+      },
+      stepsTarget: stepsTarget(plan, week, stepOffset: stepOffset),
+      sleep: {
+        for (final x in d.daily)
+          if (x.sleepH != null) x.date: x.sleepH!,
+      },
+    ),
+  );
+});

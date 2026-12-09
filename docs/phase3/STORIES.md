@@ -401,10 +401,10 @@ Tasks
 Phone test: Progress with 28 seeded days: milestone card, six tiles with sparklines, PBs, streaks; tap a tile → chart opens as a pushed screen with the pill visible; back; Monday summary card Dismiss.
 
 Tasks
-- [ ] Order per 06: top bar "Week N of 52", weekly summary card or "first summary arrives" info card, `MilestoneCard` (rows + chips), "THIS WEEK" 2 × 3 `MetricTile` grid, PBs (latest 5), Streaks, "Past weekly summaries" text button (→ `/progress/summaries`).
-- [ ] Tiles push `/progress/chart/<metric>`; Cigarettes tile pushes `/more/history`; long-press nothing.
-- [ ] Providers over US-67 models; no rule logic in widgets.
-- [ ] Tests: milestone card week 1 (no chips), from week 4 chips, tiles from fixtures, sparkline hidden under 2 points, no red tone; goldens; 130%.
+- [x] Order per 06: top bar "Week N of 52", weekly summary card or "first summary arrives" info card, `MilestoneCard` (rows + chips), "THIS WEEK" 2 × 3 `MetricTile` grid, PBs (latest 5), Streaks, "Past weekly summaries" text button (→ `/progress/summaries`).
+- [x] Tiles push `/progress/chart/<metric>`; Cigarettes tile pushes `/more/history`; long-press nothing.
+- [x] Providers over US-67 models; no rule logic in widgets.
+- [x] Tests: milestone card week 1 (no chips), from week 4 chips, tiles from fixtures, sparkline hidden under 2 points, no red tone; goldens; 130%.
 
 ## US-74 Chart screen and past summaries [06 Chart screen, Weekly summary]
 **Owns:** `lib/features/progress/chart_screen.dart`, `lib/features/progress/progress_chart.dart`, `lib/features/progress/past_summaries_screen.dart`, `lib/features/progress/chart_providers.dart` (new), `test/features/progress/chart_*_test.dart`, goldens.
