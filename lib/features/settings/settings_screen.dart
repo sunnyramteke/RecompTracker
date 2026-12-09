@@ -80,7 +80,7 @@ class SettingsScreen extends ConsumerWidget {
               onChanged: (on) => put(kGlassEffects, on ? '1' : '0'),
             ),
             field(
-              "Doctor's number (for the stop card)",
+              "Doctor's phone number",
               kDoctorPhone,
               settings[kDoctorPhone] ?? '',
             ),

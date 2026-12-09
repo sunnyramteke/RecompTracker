@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../app/app.dart';
 import '../../app/db_providers.dart';
 import '../../app/providers.dart';
+import '../../ui/ui.dart' hide Stepper;
 import '../../data/database.dart';
 import '../../engine/checkin.dart';
 import '../../engine/nutrition.dart';
@@ -332,9 +333,10 @@ class _WizardState extends ConsumerState<_Wizard> {
           const SizedBox(height: 8),
           SelectableText(_report!),
           const SizedBox(height: 16),
-          FilledButton.icon(
-            icon: const Icon(Icons.share),
-            label: const Text('Share report'),
+          AppButton(
+            icon: Icons.share,
+            label: 'Share report',
+            large: true,
             onPressed: () =>
                 SharePlus.instance.share(ShareParams(text: _report!)),
           ),
@@ -414,12 +416,16 @@ class _WizardState extends ConsumerState<_Wizard> {
         padding: const EdgeInsets.only(top: 12),
         child: Row(
           children: [
-            FilledButton(
+            AppButton(
               onPressed: d.onStepContinue,
-              child: Text(last ? 'Save and generate report' : 'Next'),
+              label: last ? 'Save and generate report' : 'Next',
             ),
             if (d.onStepCancel != null)
-              TextButton(onPressed: d.onStepCancel, child: const Text('Back')),
+              AppButton(
+                onPressed: d.onStepCancel,
+                label: 'Back',
+                variant: AppButtonVariant.text,
+              ),
           ],
         ),
       ),
@@ -468,10 +474,10 @@ class _Result extends StatelessWidget {
       offset: offset,
     );
     final flags = adviceFlags(sets, hrNow: hr(0), hrPrev: hr(7));
-    Widget choice(String label, String value) => ChoiceChip(
-      label: Text(label),
+    Widget choice(String label, String value) => SelectChip(
+      label: label,
       selected: decision == value,
-      onSelected: (_) => onDecide(value),
+      onTap: () => onDecide(value),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
