@@ -15,6 +15,7 @@ import 'package:recomp_tracker/content/content_repository.dart';
 import 'package:recomp_tracker/core/clock.dart';
 import 'package:recomp_tracker/data/database.dart';
 import 'package:recomp_tracker/plan/plan_parser.dart';
+import 'package:recomp_tracker/features/more/more_screen.dart';
 import 'package:recomp_tracker/features/settings/settings_screen.dart';
 import 'package:recomp_tracker/ui/ui.dart';
 
@@ -59,16 +60,30 @@ int highlighted(WidgetTester tester) =>
     tester.widget<PillNavBar>(find.byType(PillNavBar)).selectedIndex;
 
 Future<void> tapTab(WidgetTester tester, String label) async {
-  await tester.tap(find.descendant(
-    of: find.byType(PillNavBar),
-    matching: find.text(label),
-  ));
+  await tester.tap(
+    find.descendant(of: find.byType(PillNavBar), matching: find.text(label)),
+  );
   await tester.pumpAndSettle();
 }
 
 Future<void> openSettings(WidgetTester tester) async {
   await tapTab(tester, 'More');
-  await tester.tap(find.text('Settings'));
+  await tapMoreRow(tester, 'Settings');
+}
+
+/// More's list is lazy and the pill floats over its bottom: scroll the row clear first.
+Future<void> tapMoreRow(WidgetTester tester, String label) async {
+  await tester.scrollUntilVisible(
+    find.text(label),
+    200,
+    scrollable: find.descendant(
+      of: find.byType(MoreBody),
+      matching: find.byType(Scrollable),
+    ),
+  );
+  await tester.ensureVisible(find.text(label));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label));
   await tester.pumpAndSettle();
 }
 
@@ -85,17 +100,17 @@ void main() {
   setUpAll(() async => content = await loadContent(rootBundle));
   setUp(() => router.go('/today'));
 
-  appTest('More > Settings > Food > More shows More; Settings reopens fresh',
-      (tester) async {
+  appTest('More > Settings > Food > More shows More; Settings reopens fresh', (
+    tester,
+  ) async {
     await pump(tester);
     await openSettings(tester);
     expect(find.byType(SettingsScreen), findsOneWidget);
     await tapTab(tester, 'Food');
     await tapTab(tester, 'More');
-    expect(find.text('Plan'), findsOneWidget); // More root list
+    expect(find.byType(MoreBody), findsOneWidget); // More root
     expect(find.byType(SettingsScreen), findsNothing);
-    await tester.tap(find.text('Settings'));
-    await tester.pumpAndSettle();
+    await tapMoreRow(tester, 'Settings');
     expect(find.byType(SettingsScreen), findsOneWidget);
   });
 
@@ -161,8 +176,9 @@ void main() {
     expect(router.state.uri.path, '/more');
   });
 
-  appTest('deep link /more/settings opens above More, More highlighted',
-      (tester) async {
+  appTest('deep link /more/settings opens above More, More highlighted', (
+    tester,
+  ) async {
     await pump(tester);
     router.go('/more/settings');
     await tester.pumpAndSettle();
@@ -172,11 +188,14 @@ void main() {
     expect(router.state.uri.path, '/more');
   });
 
-  appTest('/food/shopping redirects to Food with Shopping segment',
-      (tester) async {
+  appTest('/food/shopping redirects to Food with Shopping segment', (
+    tester,
+  ) async {
     await pump(tester);
     router.go('/food/shopping');
-    await tester.pump(const Duration(milliseconds: 100)); // spinner never settles
+    await tester.pump(
+      const Duration(milliseconds: 100),
+    ); // spinner never settles
     expect(router.state.uri.path, '/food');
     expect(container.read(foodSegmentProvider), FoodSegment.shopping);
   });
