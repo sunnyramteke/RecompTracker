@@ -15,6 +15,7 @@ import '../engine/next_up.dart';
 import '../features/today/today_snapshot.dart';
 import '../plan/plan.dart';
 import '../plan/plan_loader.dart';
+import 'widget_format.dart' as fmt;
 
 // Home-screen widget (07 Widget, US-48). The Android side lives in
 // android/app/src/main/kotlin/.../NextUpWidgets.kt and reads the keys below.
@@ -50,14 +51,6 @@ String nextUpPath(NextUp n) => switch (n.kind) {
 String _hhmm(int minute) =>
     '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
 
-String _num(double v) =>
-    v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
-
-String _k(double v) => v >= 1000 ? '${_num(v / 1000)}k' : _num(v);
-
-int _pct(RingValue r) =>
-    r.target <= 0 ? 100 : (r.value / r.target * 100).clamp(0, 100).round();
-
 /// Everything the Android layouts show, keyed as the Kotlin providers read it.
 Map<String, Object> widgetData(TodaySnapshot s) {
   final n = s.nextUp;
@@ -71,12 +64,9 @@ Map<String, Object> widgetData(TodaySnapshot s) {
     'uri': 'recomp://$_launchHost${nextUpPath(n)}',
     'action': quiet ? 'Log cigarette' : 'Open',
     'action_log': quiet,
-    'protein': 'Protein ${_num(s.protein.value)}/${_num(s.protein.target)} g',
-    'protein_pct': _pct(s.protein),
-    'steps': 'Steps ${_k(s.steps.value)}/${_k(s.steps.target)}',
-    'steps_pct': _pct(s.steps),
-    'water': 'Water ${_num(s.water.value)}/${_num(s.water.target)} L',
-    'water_pct': _pct(s.water),
+    'protein': fmt.protein(s.protein.value, s.protein.target),
+    'steps': fmt.steps(s.steps.value, s.steps.target),
+    'water': fmt.water(s.water.value, s.water.target),
     'cigarettes': 'Cigarettes ${s.cigarettes} of ${s.cigaretteTarget}',
   };
 }

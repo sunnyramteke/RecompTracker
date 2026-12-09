@@ -135,10 +135,10 @@ Tasks
 Phone test: add small + medium widgets in light and dark system themes; colours match the app; medium shows "84 g · 41 to go", "3.2k · 3.8k to go", "1.25 L · 1.75 to go"; time is in Manrope.
 
 Tasks
-- [ ] Widget colour resources from 01 tokens for light and dark (values copied from the token table; a test compares them to `AppColors`).
-- [ ] Medium widget: three stat values replace rings, wording per 02 §Widget; small widget recoloured, Manrope time.
-- [ ] Snapshot formatting for "N to go" lines unit-tested in `lib/widget/` (pure Dart).
-- [ ] Integration test (device) Next Up equals Today's. Carried over from US-48 if still open.
+- [x] Widget colour resources from 01 tokens for light and dark (values copied from the token table; a test compares them to `AppColors`).
+- [x] Medium widget: three stat values replace rings, wording per 02 §Widget; small widget recoloured, Manrope time.
+- [x] Snapshot formatting for "N to go" lines unit-tested in `lib/widget/` (pure Dart).
+- [x] Integration test (device) Next Up equals Today's. Carried over from US-48 if still open.
 
 ---
 
