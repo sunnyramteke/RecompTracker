@@ -109,7 +109,7 @@ class _Btn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: fill ?? Colors.transparent,
+    color: fill ?? const Color.fromARGB(0, 0, 0, 0), // transparent
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
       side: border == null

@@ -8,7 +8,7 @@ final _now = DateTime.utc(2026, 12, 7, 6);
 final _cases = <String, Widget Function()>{
   'app_card': () =>
       const AppCard(accent: Color(0xFF3D5AFE), child: Text('Card body')),
-  'next_up_card': () => NextUpCard(
+  'next_up_card': () => LegacyNextUpCard(
     title: 'Full Body A',
     subtitle: '45 min',
     time: '06:30',
@@ -50,7 +50,7 @@ final _cases = <String, Widget Function()>{
     actionLabel: 'Add',
     onAction: () {},
   ),
-  'stop_card': () => const StopCard(detail: 'Chest pain while training.'),
+  'stop_card': () => const LegacyStopCard(detail: 'Chest pain while training.'),
 };
 
 Future<void> _pump(

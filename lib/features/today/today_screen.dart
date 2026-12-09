@@ -570,7 +570,7 @@ class _NextUp extends ConsumerWidget {
     if (next.kind == NextUpKind.none) return const SizedBox.shrink();
     if (next.kind == NextUpKind.stop && next.stop != null) {
       final s = next.stop!;
-      return StopCard(
+      return LegacyStopCard(
         detail: '${s.name}: stop if ${s.stopIf.join(', ')}',
         action: TextButton(
           onPressed: () => _stopSupplement(context, ref, s),
@@ -596,7 +596,7 @@ class _NextUp extends ConsumerWidget {
     final minute = next.minute ?? item?.minute;
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: NextUpCard(
+      child: LegacyNextUpCard(
         title: next.title.isNotEmpty
             ? next.title
             : item == null

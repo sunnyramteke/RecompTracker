@@ -27,8 +27,8 @@ class AppCard extends StatelessWidget {
 }
 
 /// Today's main action: title, subtitle, time and one primary button.
-class NextUpCard extends StatelessWidget {
-  const NextUpCard({
+class LegacyNextUpCard extends StatelessWidget {
+  const LegacyNextUpCard({
     super.key,
     required this.title,
     this.subtitle,
@@ -133,8 +133,8 @@ class EmptyState extends StatelessWidget {
 }
 
 /// Medical stop card (danger colour). The headline never changes.
-class StopCard extends StatelessWidget {
-  const StopCard({super.key, required this.detail, this.action});
+class LegacyStopCard extends StatelessWidget {
+  const LegacyStopCard({super.key, required this.detail, this.action});
   final String detail;
   final Widget? action;
 

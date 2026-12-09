@@ -213,7 +213,7 @@ void main() {
       t,
       _stop(
         phone: '+911234',
-        launch: (u) async => (got = u) != null,
+        launch: (u) async { got = u; return true; },
         spoken: () => spoken++,
       ),
       Brightness.light,
@@ -230,7 +230,7 @@ void main() {
     Uri? got;
     await _pump(
       t,
-      _stop(add: () => added++, launch: (u) async => (got = u) != null),
+      _stop(add: () => added++, launch: (u) async { got = u; return true; }),
       Brightness.light,
     );
     expect(find.text('Call doctor'), findsNothing);
