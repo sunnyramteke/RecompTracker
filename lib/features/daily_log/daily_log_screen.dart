@@ -64,8 +64,9 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
   String? _validate(_Field f, String? v) {
     if (v == null || v.trim().isEmpty) return null; // every field is optional
     final n = num.tryParse(v.trim());
-    if (n == null || (!f.decimal && n is! int))
+    if (n == null || (!f.decimal && n is! int)) {
       return f.decimal ? 'Enter a number' : 'Enter a whole number';
+    }
     if (n < f.min || n > f.max) return 'Enter ${f.min}–${f.max}';
     return null;
   }
@@ -135,7 +136,7 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
                   firstDate: DateTime(2026),
                   lastDate: today,
                 );
-                if (picked != null)
+                if (picked != null) {
                   setState(
                     () => _date = DateTime.utc(
                       picked.year,
@@ -143,6 +144,7 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
                       picked.day,
                     ),
                   );
+                }
               },
             ),
             for (final MapEntry(key: k, value: f) in _fields.entries)

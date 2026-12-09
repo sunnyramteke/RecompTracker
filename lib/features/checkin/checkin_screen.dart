@@ -315,8 +315,9 @@ class _WizardState extends ConsumerState<_Wizard> {
   Widget build(BuildContext context) {
     final plan = widget.plan;
     final day = planDay(plan, ref.watch(todayProvider));
-    if (day.status != PlanStatus.active)
+    if (day.status != PlanStatus.active) {
       return const Center(child: Text('The plan is not running today'));
+    }
     final daily = ref.watch(allDailyProvider).value ?? const [];
     final ms = ref.watch(measurementsProvider).value ?? const [];
     final sets = ref.watch(setPointsProvider).value ?? const [];

@@ -111,8 +111,9 @@ class MealSlotTile extends ConsumerWidget {
                     context: context,
                     builder: (_) => SwapDialog(plan, slot.foodIds),
                   );
-                  if (ids != null)
+                  if (ids != null) {
                     await saveMeal(ref, plan, day, slot.slot, swap: Value(ids));
+                  }
                 },
               ),
               if (slot.swapped)
@@ -285,8 +286,9 @@ class _Meals extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final day = planDay(plan, ref.watch(todayProvider));
-    if (day.status != PlanStatus.active)
+    if (day.status != PlanStatus.active) {
       return const Center(child: Text('No meal plan today'));
+    }
     final date = dateKey(day.date);
     final rows = ref.watch(mealLogsProvider(date)).value ?? const [];
     final menu = menuFor(plan, day, swaps: swapsOf(rows));

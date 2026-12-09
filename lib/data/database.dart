@@ -491,9 +491,10 @@ class AppDatabase extends _$AppDatabase {
         final n = await (update(
           mealLog,
         )..where((t) => t.date.equals(date) & t.slot.equals(slot))).write(c);
-        if (n == 0)
+        if (n == 0) {
           await into(mealLog)
               .insert(c.copyWith(date: Value(date), slot: Value(slot)));
+        }
       });
 
   Stream<List<SupplementLogData>> watchSupplements(String date) =>
@@ -509,9 +510,10 @@ class AppDatabase extends _$AppDatabase {
     final n = await (update(
       supplementLog,
     )..where((t) => t.date.equals(date) & t.supplementId.equals(id))).write(c);
-    if (n == 0)
+    if (n == 0) {
       await into(supplementLog)
           .insert(c.copyWith(date: Value(date), supplementId: Value(id)));
+    }
   });
 
   // ---- workouts ----

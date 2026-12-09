@@ -272,8 +272,9 @@ class _AppShellState extends ConsumerState<AppShell>
   @override
   Widget build(BuildContext context) {
     ref.listen(reminderSchedulerProvider, (_, next) {
-      if (next case AsyncError(:final error))
+      if (next case AsyncError(:final error)) {
         debugPrint('Reminders not scheduled: $error');
+      }
     });
     return Scaffold(
       body: widget.shell,

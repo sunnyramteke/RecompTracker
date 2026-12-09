@@ -345,9 +345,10 @@ Future<void> _seed(BuildContext context, WidgetRef ref, Plan plan) async {
     phase: day.phase?.id ?? 1,
     week: day.week,
   );
-  if (context.mounted)
+  if (context.mounted) {
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Seeded 28 days')));
+  }
 }
 
 Future<void> _importPlan(
@@ -389,9 +390,10 @@ Future<void> _importPlan(
     );
     return;
   }
-  if (context.mounted)
+  if (context.mounted) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
+  }
 }
 
 /// SPEC §11: one JSON file with every table + one CSV per table, via the share sheet.

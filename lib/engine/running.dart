@@ -33,8 +33,9 @@ RunPlan? resolveRun(Plan plan, PlanDay day, String token) {
   switch (token) {
     case 'RUNWALK':
       final b = block(r.phase1);
-      if (b == null)
+      if (b == null) {
         return RunPlan(RunKind.runWalk, 'No run-walk entry for week $week');
+      }
       // Run-walk is already easy; on deload keep it rather than a continuous run.
       return RunPlan(
         RunKind.runWalk,
