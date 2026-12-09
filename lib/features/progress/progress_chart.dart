@@ -46,6 +46,9 @@ class ProgressChart extends StatelessWidget {
     this.markers = const [],
     this.invert = false,
     this.onLongPress,
+    this.headline,
+    this.context,
+    this.semantics,
   });
 
   final String title;
@@ -59,6 +62,7 @@ class ProgressChart extends StatelessWidget {
   final List<double> markers; // vertical lines (x)
   final bool invert; // lower is better: draw upside down
   final ValueChanged<DateTime>? onLongPress;
+  final String? headline, context, semantics; // chart screen header (06)
 
   @override
   Widget build(BuildContext context) {
@@ -218,30 +222,48 @@ class ProgressChart extends StatelessWidget {
       );
     }
 
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: t.titleSmall),
-          if (legend != null)
-            Wrap(
-              spacing: AppSpace.m,
-              children: [
-                for (final (i, label) in legend!.indexed)
-                  Text(
-                    '${const ['●', '■', '✕'][i % 3]} $label',
-                    style: t.labelSmall?.copyWith(color: lines[i].color),
-                  ),
-              ],
+    return Semantics(
+      container: true,
+      label: semantics,
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (headline != null)
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.end,
+                spacing: AppSpace.s,
+                children: [
+                  Text(headline!, style: tabular(t.headlineMedium)),
+                  if (this.context != null)
+                    Text(
+                      this.context!,
+                      style: t.bodyMedium?.copyWith(color: c.muted),
+                    ),
+                ],
+              )
+            else
+              Text(title, style: t.titleSmall),
+            if (legend != null)
+              Wrap(
+                spacing: AppSpace.m,
+                children: [
+                  for (final (i, label) in legend!.indexed)
+                    Text(
+                      '${const ['●', '■', '✕'][i % 3]} $label',
+                      style: t.labelSmall?.copyWith(color: lines[i].color),
+                    ),
+                ],
+              ),
+            const SizedBox(height: AppSpace.s),
+            SizedBox(
+              height: 180,
+              child: xs.isEmpty
+                  ? const Center(child: Text('No data yet'))
+                  : chart(),
             ),
-          const SizedBox(height: AppSpace.s),
-          SizedBox(
-            height: 180,
-            child: xs.isEmpty
-                ? const Center(child: Text('No data yet'))
-                : chart(),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
