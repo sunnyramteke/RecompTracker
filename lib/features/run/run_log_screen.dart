@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
-import '../../app/routes.dart';
 import '../../data/database.dart';
 import '../../data/progress_queries.dart';
 import '../../ui/ui.dart';
@@ -17,7 +16,7 @@ class RunLogScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Run log')),
+    appBar: const GlassAppBar(title: 'Run log'),
     body: ref
         .watch(runLogProvider)
         .when(
@@ -33,7 +32,7 @@ class RunLogScreen extends ConsumerWidget {
                     AppSpace.screen,
                     AppSpace.s,
                     AppSpace.screen,
-                    kNavClearance(context),
+                    MediaQuery.paddingOf(context).bottom,
                   ),
                   children: [
                     ListCard(

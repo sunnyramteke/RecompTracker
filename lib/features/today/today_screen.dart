@@ -29,14 +29,14 @@ import 'today_timeline.dart';
 
 export 'today_providers.dart';
 
-class TodayScreen extends StatefulWidget {
+class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
 
   @override
-  State<TodayScreen> createState() => _TodayScreenState();
+  ConsumerState<TodayScreen> createState() => _TodayScreenState();
 }
 
-class _TodayScreenState extends State<TodayScreen> {
+class _TodayScreenState extends ConsumerState<TodayScreen> {
   final _scroll = ScrollController();
 
   @override
@@ -46,37 +46,18 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 
   // Transparent app bar over the content; glass once scrolled (02 Layout 1).
+  // Day name (caps, muted) over the date.
   @override
-  Widget build(BuildContext context) => Scaffold(
-    extendBodyBehindAppBar: true,
-    appBar: GlassAppBar(controller: _scroll, title: const _Title()),
-    body: PlanBuilder(builder: (context, plan) => _Today(plan, _scroll)),
-  );
-}
-
-/// Day name (caps, muted) over the date (02 Layout 1).
-class _Title extends ConsumerWidget {
-  const _Title();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final date = ref.watch(todayProvider);
-    final t = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          DateFormat('EEEE').format(date).toUpperCase(),
-          style: t.labelSmall?.copyWith(color: AppColors.of(context).muted),
-        ),
-        Text(
-          DateFormat('d MMM').format(date),
-          style: t.headlineSmall,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: GlassAppBar(
+        controller: _scroll,
+        eyebrow: Text(DateFormat('EEEE').format(date).toUpperCase()),
+        title: DateFormat('d MMM').format(date),
+      ),
+      body: PlanBuilder(builder: (context, plan) => _Today(plan, _scroll)),
     );
   }
 }

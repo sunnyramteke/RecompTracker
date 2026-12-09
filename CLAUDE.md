@@ -10,7 +10,7 @@ Personal Flutter app that runs a 12-month body recomposition plan: today's worko
 - `docs/phase2/00_INDEX.md` — Phase 2 feature specs; build in the order listed there.
 - `docs/phase2/STORIES.md` — Phase 2 stories and tasks (US-24 onward); tick tasks as they land.
 - `assets/content/*.json` — exercise library and recipes; never edit them to make code pass.
-- `docs/phase3/00_INDEX.md` — Phase 3 (UI/UX refresh) decisions and feature specs 01–03; build in the order listed there. `docs/phase3/prototypes/*.html` are the visual reference; when a prototype and a spec disagree, the spec wins.
+- `docs/phase3/00_INDEX.md` — Phase 3 (UI/UX refresh) decisions and feature specs 01–08; build in the order listed there. `docs/phase3/prototypes/*.html` are the visual reference; when a prototype and a spec disagree, the spec wins.
 - `docs/phase3/STORIES.md` — Phase 3 stories (US-49 onward), grouped in waves for parallel agents; tick tasks as they land.
 - `docs/phase2/reference/shopping_reference.py` — generate shopping-list test fixtures from it.
 
@@ -35,7 +35,7 @@ Personal Flutter app that runs a 12-month body recomposition plan: today's worko
 - `timeline_log` is the spec's `day_item_state`; do not add a second table. Schema changes for Phase 3 are only in US-50 (v6); other stories must not touch `lib/data/database.dart` tables.
 - Parallel agents: each story owns the files in its "Owns" line in `docs/phase3/STORIES.md`; do not edit outside it (report instead). One branch / worktree per story (`p3/us-NN-slug`) off `phase3/ui`; start a wave only after the previous one is merged and green. Old Phase 2 components stay (deprecated) until US-62.
 - Never commit hand-merged `*.g.dart`; re-run build_runner after a rebase.
-- Navigation: a tab owns only its root screen. Every other screen is a separate route opened with `context.push(AppRoutes…)`, never `context.go` and never nested in a tab branch; the `PillNavBar` stays on pushed screens and hides only on the player, cooking view and craving timer (`docs/phase3/00_INDEX.md` §Navigation model). Only US-63 edits `lib/app/router.dart`.
+- Navigation: `DashboardScreen` holds the tab roots (IndexedStack) and the `PillNavBar`. Every other screen is a separate route on the root navigator opened with `context.push(AppRoutes…)`, never `context.go`; it covers the dashboard, so the pill is hidden on all pushed screens (`docs/phase3/00_INDEX.md` §Navigation model). Start-up goes through `/splash` (`08_splash.md`).
 
 
 ## Stack

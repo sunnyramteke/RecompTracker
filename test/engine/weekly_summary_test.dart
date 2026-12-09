@@ -157,7 +157,10 @@ void main() {
     );
     expect(s.sleepClassNights, 6.0);
     expect(s.sleepOtherNights, 7.5);
-    expect(s.lines.last.$2, contains('sleep 7.0 h (class nights 6.0, others 7.5)'));
+    expect(
+      s.lines.last.$2,
+      contains('sleep 7.0 h (class nights 6.0, others 7.5)'),
+    );
     final back = WeekSummary.fromJson(jsonDecode(jsonEncode(s.toJson())));
     expect((back.sleepClassNights, back.sleepOtherNights), (6.0, 7.5));
     expect(fixture().sleepClassNights, isNull); // no class nights set

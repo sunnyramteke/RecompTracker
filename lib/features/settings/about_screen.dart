@@ -17,7 +17,7 @@ class AboutScreen extends ConsumerWidget {
       child: Text(s, style: t.bodyMedium?.copyWith(color: c.ink)),
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('About')),
+      appBar: const GlassAppBar(title: 'About'),
       body: PlanBuilder(
         builder: (context, plan) => ListView(
           padding: const EdgeInsets.all(AppSpace.screen),

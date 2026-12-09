@@ -36,7 +36,7 @@ class RecipeScreen extends ConsumerWidget {
           final r = c.recipes.recipes[id];
           if (r == null) {
             return Scaffold(
-              appBar: AppBar(),
+              appBar: const GlassAppBar(),
               body: const EmptyState(
                 icon: Icons.menu_book,
                 message: 'Recipe not found',
@@ -51,7 +51,7 @@ class RecipeScreen extends ConsumerWidget {
           ),
         ),
         error: (e, _) => Scaffold(
-          appBar: AppBar(),
+          appBar: const GlassAppBar(),
           body: EmptyState(
             icon: Icons.error_outline,
             message: 'Recipes could not be loaded\n\n$e',
@@ -133,28 +133,25 @@ class _RecipeState extends ConsumerState<_Recipe> {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(r.name, maxLines: 2, overflow: TextOverflow.ellipsis),
-        actions: [
-          if (r.timeMin != null)
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpace.l),
-              child: Row(
+      appBar: GlassAppBar(
+        title: r.name,
+        meta: r.timeMin == null
+            ? null
+            : Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.timer_outlined, size: 20),
+                  Icon(Icons.timer_outlined, size: 16, color: c.muted),
                   const SizedBox(width: AppSpace.xs),
-                  Text('${r.timeMin} min', style: tabular(text.bodyMedium)),
+                  Text('${r.timeMin} min', style: tabular(const TextStyle())),
                 ],
               ),
-            ),
-        ],
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           AppSpace.screen,
           AppSpace.screen,
           AppSpace.screen,
-          AppSpace.screen + pillClearance(context),
+          AppSpace.screen + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
           AppCard(

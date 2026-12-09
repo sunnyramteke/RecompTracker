@@ -22,7 +22,7 @@ class BatchCookScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Batch cook')),
+    appBar: const GlassAppBar(title: 'Batch cook'),
     body: PlanBuilder(
       builder: (context, plan) => ref
           .watch(contentProvider)
@@ -47,7 +47,7 @@ class BatchCookScreen extends ConsumerWidget {
         AppSpace.screen,
         AppSpace.screen,
         AppSpace.screen,
-        AppSpace.screen + pillClearance(context),
+        AppSpace.screen + MediaQuery.paddingOf(context).bottom,
       ),
       children: [
         Text(

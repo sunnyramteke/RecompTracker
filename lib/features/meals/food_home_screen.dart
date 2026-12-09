@@ -14,62 +14,69 @@ const _months = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', //
 ];
 
-/// Food tab root (05 Food home): title, segmented control, the chosen view.
-class FoodHomeScreen extends ConsumerWidget {
+/// Food tab root (05 Food home): glass app bar with title and segmented
+/// control over the chosen view.
+class FoodHomeScreen extends ConsumerStatefulWidget {
   const FoodHomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FoodHomeScreen> createState() => _FoodHomeState();
+}
+
+class _FoodHomeState extends ConsumerState<FoodHomeScreen> {
+  // One per segment, so a controller never has two lists attached mid-switch.
+  final _scroll = {for (final s in FoodSegment.values) s: ScrollController()};
+
+  @override
+  void dispose() {
+    for (final c in _scroll.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final seg = ref.watch(foodSegmentProvider);
     final d = ref.watch(todayProvider);
-    final t = Theme.of(context).textTheme;
-    final c = AppColors.of(context);
-    return Column(
-      children: [
-        SafeArea(
-          bottom: false,
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: GlassAppBar(
+        controller: _scroll[seg]!,
+        title: 'Food',
+        meta: Text('${_days[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(48 + AppSpace.s),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpace.screen,
-              AppSpace.m,
+              0,
               AppSpace.screen,
               AppSpace.s,
             ),
-            child: Column(
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Expanded(child: Text('Food', style: t.headlineSmall)),
-                    Text(
-                      '${_days[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}',
-                      style: t.labelSmall?.copyWith(color: c.muted),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpace.m),
-                SegmentedControl<FoodSegment>(
-                  options: const [
-                    (value: FoodSegment.meals, label: 'Meals'),
-                    (value: FoodSegment.recipes, label: 'Recipes'),
-                    (value: FoodSegment.shopping, label: 'Shopping'),
-                  ],
-                  value: seg,
-                  onChanged: ref.read(foodSegmentProvider.notifier).set,
-                ),
+            child: SegmentedControl<FoodSegment>(
+              options: const [
+                (value: FoodSegment.meals, label: 'Meals'),
+                (value: FoodSegment.recipes, label: 'Recipes'),
+                (value: FoodSegment.shopping, label: 'Shopping'),
               ],
+              value: seg,
+              onChanged: ref.read(foodSegmentProvider.notifier).set,
             ),
           ),
         ),
-        Expanded(
-          child: switch (seg) {
-            FoodSegment.meals => const MealsView(),
-            FoodSegment.recipes => const RecipesView(),
-            FoodSegment.shopping => const ShoppingView(),
-          },
-        ),
-      ],
+      ),
+      // The views' ListViews take no controller; hand them this segment's.
+      body: PrimaryScrollController(
+        controller: _scroll[seg]!,
+        automaticallyInheritForPlatforms: TargetPlatform.values.toSet(),
+        child: switch (seg) {
+          FoodSegment.meals => const MealsView(),
+          FoodSegment.recipes => const RecipesView(),
+          FoodSegment.shopping => const ShoppingView(),
+        },
+      ),
     );
   }
 }
+

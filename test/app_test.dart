@@ -11,11 +11,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:recomp_tracker/app/app.dart';
 import 'package:recomp_tracker/app/db_providers.dart';
 import 'package:recomp_tracker/app/providers.dart';
+import 'package:recomp_tracker/app/routes.dart';
 import 'package:recomp_tracker/core/clock.dart';
 import 'package:recomp_tracker/data/database.dart';
 import 'package:recomp_tracker/features/more/more_screen.dart';
 import 'package:recomp_tracker/features/run/run_screen.dart';
 import 'package:recomp_tracker/plan/plan_parser.dart';
+import 'package:recomp_tracker/ui/ui.dart';
 
 final plan = parsePlan(File('test/fixtures/plan.json').readAsStringSync());
 
@@ -72,11 +74,25 @@ void main() {
     ); // the router is global and keeps its location between tests
   });
 
-  testWidgets('first launch shows the disclaimer once', (tester) async {
+  testWidgets('first launch: splash shows the disclaimer card, then Today', (
+    tester,
+  ) async {
+    router.go(AppRoutes.splash);
     await pumpAt(tester, '2026-12-07', false);
     expect(find.textContaining('does not replace your doctor'), findsOneWidget);
+    expect(find.byType(PillNavBar), findsNothing);
     await tester.tap(find.text('I understand'));
     await tester.pumpAndSettle();
+    expect(find.textContaining('does not replace your doctor'), findsNothing);
+    expect(router.state.uri.path, AppRoutes.today);
+  });
+
+  testWidgets('splash leaves straight for Today once the disclaimer is seen', (
+    tester,
+  ) async {
+    router.go(AppRoutes.splash);
+    await pumpAt(tester, '2026-12-07', true);
+    expect(router.state.uri.path, AppRoutes.today);
     expect(find.textContaining('does not replace your doctor'), findsNothing);
   });
 

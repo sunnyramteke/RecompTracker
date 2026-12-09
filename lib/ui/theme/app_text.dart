@@ -24,6 +24,15 @@ abstract final class AppText {
     fontWeight: FontWeight.w700,
     fontFeatures: _tabular,
   );
+
+  /// Splash wordmark (08): Manrope 36, tight.
+  static const wordmark = TextStyle(
+    fontFamily: kHeadingFont,
+    fontSize: 36,
+    fontWeight: FontWeight.w700,
+    height: 1,
+    letterSpacing: -0.5,
+  );
   static TextStyle stepperValue(BuildContext c) =>
       Theme.of(c).textTheme.displayMedium!;
 }

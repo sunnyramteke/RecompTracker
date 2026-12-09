@@ -17,7 +17,7 @@ Future<ScrollController> _pump(
         theme: buildTheme(b),
         home: Scaffold(
           extendBodyBehindAppBar: true,
-          appBar: GlassAppBar(controller: ctl, title: const Text('Title')),
+          appBar: GlassAppBar(controller: ctl, title: 'Title'),
           body: ListView(
             controller: ctl,
             children: [for (var i = 0; i < 50; i++) Text('row $i')],
@@ -40,6 +40,30 @@ void main() {
     await t.pump();
     expect(find.byType(GlassLayer), findsOneWidget);
     expect(find.byType(BackdropFilter), findsOneWidget);
+  });
+
+  testWidgets('without a controller it follows the body scroll', (t) async {
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [glassEffectsProvider.overrideWithValue(true)],
+        child: MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Scaffold(
+            appBar: const GlassAppBar(title: 'Title'),
+            body: ListView(
+              children: [for (var i = 0; i < 50; i++) Text('row $i')],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(GlassLayer), findsNothing);
+    await t.drag(find.byType(ListView), const Offset(0, -100));
+    await t.pump();
+    expect(find.byType(GlassLayer), findsOneWidget);
+    await t.drag(find.byType(ListView), const Offset(0, 200));
+    await t.pumpAndSettle();
+    expect(find.byType(GlassLayer), findsNothing);
   });
 
   testWidgets('solid when glass is off', (t) async {

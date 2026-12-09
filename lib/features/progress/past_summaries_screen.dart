@@ -18,7 +18,7 @@ class PastSummariesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Past summaries')),
+    appBar: const GlassAppBar(title: 'Past summaries'),
     body: PlanBuilder(
       builder: (context, plan) {
         final c = AppColors.of(context);

@@ -15,7 +15,7 @@ class SessionSummaryRoute extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Summary')),
+    appBar: const GlassAppBar(title: 'Summary'),
     body: FutureBuilder<(WorkoutSessionData, List<SetLogData>)>(
       future: () async {
         final db = ref.read(databaseProvider);

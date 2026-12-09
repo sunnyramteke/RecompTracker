@@ -15,14 +15,14 @@ import 'progress_providers.dart';
 import 'weekly_summary_card.dart';
 
 /// Progress tab root (06): summary, milestone, six tiles, PBs, streaks.
-class ProgressScreen extends StatefulWidget {
+class ProgressScreen extends ConsumerStatefulWidget {
   const ProgressScreen({super.key});
 
   @override
-  State<ProgressScreen> createState() => _ProgressScreenState();
+  ConsumerState<ProgressScreen> createState() => _ProgressScreenState();
 }
 
-class _ProgressScreenState extends State<ProgressScreen> {
+class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   final _scroll = ScrollController();
 
   @override
@@ -32,34 +32,16 @@ class _ProgressScreenState extends State<ProgressScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    extendBodyBehindAppBar: true,
-    appBar: GlassAppBar(controller: _scroll, title: const _Title()),
-    body: PlanBuilder(builder: (context, plan) => _Body(_scroll)),
-  );
-}
-
-class _Title extends ConsumerWidget {
-  const _Title();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final week = ref.watch(progressHomeProvider)?.week;
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            'Progress',
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-        ),
-        if (week != null)
-          Text(
-            'Week $week of 52',
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: AppColors.of(context).muted),
-          ),
-      ],
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: GlassAppBar(
+        controller: _scroll,
+        title: 'Progress',
+        meta: week == null ? null : Text('Week $week of 52'),
+      ),
+      body: PlanBuilder(builder: (context, plan) => _Body(_scroll)),
     );
   }
 }
@@ -90,7 +72,7 @@ class _Body extends ConsumerWidget {
       controller: controller,
       padding: EdgeInsets.fromLTRB(
         AppSpace.screen,
-        pad.top + kToolbarHeight + AppSpace.s,
+        pad.top  + AppSpace.s,
         AppSpace.screen,
         pad.bottom + AppSpace.l,
       ),

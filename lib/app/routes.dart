@@ -7,6 +7,9 @@ double kNavClearance(BuildContext context) => pillClearance(context);
 
 /// Every route path in the app (US-63). Features never write path literals.
 abstract final class AppRoutes {
+  /// Start-up screen (08); leaves with go(today), so back never returns to it.
+  static const splash = '/splash';
+
   static const today = '/today';
   static const train = '/train';
   static const food = '/food';

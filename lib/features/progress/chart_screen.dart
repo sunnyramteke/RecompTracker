@@ -40,7 +40,7 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
     final c = AppColors.of(context);
     final t = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(_names[widget.metric] ?? 'Chart')),
+      appBar: GlassAppBar(title: _names[widget.metric] ?? 'Chart'),
       body: !chartMetrics.contains(widget.metric)
           ? const EmptyState(icon: Icons.show_chart, message: 'No such chart')
           : PlanBuilder(

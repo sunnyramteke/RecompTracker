@@ -112,8 +112,8 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
     final today = ref.watch(todayProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Daily log'),
+      appBar: GlassAppBar(
+        title: 'Daily log',
         actions: [
           AppButton(
             onPressed: _save,

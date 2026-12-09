@@ -8,10 +8,18 @@ import 'widget/home_widget_sync.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final db = openAppDatabase();
+  // A failed or slow read must not block runApp: the splash shows its own
+  // database / timeout card (08) and re-reads the settings on retry.
+  var settings = const <String, String>{};
+  try {
+    settings = await db.allSettings().timeout(const Duration(seconds: 3));
+  } catch (e) {
+    debugPrint('Settings not read at start-up: $e');
+  }
   final container = ProviderContainer(
     overrides: [
       databaseProvider.overrideWithValue(db),
-      initialSettingsProvider.overrideWithValue(await db.allSettings()),
+      initialSettingsProvider.overrideWithValue(settings),
     ],
   );
   runApp(

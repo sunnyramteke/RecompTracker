@@ -11,7 +11,7 @@ class HabitsHistoryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Habits history')),
+    appBar: const GlassAppBar(title: 'Habits history'),
     body: ListView(
       padding: const EdgeInsets.all(AppSpace.screen),
       children: [

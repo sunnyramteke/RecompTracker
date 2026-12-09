@@ -70,7 +70,7 @@ class _Meals extends ConsumerWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(
         AppSpace.screen,
-        AppSpace.s,
+        MediaQuery.paddingOf(context).top + AppSpace.s,
         AppSpace.screen,
         AppSpace.screen + pillClearance(context),
       ),

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recomp mark (08 Splash): 96 dp of bars centred in a 240 dp canvas, so the
+     Android 12+ splash icon mask (160 dp circle) never clips it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <group android:translateX="72" android:translateY="72">
+        <path android:fillColor="@color/splash_training"
+            android:pathData="M20,12h56a8,8 0,0 1,0 16h-56a8,8 0,0 1,0 -16z" />
+        <path android:fillColor="@color/splash_food"
+            android:pathData="M20,40h40a8,8 0,0 1,0 16h-40a8,8 0,0 1,0 -16z" />
+        <path android:fillColor="@color/splash_habits"
+            android:pathData="M20,68h24a8,8 0,0 1,0 16h-24a8,8 0,0 1,0 -16z" />
+    </group>
+</vector>

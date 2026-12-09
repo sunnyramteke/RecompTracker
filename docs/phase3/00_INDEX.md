@@ -13,7 +13,7 @@ Phase 2 made the app useful every day and filled the content gaps. Phase 3 gives
 | Glass | Only on the bottom nav, the scrolled top app bar and the rest timer bar. Never on content, sheets or the stop card. |
 | Components | Next Up card + day progress bar; stat tiles (replace rings); folding timeline with swipe; filled / outline / text buttons; brand-fill chips; solid badges; stacked steppers in an active set card; slim rest timer bar; fixed stop card; floating pill navigation. |
 | Prototypes | Self-contained HTML files are the visual reference: `prototypes/today.html`, `prototypes/player.html`, `prototypes/tabs.html`. When a prototype and a spec disagree, **the spec wins**. |
-| Tab layouts (9 Dec) | Train: week strip + list. Food: Meals · Recipes · Shopping in one tab. Progress: milestone card + metric tiles with sparklines. More: smoking first, then lists. Sub-screens are separate pushed routes (never part of a tab's own state) and the nav bar stays visible on them; only the player, cooking view and craving timer hide it. See Navigation model below. |
+| Tab layouts (9 Dec) | Train: week strip + list. Food: Meals · Recipes · Shopping in one tab. Progress: milestone card + metric tiles with sparklines. More: smoking first, then lists. Sub-screens are separate pushed routes (never part of a tab's own state) that cover the nav bar. See Navigation model below. |
 | Numbering | Phase 3 is the UI/UX refresh. The former Phase 3 parking lot (remote content, Health Connect, adaptive suggestions, HYROX, store work) moves to Phase 4. |
 
 ## Feature files
@@ -29,6 +29,7 @@ Build in this order. Each file is self-contained: goal, data, screens, rules, ac
 | 5 | [05_food_tab.md](05_food_tab.md) | Food tab: Meals · Recipes · Shopping, meal detail, recipe | 01, 02 | Phase 2 `02` and `03` screen layouts (logic stays) |
 | 6 | [06_progress_tab.md](06_progress_tab.md) | Progress tab: milestone card, metric tiles, charts | 01 | Phase 2 `06` tab layout (rules stay) |
 | 7 | [07_more_habits.md](07_more_habits.md) | More tab: smoking card, craving timer, lists | 01 | Phase 2 `07` smoking screen layout (rules stay) |
+| 8 | [08_splash.md](08_splash.md) | Native + Flutter splash, first-launch disclaimer, start-up failures | 01 | The first-launch disclaimer dialog |
 
 ## If Phase 2 screens are already built
 
@@ -70,13 +71,12 @@ flutter:
 | `prototypes/player.html` | Clickable workout player for `P0_LIGHT` (pre-session → warm-up → 7 exercises → cooldown → summary). |
 | `prototypes/tabs.html` | Clickable Train, Food, Progress and More tabs with their sub-screens (library, meal detail, recipe, shopping, weight chart, craving timer). |
 
-## Navigation model (9 Dec, user decision)
+## Navigation model (9 Dec, revised by the user)
 
-- The five tab roots are the only screens a tab owns. **Every other screen is a separate route pushed on top** (`context.push`, never `context.go`), so switching tabs never leaves a sub-screen "inside" a tab. Example: More → Settings → Food → More shows the More root, not Settings; tapping Settings again opens it fresh.
-- The floating `PillNavBar` stays visible on pushed screens (library, guide, meal detail, chart, settings, smoking details...). The tab it was opened from stays highlighted. Tapping any tab closes the pushed screens and shows that tab's root.
-- Hidden only on full-screen flows: workout player, cooking view (recipe), craving timer (01 §PillNavBar).
+- `DashboardScreen` (`lib/features/dashboard/`) holds the five tab roots in an `IndexedStack` (`StatefulShellRoute.indexedStack`) and the floating `PillNavBar`. Tabs keep their state across tab switches.
+- **Every other screen is pushed on the root navigator** (`context.push`, never `context.go`) and covers the whole dashboard, pill included. Back returns to the tab it was opened from, with the pill. This replaces the earlier "pill stays on pushed screens" rule.
 - The only cross-tab jump that is a tab switch, not a push: Today's Shopping row → Food tab with the Shopping segment selected.
-- `prototypes/tabs.html` hides the bar on sub-screens; the spec wins.
+- Start-up goes through `/splash` (08), which leaves with `go(/today)`.
 
 ## Cross-cutting rules
 

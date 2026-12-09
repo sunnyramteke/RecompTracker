@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recomp — Phase 3 splash prototype</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto@5/500.css">
+<style>
+:root{--page:#e9e4dd;--pageInk:#111314}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;gap:32px;justify-content:center;align-items:flex-start;flex-wrap:wrap;padding:32px 16px;background:var(--page);color:var(--pageInk);font-family:Roboto,system-ui,sans-serif}
+h1,h2,.mf{font-family:Manrope,Roboto,sans-serif;font-weight:700}
+
+/* Tokens from 01 §Tokens */
+.phone[data-theme=light]{--bg:#fdf1e6;--surface:#ffffff;--surface2:#fcebda;--ink:#111314;--muted:#547076;--brand:#1c4286;--onBrand:#ffffff;--warning:#bc892b;--hairline:#e3d3c3;
+  --training:#dd4027;--food:#bb7125;--habits:#4f4086}
+.phone[data-theme=dark]{--bg:#081428;--surface:#0c1c38;--surface2:#10264e;--ink:#fadabc;--muted:#97acc8;--brand:#f3a257;--onBrand:#111314;--warning:#fdbf68;--hairline:rgba(250,218,188,.15);
+  --training:#dd4027;--food:#eea78c;--habits:#b5b1d8}
+
+aside{width:300px;max-width:100%;background:#fff;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+aside h1{font-size:20px;margin:0}
+aside p,aside li{font-size:13px;line-height:1.45;margin:0;color:#3d4a4d}
+aside ul{padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px}
+.grp{display:flex;flex-direction:column;gap:6px}
+.grp b{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#547076;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font:500 13px Roboto,sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #e3d3c3;background:#fff;color:#111314;cursor:pointer}
+.pill[aria-pressed=true]{background:#1c4286;border-color:#1c4286;color:#fff}
+.pill.go{background:#1c4286;color:#fff;border-color:#1c4286}
+.note{font-size:12px;color:#547076}
+
+.phone{width:390px;height:844px;border-radius:36px;overflow:hidden;position:relative;background:var(--bg);color:var(--ink);box-shadow:0 0 0 10px #1d1f21,0 20px 40px rgba(0,0,0,.25);transition:background .15s}
+.screen{position:absolute;inset:0;opacity:1;transition:opacity .15s}
+.screen.hide{opacity:0;pointer-events:none}
+
+/* Mark: 96 dp, centred on the window. Anchored on the mark's centre. */
+.group{position:absolute;left:50%;top:50%;width:200px;margin-left:-100px;margin-top:-48px;transform:translateY(var(--shift,0px));transition:transform .25s cubic-bezier(.33,1,.68,1);display:flex;flex-direction:column;align-items:center}
+.mark{width:96px;height:96px;display:block}
+.word{margin-top:24px;font-family:Manrope,sans-serif;font-weight:700;font-size:36px;line-height:1;letter-spacing:-.5px;opacity:0;transition:opacity .15s cubic-bezier(.33,1,.68,1)}
+.word.on{opacity:1}
+.status{margin-top:16px;height:16px;font-size:11px;font-weight:500;letter-spacing:.5px;color:var(--muted);opacity:0}
+.status.on{opacity:1}
+
+/* Cards */
+.card{position:absolute;left:16px;right:16px;bottom:24px;background:var(--surface);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;transform:translateY(calc(100% + 40px));transition:transform .25s cubic-bezier(.33,1,.68,1)}
+.card.on{transform:none}
+.label{font-size:11px;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.card p{margin:0;font-size:16px;line-height:1.5}
+.card p.detail{font-size:15px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ttl{display:flex;align-items:center;gap:8px;font-family:Manrope,sans-serif;font-weight:700;font-size:16px;line-height:1.3}
+.ttl svg{color:var(--warning);flex:none}
+.btn{font:500 14px Roboto,sans-serif;border-radius:12px;border:0;cursor:pointer;width:100%}
+.btn.primary{height:56px;background:var(--brand);color:var(--onBrand)}
+.btn.secondary{height:48px;background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* Placeholder Today */
+.today{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+.today h2{margin:0;font-size:28px}
+.today p{margin:0;color:var(--muted);font-size:15px}
+
+@media (prefers-reduced-motion:reduce){.group,.card,.word,.screen{transition:none}}
+.phone.reduce .group,.phone.reduce .card,.phone.reduce .word,.phone.reduce .screen{transition:none}
+</style>
+</head>
+<body>
+
+<aside>
+  <h1>Splash — Phase 3 · 08</h1>
+  <p>Visual reference for <code>08_splash.md</code>. When this file and the spec disagree, the spec wins.</p>
+  <div class="grp"><b>Theme</b>
+    <div class="row">
+      <button class="pill" id="tLight" aria-pressed="true">Light</button>
+      <button class="pill" id="tDark" aria-pressed="false">Dark</button>
+      <button class="pill" id="tReduce" aria-pressed="false">Reduce motion</button>
+    </div>
+  </div>
+  <div class="grp"><b>State</b>
+    <div class="row" id="states"></div>
+  </div>
+  <div class="grp"><b>Play</b>
+    <div class="row">
+      <button class="pill go" id="playNormal">Normal launch</button>
+      <button class="pill go" id="playFirst">First launch</button>
+    </div>
+  </div>
+  <ul>
+    <li>Frame 1 is what Android draws: mark only.</li>
+    <li>Frame 2 is Flutter: the mark does not move; the wordmark fades in.</li>
+    <li>No minimum display time: Normal launch leaves as soon as it is ready.</li>
+    <li>Cards slide up; the mark re-centres above them.</li>
+  </ul>
+  <p class="note">Wordmark, card and bar colours are the 01 tokens. Bars: Training / Food / Habits.</p>
+</aside>
+
+<div class="phone" id="phone" data-theme="light">
+  <div class="screen" id="splash">
+    <div class="group" id="group">
+      <svg class="mark" viewBox="0 0 96 96" role="img" aria-label="Recomp mark">
+        <rect x="12" y="12" width="72" height="16" rx="8" fill="var(--training)"/>
+        <rect x="12" y="40" width="56" height="16" rx="8" fill="var(--food)"/>
+        <rect x="12" y="68" width="40" height="16" rx="8" fill="var(--habits)"/>
+      </svg>
+      <div class="word" id="word">Recomp</div>
+      <div class="status" id="status">Loading your plan…</div>
+    </div>
+
+    <section class="card" id="cardFirst" role="status" aria-live="polite" aria-hidden="true">
+      <div class="label">Before you start</div>
+      <p>This app follows a general plan and does not replace your doctor. For anything medical, ask your doctor.</p>
+      <button class="btn primary" id="accept">I understand</button>
+    </section>
+
+    <section class="card" id="cardFail" role="alert" aria-hidden="true">
+      <div class="ttl"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4"/><path d="M12 17.5v.01"/></svg><span id="failTitle"></span></div>
+      <p class="detail" id="failDetail"></p>
+      <button class="btn primary" id="retry">Try again</button>
+      <button class="btn secondary" id="importPlan">Import plan file</button>
+    </section>
+  </div>
+
+  <div class="screen today hide" id="today">
+    <h2>Today</h2>
+    <p>Navigates here after a 150 ms cross-fade. Today is specified in 02.</p>
+    <button class="pill" id="replay">Back to splash</button>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const phone=$('phone'), splash=$('splash'), today=$('today');
+const word=$('word'), status=$('status'), group=$('group');
+const cardFirst=$('cardFirst'), cardFail=$('cardFail');
+let timers=[], state='splash';
+const clear=()=>{timers.forEach(clearTimeout);timers=[]};
+const later=(ms,fn)=>timers.push(setTimeout(fn,ms));
+
+const STATES=[
+  ['native','1 · Native'],['splash','2 · Flutter'],['slow','3 · Slow load'],
+  ['first','4 · First launch'],['plan','5 · Plan invalid'],['db','6 · Database'],['timeout','7 · Timeout']
+];
+const FAIL={
+  plan:['Plan couldn’t load','plan.json: week 14 has no meals.',true],
+  db:['Your data couldn’t be opened','Close the app and try again. If it keeps happening, restore your last export.',false],
+  timeout:['Starting took too long','Close the app and try again. If it keeps happening, restore your last export.',false]
+};
+
+function show(el,on){el.classList.toggle('on',on);el.setAttribute('aria-hidden',String(!on))}
+function shiftFor(card){
+  // rule 9: move up by half of (card height + 24 dp + bottom inset 0)
+  const h=card.offsetHeight; group.style.setProperty('--shift',(-(h+24)/2)+'px');
+}
+function set(s){
+  clear(); state=s;
+  splash.classList.remove('hide'); today.classList.add('hide');
+  document.querySelectorAll('#states .pill').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===s)));
+  word.classList.toggle('on', s!=='native');
+  status.classList.toggle('on', s==='slow');
+  show(cardFirst,false); show(cardFail,false);
+  group.style.setProperty('--shift','0px');
+  if(s==='first'){ show(cardFirst,true); shiftFor(cardFirst); }
+  if(FAIL[s]){
+    const [t,d,imp]=FAIL[s];
+    $('failTitle').textContent=t; $('failDetail').textContent=d;
+    $('importPlan').style.display=imp?'block':'none';
+    show(cardFail,true); shiftFor(cardFail);
+  }
+}
+function goToday(){
+  clear(); splash.classList.add('hide'); today.classList.remove('hide');
+  document.querySelectorAll('#states .pill').forEach(b=>b.setAttribute('aria-pressed','false'));
+}
+function play(first){
+  set('native');
+  later(700,()=>set('splash'));           // first Flutter frame
+  if(first){ later(1300,()=>set('first')); }
+  else { later(1100,goToday); }           // ready: leave immediately, no hold
+}
+
+const wrap=$('states');
+STATES.forEach(([k,l])=>{const b=document.createElement('button');b.className='pill';b.dataset.s=k;b.textContent=l;b.setAttribute('aria-pressed','false');b.onclick=()=>set(k);wrap.appendChild(b)});
+
+$('accept').onclick=goToday;
+$('retry').onclick=()=>{set('splash');later(500,goToday)};
+$('importPlan').onclick=()=>{set('splash');later(500,goToday)};
+$('replay').onclick=()=>set('splash');
+$('playNormal').onclick=()=>play(false);
+$('playFirst').onclick=()=>play(true);
+
+function theme(t){phone.dataset.theme=t;$('tLight').setAttribute('aria-pressed',String(t==='light'));$('tDark').setAttribute('aria-pressed',String(t==='dark'))}
+$('tLight').onclick=()=>theme('light'); $('tDark').onclick=()=>theme('dark');
+$('tReduce').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',String(on));phone.classList.toggle('reduce',on)};
+
+set('splash');
+})();
+</script>
+</body>
+</html>

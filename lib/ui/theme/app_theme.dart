@@ -45,6 +45,10 @@ ThemeData buildTheme(Brightness b) {
   return base.copyWith(
     textTheme: buildTextTheme(b, c),
     extensions: [c],
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (_) =>
+          const Icon(Icons.arrow_back_ios_new_rounded),
+    ),
     cardTheme: CardThemeData(
       color: c.surface,
       elevation: 0,

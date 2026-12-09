@@ -9,6 +9,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../app/providers.dart';
 import '../../data/database.dart';
 import '../../engine/running.dart';
+import '../../ui/glass_app_bar.dart';
 
 /// `run_log.type` values (SPEC §6).
 const runLogType = {
@@ -196,7 +197,7 @@ class _RunScreenState extends ConsumerState<RunScreen> {
         ? 'Stopwatch'
         : segments[_index].label;
     return Scaffold(
-      appBar: AppBar(title: const Text('Run')),
+      appBar: const GlassAppBar(title: 'Run'),
       body: ListView(
         padding: const EdgeInsets.all(16)
             .copyWith(bottom: 16 + MediaQuery.paddingOf(context).bottom),

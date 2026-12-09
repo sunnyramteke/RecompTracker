@@ -12,7 +12,12 @@ import 'package:recomp_tracker/features/habits/smoking_screen.dart';
 import 'package:recomp_tracker/plan/plan_parser.dart';
 import 'package:recomp_tracker/ui/ui.dart';
 
-Future<void> _pump(WidgetTester tester, Brightness b, double scale, {double h = 800}) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Brightness b,
+  double scale, {
+  double h = 800,
+}) async {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   tester.view.physicalSize = Size(400, h);
   tester.view.devicePixelRatio = 1;
@@ -62,8 +67,10 @@ Future<void> _end(WidgetTester t) async {
 void main() {
   testWidgets('insight, milestones with source, quitline Call', (tester) async {
     await _pump(tester, Brightness.light, 1, h: 1600);
-    expect(find.textContaining('Most cigarettes this week came after tea'),
-        findsOneWidget);
+    expect(
+      find.textContaining('Most cigarettes this week came after tea'),
+      findsOneWidget,
+    );
     expect(find.text("WHAT'S IMPROVING"), findsOneWidget);
     expect(find.text('20 minutes'), findsOneWidget);
     expect(find.textContaining('Source: WHO'), findsOneWidget);

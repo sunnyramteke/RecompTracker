@@ -461,4 +461,18 @@ Tasks
 - Every acceptance criterion in 01–07 is ticked or explicitly deferred to Phase 4 in `00_INDEX.md`.
 - No `Color(0x…)` / `Colors.*` outside `lib/ui/theme/`; no deprecated Phase 2 components left.
 - `flutter analyze` clean, `flutter test` green (goldens regenerated and reviewed), phone passes done in light and dark.
-- Sub-screens never persist inside a tab; the pill stays on pushed screens (US-63, US-77).
+- Sub-screens never persist inside a tab; pushed screens cover the pill (US-78).
+
+---
+
+# After close-out
+
+## US-78 Splash and Kinetic-style dashboard [08, 00_INDEX §Navigation model]
+**Owns:** `lib/features/splash/**`, `lib/features/dashboard/**`, `lib/app/router.dart`, `lib/app/app.dart`, `lib/main.dart`, `android/app/src/main/res/**`.
+
+Tasks
+- [x] Native splash: mark on theme background, light / dark, Android 12+ (`values-v31`).
+- [x] `SplashScreen` at `/splash`: wordmark fade, "Loading your plan…" after 2 s, first-launch disclaimer card, plan / database / timeout cards with retry and plan import; no minimum display time.
+- [x] `DashboardScreen` (tab roots in IndexedStack + pill); every pushed screen on the root navigator, covering the pill.
+- [x] Tests: splash first launch and straight-to-Today; navigation test asserts the pill is hidden on pushed screens and back on the tab root.
+- [ ] User: phone pass of the native → Flutter hand-over and the failure cards in light and dark at 130%.

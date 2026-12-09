@@ -13,7 +13,7 @@ class PlanBrowserScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Plan')),
+    appBar: const GlassAppBar(title: 'Plan'),
     body: PlanBuilder(
       builder: (context, plan) => ListView(
         children: [
@@ -104,7 +104,7 @@ class WorkoutScreen extends StatelessWidget {
     builder: (context, plan) {
       final w = plan.workouts[id];
       return Scaffold(
-        appBar: AppBar(title: Text(w?.name ?? id)),
+        appBar: GlassAppBar(title: w?.name ?? id),
         body: w == null
             ? const EmptyState(
                 icon: Icons.search_off,

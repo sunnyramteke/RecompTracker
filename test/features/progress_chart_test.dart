@@ -105,11 +105,9 @@ void main() {
   testWidgets('130% text: no overflow, legend has a marker glyph', (
     tester,
   ) async {
-    await pumpChart(
-      tester,
-      [for (var i = 0; i < 20; i++) FlSpot(i.toDouble(), 66 - i / 10)],
-      scale: 1.3,
-    );
+    await pumpChart(tester, [
+      for (var i = 0; i < 20; i++) FlSpot(i.toDouble(), 66 - i / 10),
+    ], scale: 1.3);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('● Weight'), findsOneWidget);

@@ -100,8 +100,8 @@ void main() {
     content = await loadContent(rootBundle);
   });
 
-  appTest('every pushed screen keeps the pill; tab away and back shows the '
-      'tab root', (tester) async {
+  appTest('every pushed screen covers the pill; back shows the tab root '
+      'with the pill', (tester) async {
     final exercise = content.library.exercises.keys.first;
     final pushed = <int, List<String>>{
       1: [
@@ -143,8 +143,13 @@ void main() {
         await settle(tester);
         expect(tester.takeException(), isNull, reason: path);
         expect(router.state.uri.toString(), path, reason: path);
-        expect(pillShown(), isTrue, reason: 'pill on $path');
-        expect(highlighted(tester), tab, reason: 'highlight on $path');
+        expect(pillShown(), isFalse, reason: 'pill on $path');
+        // Back through every pushed page (plan > workout is two deep).
+        while (!pillShown()) {
+          router.pop();
+          await settle(tester);
+        }
+        expect(highlighted(tester), tab, reason: 'highlight after $path');
         await tapTab(tester, tabLabels[away]);
         await tapTab(tester, tabLabels[tab]);
         expect(router.state.uri.path, AppRoutes.tabs[tab], reason: path);
@@ -171,7 +176,9 @@ void main() {
     }
   });
 
-  appTest('More > Settings > Food > More shows the More root', (tester) async {
+  appTest('More > Settings > back > Food > More shows the More root', (
+    tester,
+  ) async {
     await tapTab(tester, 'More');
     final list = find.descendant(
       of: find.byType(MoreBody),
@@ -187,7 +194,9 @@ void main() {
     await tester.tap(find.text('Settings'));
     await settle(tester);
     expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(pillShown(), isTrue);
+    expect(pillShown(), isFalse);
+    router.pop();
+    await settle(tester);
     await tapTab(tester, 'Food');
     await tapTab(tester, 'More');
     expect(find.byType(SettingsScreen), findsNothing);

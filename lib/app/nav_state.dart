@@ -16,17 +16,6 @@ final foodSegmentProvider = NotifierProvider<FoodSegmentNotifier, FoodSegment>(
   FoodSegmentNotifier.new,
 );
 
-class SelectedTabNotifier extends Notifier<int> {
-  @override
-  int build() => 0;
-  void set(int i) => state = i;
-}
-
-/// Tab the pushed screen was opened from; the pill highlights it.
-final selectedTabProvider = NotifierProvider<SelectedTabNotifier, int>(
-  SelectedTabNotifier.new,
-);
-
 void selectFoodSegment(BuildContext context, FoodSegment s) =>
     ProviderScope.containerOf(
       context,

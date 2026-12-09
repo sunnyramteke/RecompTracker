@@ -602,8 +602,7 @@ class _PlayerState extends ConsumerState<_Player> with WidgetsBindingObserver {
               );
             },
           );
-    return AppBar(
-      toolbarHeight: 64,
+    return GlassAppBar(
       automaticallyImplyLeading: false,
       leading: close == null
           ? null
@@ -612,25 +611,9 @@ class _PlayerState extends ConsumerState<_Player> with WidgetsBindingObserver {
               icon: const Icon(Icons.close),
               onPressed: close,
             ),
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title ?? w.workout.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-          ),
-          status(),
-        ],
-      ),
-      actions: [
-        if (dots != null)
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpace.l),
-            child: dots,
-          ),
-      ],
+      eyebrow: status(),
+      title: title ?? w.workout.name,
+      meta: dots,
     );
   }
 

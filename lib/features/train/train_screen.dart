@@ -32,6 +32,22 @@ class TrainScreen extends ConsumerStatefulWidget {
 class _TrainState extends ConsumerState<TrainScreen> {
   int? _selected; // null = today
   final _cardKey = GlobalKey();
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// "Week N · Phase" while the plan is active (04 Layout).
+  Widget? _weekLine() {
+    final plan = ref.watch(planProvider).value;
+    final pd = plan == null ? null : planDay(plan, ref.watch(todayProvider));
+    return pd?.status == PlanStatus.active
+        ? Text('Week ${pd!.week} · ${pd.phase?.name ?? ''}')
+        : null;
+  }
 
   void _select(int i) {
     setState(() => _selected = i);
@@ -46,6 +62,12 @@ class _TrainState extends ConsumerState<TrainScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    extendBodyBehindAppBar: true,
+    appBar: GlassAppBar(
+      controller: _scroll,
+      title: 'Train',
+      meta: _weekLine(),
+    ),
     body: PlanBuilder(
       builder: (context, plan) => ref
           .watch(trainDataProvider)
@@ -61,10 +83,6 @@ class _TrainState extends ConsumerState<TrainScreen> {
   );
 
   Widget _body(BuildContext context, Plan plan, TrainData data) {
-    final c = AppColors.of(context);
-    final t = Theme.of(context).textTheme;
-    final today = ref.watch(todayProvider);
-    final pd = planDay(plan, today);
     final days = data.week.days;
     final todayIdx = days.indexWhere((d) => d.isToday);
     final sel = _selected ?? (todayIdx < 0 ? 0 : todayIdx);
@@ -115,32 +133,15 @@ class _TrainState extends ConsumerState<TrainScreen> {
     );
 
     return ListView(
+      controller: _scroll,
       padding: EdgeInsets.fromLTRB(
         AppSpace.screen,
+        
         MediaQuery.paddingOf(context).top + AppSpace.s,
         AppSpace.screen,
         kNavClearance(context),
       ),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Train',
-                style: t.headlineSmall?.copyWith(color: c.ink),
-              ),
-            ),
-            if (pd.status == PlanStatus.active)
-              Flexible(
-                child: Text(
-                  'Week ${pd.week} · ${pd.phase?.name ?? ''}',
-                  style: t.labelMedium?.copyWith(color: c.muted),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpace.m),
         WeekStrip(week: data.week, selected: sel, onSelect: _select),
         const SizedBox(height: AppSpace.cardGap),
         KeyedSubtree(

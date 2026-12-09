@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mirrors AppColors.light bg / training / food / habits (lib/ui/theme). -->
+<resources>
+    <color name="splash_bg">#FDF1E6</color>
+    <color name="splash_training">#DD4027</color>
+    <color name="splash_food">#BB7125</color>
+    <color name="splash_habits">#4F4086</color>
+</resources>

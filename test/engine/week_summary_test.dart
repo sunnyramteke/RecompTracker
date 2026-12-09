@@ -8,9 +8,7 @@ import 'package:recomp_tracker/plan/plan_parser.dart';
 void main() {
   final plan = parsePlan(File('assets/plan/plan.json').readAsStringSync());
   // Wed 9 Dec 2026, week 1.
-  final today = planDateOf(
-    FixedClock(DateTime.utc(2026, 12, 9, 4)).now(),
-  );
+  final today = planDateOf(FixedClock(DateTime.utc(2026, 12, 9, 4)).now());
 
   test('week 1 titles Mon..Sun', () {
     final w = buildWeek(plan, today, {});

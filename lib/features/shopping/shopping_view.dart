@@ -77,7 +77,12 @@ class _ShoppingViewState extends ConsumerState<ShoppingView> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(AppSpace.m),
+          padding: EdgeInsets.fromLTRB(
+            AppSpace.m,
+            MediaQuery.paddingOf(context).top + AppSpace.s,
+            AppSpace.m,
+            0,
+          ),
           child: Row(
             children: [
               for (final (i, c) in chips.indexed) ...[
@@ -164,89 +169,92 @@ class _ListBody extends ConsumerWidget {
     final pantry = of({ShopSection.pantry}).toList();
     final ticked = buyNow.where((r) => r.item.ticked).length;
 
-    return ListView(
-      padding: EdgeInsets.fromLTRB(
-        AppSpace.m,
-        0,
-        AppSpace.m,
-        AppSpace.xl + pillClearance(context),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.m,
+        vertical: AppSpace.s,
       ),
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${fmt.format(start)} – ${DateFormat('EEE d MMM').format(end)}'
-                ' · ${rows.length} items',
-                style: tabular(muted),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${fmt.format(start)} – ${DateFormat('EEE d MMM').format(end)}'
+                  ' · ${rows.length} items',
+                  style: tabular(muted),
+                ),
               ),
-            ),
-            TextButton.icon(
-              icon: const Icon(Icons.share),
-              label: const Text('Share'),
-              onPressed: () => SharePlus.instance.share(
-                ShareParams(text: shoppingShareText(start, end, rows)),
+              TextButton.icon(
+                icon: const Icon(Icons.share),
+                label: const Text('Share'),
+                onPressed: () => SharePlus.instance.share(
+                  ShareParams(text: shoppingShareText(start, end, rows)),
+                ),
               ),
-            ),
-          ],
-        ),
-        SizedBox(
-          width: double.infinity,
-          child: AppButton(
-            icon: Icons.kitchen,
-            variant: AppButtonVariant.secondary,
-            label: 'Have at home',
-            onPressed: () async {
-              await context.push(AppRoutes.foodHave);
-              onRegenerate(); // marks changed: rebuild, keeping ticks
-            },
+            ],
           ),
-        ),
-        const SizedBox(height: AppSpace.s),
-        SectionLabel('Buy now', trailing: '$ticked ticked'),
-        ...cards(buyNow),
-        if (topups.isNotEmpty) ...cards(topups, topup: true),
-        if (pantry.isNotEmpty) ...[
-          const SectionLabel('Pantry check'),
-          AppCard(
-            child: Wrap(
-              children: [
-                for (final (i, r) in pantry.indexed)
-                  InkWell(
-                    onTap: () async {
-                      await db.addRunningLow(
-                        stored.list.id,
-                        r.item.ingredientId,
-                      );
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('${r.name} added to Buy now')),
+          
+          SizedBox(
+            width: double.infinity,
+            child: AppButton(
+              icon: Icons.kitchen,
+              variant: AppButtonVariant.secondary,
+              label: 'Have at home',
+              onPressed: () async {
+                await context.push(AppRoutes.foodHave);
+                onRegenerate(); // marks changed: rebuild, keeping ticks
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpace.s),
+          SectionLabel('Buy now', trailing: '$ticked ticked'),
+          ...cards(buyNow),
+          if (topups.isNotEmpty) ...cards(topups, topup: true),
+          if (pantry.isNotEmpty) ...[
+            const SectionLabel('Pantry check'),
+            AppCard(
+              child: Wrap(
+                children: [
+                  for (final (i, r) in pantry.indexed)
+                    InkWell(
+                      onTap: () async {
+                        await db.addRunningLow(
+                          stored.list.id,
+                          r.item.ingredientId,
                         );
-                      }
-                    },
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 44),
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: AppSpace.s),
-                        child: Center(
-                          widthFactor: 1,
-                          child: Text(
-                            i == pantry.length - 1 ? r.name : '${r.name},',
-                            style: t.bodyLarge,
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('${r.name} added to Buy now'),
+                            ),
+                          );
+                        }
+                      },
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 44),
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: AppSpace.s),
+                          child: Center(
+                            widthFactor: 1,
+                            child: Text(
+                              i == pantry.length - 1 ? r.name : '${r.name},',
+                              style: t.bodyLarge,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpace.s),
-            child: Text('Tap a spice that is running low.', style: muted),
-          ),
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.s),
+              child: Text('Tap a spice that is running low.', style: muted),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 

@@ -41,7 +41,7 @@ class SmokingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Smoking')),
+    appBar: const GlassAppBar(title: 'Smoking'),
     body: PlanBuilder(builder: (context, plan) => _Body(plan)),
   );
 }
@@ -95,10 +95,7 @@ class _Body extends ConsumerWidget {
                       // Tick vs ring: state is never colour alone.
                       sinceLast >= after
                           ? Icon(Icons.check_circle, color: c.success)
-                          : Icon(
-                              Icons.radio_button_unchecked,
-                              color: c.muted,
-                            ),
+                          : Icon(Icons.radio_button_unchecked, color: c.muted),
                       const SizedBox(width: AppSpace.m),
                       Expanded(
                         child: Column(

@@ -57,7 +57,7 @@ class _MealDetail extends ConsumerWidget {
     final name = slotNames[slotId] ?? slotId;
     if (slot == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(name)),
+        appBar: GlassAppBar(title: name),
         body: const EmptyState(
           icon: Icons.restaurant,
           message: 'No meal plan today',
@@ -80,26 +80,19 @@ class _MealDetail extends ConsumerWidget {
         const <Supplement>[];
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(name),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpace.l),
-            child: Center(
-              child: Text(
-                slot.swapped ? '${slot.time} · Swapped' : slot.time,
-                style: tabular(text.bodyMedium?.copyWith(color: c.muted)),
-              ),
-            ),
-          ),
-        ],
+      appBar: GlassAppBar(
+        title: name,
+        meta: Text(
+          slot.swapped ? '${slot.time} · Swapped' : slot.time,
+          style: tabular(const TextStyle()),
+        ),
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           AppSpace.screen,
           AppSpace.s,
           AppSpace.screen,
-          AppSpace.screen + pillClearance(context),
+          AppSpace.screen + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
           Container(

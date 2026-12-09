@@ -33,7 +33,7 @@ class MoreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('More')),
+    appBar: const GlassAppBar(title: 'More'),
     body: PlanBuilder(builder: (context, plan) => MoreBody(plan)),
   );
 }

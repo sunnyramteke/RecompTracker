@@ -168,7 +168,10 @@ void main() {
       ),
       Brightness.light,
     );
-    expect(find.bySemanticsLabel(RegExp('Mark Lunch .tiffin. done')), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Mark Lunch .tiffin. done')),
+      findsOneWidget,
+    );
     await t.tap(find.byType(InkResponse));
     expect(n, 1);
     sem.dispose();

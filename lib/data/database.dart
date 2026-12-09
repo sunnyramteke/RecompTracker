@@ -33,7 +33,8 @@ class CigaretteLog extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get date => text()(); // plan calendar date of [at]
   DateTimeColumn get at => dateTime()();
-  TextColumn get trigger => text().nullable()(); // tea | meal | stress | boredom | friends | other
+  TextColumn get trigger =>
+      text().nullable()(); // tea | meal | stress | boredom | friends | other
 }
 
 class CravingLog extends Table {
@@ -48,7 +49,8 @@ class CravingLog extends Table {
 class ShoppingList extends Table {
   IntColumn get id => integer().autoIncrement()();
   DateTimeColumn get createdAt => dateTime()();
-  TextColumn get periodType => text()(); // week | twoWeeks | month | calendarMonth
+  TextColumn get periodType =>
+      text()(); // week | twoWeeks | month | calendarMonth
   TextColumn get startDate => text()();
   TextColumn get endDate => text()();
   TextColumn get settingsSnapshot => text()(); // JSON
@@ -70,7 +72,8 @@ class ShoppingHave extends Table {
   TextColumn get ingredientId => text()();
   BoolColumn get haveEnough => boolean().withDefault(const Constant(false))();
   RealColumn get qty => real().nullable()();
-  TextColumn get validUntil => text()(); // 'yyyy-MM-dd', end of the list's period
+  TextColumn get validUntil =>
+      text()(); // 'yyyy-MM-dd', end of the list's period
   @override
   Set<Column> get primaryKey => {ingredientId};
 }
@@ -108,7 +111,8 @@ class WorkoutSession extends Table {
   DateTimeColumn get finishedAt => dateTime().nullable()();
   TextColumn get notes => text().nullable()();
   IntColumn get energy => integer().nullable()(); // 1-5, asked on the summary
-  TextColumn get endReason => text().nullable()(); // SessionEndReason; null on old rows
+  TextColumn get endReason =>
+      text().nullable()(); // SessionEndReason; null on old rows
 }
 
 /// How a workout session ended (Phase 3 03 Data).
@@ -422,15 +426,17 @@ class AppDatabase extends _$AppDatabase {
     }
     final noon = parseDate(date).add(const Duration(hours: 6, minutes: 30));
     for (var i = have.length; i < want; i++) {
-      await into(cigaretteLog).insert(
-        CigaretteLogCompanion.insert(date: date, at: noon),
-      );
+      await into(cigaretteLog)
+          .insert(CigaretteLogCompanion.insert(date: date, at: noon));
     }
     await upsertDaily(date, DailyLogCompanion(cigarettes: Value(count)));
   });
 
   /// Cigarettes with `from <= date <= to`, oldest first.
-  Stream<List<CigaretteLogData>> watchCigarettesBetween(String from, String to) =>
+  Stream<List<CigaretteLogData>> watchCigarettesBetween(
+    String from,
+    String to,
+  ) =>
       (select(cigaretteLog)
             ..where((t) => t.date.isBetweenValues(from, to))
             ..orderBy([(t) => OrderingTerm.asc(t.at)]))
@@ -473,9 +479,9 @@ class AppDatabase extends _$AppDatabase {
       );
 
   /// Newest week first.
-  Stream<List<WeeklySummaryData>> watchWeeklySummaries() =>
-      (select(weeklySummary)..orderBy([(t) => OrderingTerm.desc(t.week)]))
-          .watch();
+  Stream<List<WeeklySummaryData>> watchWeeklySummaries() => (select(
+    weeklySummary,
+  )..orderBy([(t) => OrderingTerm.desc(t.week)])).watch();
 
   Future<void> dismissWeeklySummary(int week) =>
       (update(weeklySummary)..where((t) => t.week.equals(week))).write(

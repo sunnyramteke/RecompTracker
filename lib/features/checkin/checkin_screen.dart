@@ -20,7 +20,7 @@ class CheckInScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Check-in')),
+    appBar: const GlassAppBar(title: 'Check-in'),
     body: PlanBuilder(builder: (context, plan) => _Wizard(plan)),
   );
 }
@@ -326,7 +326,8 @@ class _WizardState extends ConsumerState<_Wizard> {
 
     if (_report != null) {
       return ListView(
-        padding: EdgeInsets.all(16) +
+        padding:
+            EdgeInsets.all(16) +
             EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         children: [
           Text('Report saved', style: Theme.of(context).textTheme.titleLarge),

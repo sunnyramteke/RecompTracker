@@ -20,6 +20,7 @@ import '../../engine/reminders.dart';
 import '../../notifications/notifications.dart';
 import '../../plan/plan.dart';
 import '../../plan/plan_loader.dart';
+import '../../ui/glass_app_bar.dart';
 import '../../ui/theme/theme_mode.dart';
 import '../habits/habit_settings.dart';
 import '../habits/smoking_settings.dart';
@@ -51,7 +52,7 @@ class SettingsScreen extends ConsumerWidget {
     final header = Theme.of(context).textTheme.titleSmall;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: const GlassAppBar(title: 'Settings'),
       body: PlanBuilder(
         builder: (context, plan) => ListView(
           children: [
@@ -217,7 +218,7 @@ class SettingsScreen extends ConsumerWidget {
               leading: const Icon(Icons.file_download),
               title: const Text('Import plan'),
               subtitle: Text('Current plan version ${plan.meta.version}'),
-              onTap: () => _importPlan(context, ref, plan),
+              onTap: () => importPlanFile(context, ref, plan.meta.version),
             ),
             ListTile(
               leading: const Icon(Icons.ios_share),
@@ -357,30 +358,32 @@ Future<void> _seed(BuildContext context, WidgetRef ref, Plan plan) async {
   }
 }
 
-Future<void> _importPlan(
+/// Picks a plan file and hot-swaps it in; true when imported. Also used by the
+/// splash "Import plan file" action, with [currentVersion] 0 (no plan loaded).
+Future<bool> importPlanFile(
   BuildContext context,
   WidgetRef ref,
-  Plan current,
+  int currentVersion,
 ) async {
   final file = await FilePicker.pickFile(
     type: FileType.custom,
     allowedExtensions: ['json'],
   );
-  if (file == null || !context.mounted) return;
+  if (file == null || !context.mounted) return false;
   final String message;
   try {
     final text = utf8.decode(await file.readAsBytes());
     final plan = await importPlan(
       await getApplicationDocumentsDirectory(),
       text,
-      current.meta.version,
+      currentVersion,
     );
     ref.invalidate(
       planProvider,
     ); // SPEC §10: hot-swap; the database is untouched
     message = 'Plan version ${plan.meta.version} imported';
   } catch (e) {
-    if (!context.mounted) return;
+    if (!context.mounted) return false;
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -394,12 +397,13 @@ Future<void> _importPlan(
         ],
       ),
     );
-    return;
+    return false;
   }
   if (context.mounted) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
   }
+  return true;
 }
 
 /// SPEC §11: one JSON file with every table + one CSV per table, via the share sheet.

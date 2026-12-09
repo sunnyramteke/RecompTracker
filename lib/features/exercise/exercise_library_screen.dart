@@ -112,7 +112,7 @@ class _LibraryState extends ConsumerState<ExerciseLibraryScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Exercises')),
+    appBar: const GlassAppBar(title: 'Exercises'),
     body: PlanBuilder(
       builder: (context, plan) => ref
           .watch(contentProvider)
@@ -246,7 +246,7 @@ class _LibraryState extends ConsumerState<ExerciseLibraryScreen> {
                     AppSpace.screen,
                     AppSpace.s,
                     AppSpace.screen,
-                    kNavClearance(context),
+                    MediaQuery.paddingOf(context).bottom,
                   ),
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,

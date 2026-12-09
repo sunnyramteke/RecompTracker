@@ -38,7 +38,7 @@ class _HaveAtHomeScreenState extends ConsumerState<HaveAtHomeScreen> {
         .value;
     if (ingredients == null || have == null || period == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Have at home')),
+        appBar: const GlassAppBar(title: 'Have at home'),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -57,7 +57,7 @@ class _HaveAtHomeScreenState extends ConsumerState<HaveAtHomeScreen> {
     final t = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Have at home')),
+      appBar: const GlassAppBar(title: 'Have at home'),
       body: Column(
         children: [
           Padding(
@@ -74,7 +74,7 @@ class _HaveAtHomeScreenState extends ConsumerState<HaveAtHomeScreen> {
                 AppSpace.m,
                 0,
                 AppSpace.m,
-                AppSpace.xl + pillClearance(context),
+                AppSpace.xl + MediaQuery.paddingOf(context).bottom,
               ),
               children: [
                 ListCard(

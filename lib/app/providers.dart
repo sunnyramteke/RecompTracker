@@ -54,6 +54,10 @@ class AppSettings extends _$AppSettings {
   @override
   Map<String, String> build() => ref.watch(initialSettingsProvider);
 
+  /// Fills in settings read later (the splash re-reads them if `main`'s read
+  /// failed); values already in memory win.
+  void absorb(Map<String, String> stored) => state = {...stored, ...state};
+
   void put(String key, String value) {
     state = {...state, key: value};
     ref.read(databaseProvider).putSetting(key, value);

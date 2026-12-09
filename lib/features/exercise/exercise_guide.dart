@@ -40,13 +40,18 @@ class _GuideSheetState extends State<_GuideSheet> {
 }
 
 /// Full-screen route `/train/exercises/:id`.
-class ExerciseGuideScreen extends StatelessWidget {
+class ExerciseGuideScreen extends ConsumerWidget {
   const ExerciseGuideScreen({super.key, required this.id});
   final String id;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(),
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    appBar: GlassAppBar(
+      title: switch (ref.watch(planProvider).value) {
+        final plan? => exerciseDisplayName(exerciseNames(plan), id),
+        null => null,
+      },
+    ),
     body: ExerciseGuide(
       id: id,
       title: false,
