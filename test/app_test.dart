@@ -326,10 +326,7 @@ void main() {
 
       router.go('/progress');
       await tester.pumpAndSettle();
-      expect(
-        find.text('Weight (kg) — daily and 7-day average'),
-        findsOneWidget,
-      );
+      expect(find.text('NEXT MILESTONE · WEEK 12'), findsOneWidget);
     },
   );
 }
