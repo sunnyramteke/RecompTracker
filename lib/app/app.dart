@@ -276,26 +276,32 @@ class _AppShellState extends ConsumerState<AppShell>
         debugPrint('Reminders not scheduled: $error');
       }
     });
+    final pad = MediaQuery.of(context).padding;
+    // Content gets the pill clearance as bottom padding so the last item clears it.
     return Scaffold(
-      body: widget.shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: widget.shell.currentIndex,
-        onDestinationSelected: (i) => widget.shell.goBranch(
-          i,
-          initialLocation: i == widget.shell.currentIndex,
-        ),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.today), label: 'Today'),
-          NavigationDestination(
-            icon: Icon(Icons.fitness_center),
-            label: 'Train',
+      extendBody: true,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(padding: pad.copyWith(bottom: 84 + pad.bottom)),
+              child: widget.shell,
+            ),
           ),
-          NavigationDestination(icon: Icon(Icons.restaurant), label: 'Food'),
-          NavigationDestination(
-            icon: Icon(Icons.show_chart),
-            label: 'Progress',
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: PillNavBar(
+              selectedIndex: widget.shell.currentIndex,
+              onSelected: (i) => widget.shell.goBranch(
+                i,
+                initialLocation: i == widget.shell.currentIndex,
+              ),
+            ),
           ),
-          NavigationDestination(icon: Icon(Icons.more_horiz), label: 'More'),
         ],
       ),
     );

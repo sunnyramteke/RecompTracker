@@ -78,10 +78,10 @@ Each fills its placeholder files from US-49. No story edits another's files.
 Phone test: bottom nav floats as a pill over content; scrolling a long list shows content blurred behind it; with "Glass effects" off it is solid; the last list item scrolls fully clear of the pill.
 
 Tasks
-- [ ] `GlassLayer` (`RepaintBoundary` → clip → one `BackdropFilter` blur 20 → tint → child, edge line); solid fallback on `glassEffects == false`, high contrast, disabled animations [01 Glass].
-- [ ] `PillNavBar` (5 items, selected = filled pill + tick-free label, floating, safe-area aware) and shell wiring in `app.dart`; body padding so the last item clears the pill [01 PillNavBar].
-- [ ] Top app bar: transparent at scroll 0, glass after offset > 4 dp, solid when glass is off.
-- [ ] Widget tests: three solid-fallback cases, pill padding, app bar threshold. Goldens light/dark.
+- [x] `GlassLayer` (`RepaintBoundary` → clip → one `BackdropFilter` blur 20 → tint → child, edge line); solid fallback on `glassEffects == false`, high contrast, disabled animations [01 Glass].
+- [x] `PillNavBar` (5 items, selected = filled pill + tick-free label, floating, safe-area aware) and shell wiring in `app.dart`; body padding so the last item clears the pill [01 PillNavBar].
+- [x] Top app bar: transparent at scroll 0, glass after offset > 4 dp, solid when glass is off.
+- [x] Widget tests: three solid-fallback cases, pill padding, app bar threshold. Goldens light/dark.
 
 ## US-52 Basics: card, swatch, buttons, chips, badge, sheets [01 Category swatch, Buttons, Chips, Badges, Snackbar and sheets]
 **Owns:** `lib/ui/cards.dart` (AppCard only), `lib/ui/category_swatch.dart`, `lib/ui/app_button.dart`, `lib/ui/chips.dart`, `lib/ui/status_badge.dart`, sheet/snackbar/dialog theme file `lib/ui/theme/overlay_theme.dart` (new; wired from `app_theme.dart` by this story's one-line edit), tests and goldens for these.
