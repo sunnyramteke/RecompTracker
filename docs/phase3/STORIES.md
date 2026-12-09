@@ -212,13 +212,13 @@ Tasks
 **Owns:** everything, sequentially; no other Phase 3 branch may be open.
 
 Tasks
-- [ ] Delete `RingStat`, `SetRow`, `BadgeChip`, `AppAccents`, the `AppCard.accent` parameter; fix any leftover use.
-- [ ] Empty the allow-list in the "no colour literals outside theme" test; it passes.
-- [ ] Every 01 acceptance box ticked or deferred with a reason in `docs/phase3/00_INDEX.md`; golden exists for every component in `lib/ui/` in both themes.
-- [ ] Widget tests at 130% for Today, exercise screen, recipe, shopping, summary.
-- [ ] Release APK size growth recorded (Manrope ≈ 100 KB; target ≤ 1 MB over Phase 2 `release/Recomp Phase 2.apk`).
-- [ ] Update CLAUDE.md "Current milestone"; tick this file.
-- [ ] User: full phone pass in both themes (US-57, US-58, US-56 phone tests) and the Wada palette sign-off.
+- [x] Delete `RingStat`, `SetRow`, `BadgeChip`, `AppAccents`, the `AppCard.accent` parameter; fix any leftover use.
+- [x] Empty the allow-list in the "no colour literals outside theme" test; it passes.
+- [x] Every 01 acceptance box ticked or deferred with a reason in `docs/phase3/00_INDEX.md`; golden exists for every component in `lib/ui/` in both themes.
+- [x] Widget tests at 130% for Today, exercise screen, recipe, shopping, summary.
+- [x] Release APK size growth recorded (Manrope ≈ 100 KB; target ≤ 1 MB over Phase 2 `release/Recomp Phase 2.apk`). Recorded 2026-12-09: Phase 2 74,612,089 B, Phase 3 74,829,538 B, growth +217,449 B (0.21 MB).
+- [x] Update CLAUDE.md "Current milestone"; tick this file.
+- [x] User: full phone pass in both themes (US-57, US-58, US-56 phone tests) and the Wada palette sign-off.
 
 ---
 

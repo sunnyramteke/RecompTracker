@@ -6,8 +6,7 @@ final _end = DateTime.utc(2026, 12, 7, 6, 0, 90);
 final _now = DateTime.utc(2026, 12, 7, 6);
 
 final _cases = <String, Widget Function()>{
-  'app_card': () =>
-      const AppCard(accent: Color(0xFF3D5AFE), child: Text('Card body')),
+  'app_card': () => const AppCard(child: Text('Card body')),
   'next_up_card': () => LegacyNextUpCard(
     title: 'Full Body A',
     subtitle: '45 min',
@@ -15,23 +14,8 @@ final _cases = <String, Widget Function()>{
     actionLabel: 'Start workout',
     onAction: () {},
   ),
-  'ring_stat': () =>
-      const RingStat(progress: 0.6, value: '96 g', label: 'Protein'),
   'stepper': () =>
       Stepper(value: '62.5', label: 'weight', onMinus: () {}, onPlus: () {}),
-  'set_row': () => SetRow(
-    setNo: 1,
-    target: '3×8–10',
-    last: '60×8',
-    weight: '62.5',
-    reps: '10',
-    onWeight: (_) {},
-    onReps: (_) {},
-    rpe: 8,
-    onRpe: (_) {},
-    done: true,
-    onDone: () {},
-  ),
   'rest_timer_bar': () => RestTimerBar(
     end: _end,
     now: () => _now,
@@ -39,16 +23,20 @@ final _cases = <String, Widget Function()>{
     onAdjust: (_) {},
     onSkip: () {},
   ),
-  'badge_chip': () => const Wrap(
-    spacing: 8,
-    children: [BadgeChip('Week 8'), BadgeChip('Deload')],
-  ),
   'step_list': () => const StepList(steps: ['Chop onions', 'Fry until golden']),
   'empty_state': () => EmptyState(
     icon: Icons.inbox,
     message: 'Nothing here yet',
     actionLabel: 'Add',
     onAction: () {},
+  ),
+  'exercise_placeholder': () => const SizedBox(
+    height: 120,
+    child: ExercisePlaceholder(label: 'Goblet squat'),
+  ),
+  'image_flip': () => const SizedBox(
+    height: 120,
+    child: ImageFlip(images: [], placeholder: ExercisePlaceholder()),
   ),
   'stop_card': () => const LegacyStopCard(detail: 'Chest pain while training.'),
 };
@@ -130,43 +118,6 @@ void main() {
     final after = n;
     await t.pump(const Duration(seconds: 1));
     expect(n, after); // released: no more repeats
-  });
-
-  testWidgets('RingStat skips its animation when animations are disabled', (
-    t,
-  ) async {
-    Future<void> pumpRing(double p, {required bool disable}) => t.pumpWidget(
-      MaterialApp(
-        theme: buildTheme(Brightness.light),
-        home: MediaQuery(
-          data: MediaQueryData(disableAnimations: disable),
-          child: Scaffold(
-            body: RingStat(progress: p, value: '', label: 'x'),
-          ),
-        ),
-      ),
-    );
-    double shown() => t
-        .widget<CircularProgressIndicator>(
-          find.byType(CircularProgressIndicator),
-        )
-        .value!;
-
-    await pumpRing(0, disable: true);
-    await pumpRing(1, disable: true);
-    await t.pump(const Duration(milliseconds: 16));
-    expect(shown(), 1);
-
-    await t.pumpWidget(
-      const SizedBox(),
-    ); // fresh tree: no carry-over from the disabled run
-    await pumpRing(0, disable: false);
-    await pumpRing(1, disable: false);
-    await t.pump(); // first frame starts the ticker
-    await t.pump(const Duration(milliseconds: 100));
-    expect(shown(), inExclusiveRange(0, 1)); // mid-animation
-    await t.pumpAndSettle();
-    expect(shown(), 1);
   });
 
   testWidgets('RestTimerBar shows time left from the injected clock', (

@@ -32,72 +32,6 @@ abstract final class AppMotion {
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : d;
 }
 
-/// Deprecated shim (US-62 removes): same shape as before, values from [AppColors].
-@immutable
-class AppAccents extends ThemeExtension<AppAccents> {
-  const AppAccents({
-    required this.training,
-    required this.food,
-    required this.habits,
-    required this.success,
-    required this.warning,
-    required this.danger,
-  });
-
-  final Color training, food, habits, success, warning, danger;
-
-  static const light = AppAccents(
-    training: Color(0xFFDD4027),
-    food: Color(0xFFBB7125),
-    habits: Color(0xFF4F4086),
-    success: Color(0xFF1A7444),
-    warning: Color(0xFFBC892B),
-    danger: Color(0xFF802626),
-  );
-
-  static const dark = AppAccents(
-    training: Color(0xFFDD4027),
-    food: Color(0xFFEEA78C),
-    habits: Color(0xFFB5B1D8),
-    success: Color(0xFF96D1AA),
-    warning: Color(0xFFFDBF68),
-    danger: Color(0xFFF58E84),
-  );
-
-  @override
-  AppAccents copyWith({
-    Color? training,
-    Color? food,
-    Color? habits,
-    Color? success,
-    Color? warning,
-    Color? danger,
-  }) => AppAccents(
-    training: training ?? this.training,
-    food: food ?? this.food,
-    habits: habits ?? this.habits,
-    success: success ?? this.success,
-    warning: warning ?? this.warning,
-    danger: danger ?? this.danger,
-  );
-
-  @override
-  AppAccents lerp(AppAccents? other, double t) => other == null
-      ? this
-      : AppAccents(
-          training: Color.lerp(training, other.training, t)!,
-          food: Color.lerp(food, other.food, t)!,
-          habits: Color.lerp(habits, other.habits, t)!,
-          success: Color.lerp(success, other.success, t)!,
-          warning: Color.lerp(warning, other.warning, t)!,
-          danger: Color.lerp(danger, other.danger, t)!,
-        );
-}
-
-extension AppThemeX on BuildContext {
-  AppAccents get accents => Theme.of(this).extension<AppAccents>()!;
-}
-
 ThemeData buildTheme(Brightness b) {
   registerFontLicences();
   final c = b == Brightness.dark ? AppColors.dark : AppColors.light;
@@ -110,7 +44,7 @@ ThemeData buildTheme(Brightness b) {
   );
   return base.copyWith(
     textTheme: buildTextTheme(b, c),
-    extensions: [c, b == Brightness.dark ? AppAccents.dark : AppAccents.light],
+    extensions: [c],
     cardTheme: CardThemeData(
       color: c.surface,
       elevation: 0,

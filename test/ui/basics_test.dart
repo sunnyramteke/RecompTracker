@@ -159,8 +159,7 @@ void main() {
       t,
       const Column(
         children: [
-          // ignore: deprecated_member_use_from_same_package
-          AppCard(accent: Color(0xFFFF0000), child: Text('x')),
+          AppCard(child: Text('x')),
           CategorySwatch(SwatchCategory.food),
         ],
       ),

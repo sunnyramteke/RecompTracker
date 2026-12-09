@@ -36,6 +36,7 @@ void main() {
     Content? withContent,
     ValueChanged<String>? onOpen,
     bool disableAnimations = false,
+    double textScale = 1,
   }) async {
     tester.view.devicePixelRatio = 1; // tall view: ListView builds every row
     tester.view.physicalSize = const Size(800, 4000);
@@ -53,6 +54,7 @@ void main() {
             data: MediaQueryData(
               size: const Size(400, 800),
               disableAnimations: disableAnimations,
+              textScaler: TextScaler.linear(textScale),
             ),
             child: Scaffold(
               body: ExerciseGuide(id: id, onOpen: onOpen ?? (_) {}),
@@ -93,6 +95,12 @@ void main() {
       if (ex.images.isEmpty) none++;
     }
     expect((close, none), (10, 2));
+  });
+
+  testWidgets('guide has no overflow at 130% text', (tester) async {
+    await pumpGuide(tester, 'squat', textScale: 1.3);
+    expect(find.text('DO'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('substitute opens its guide', (tester) async {

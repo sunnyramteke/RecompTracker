@@ -70,3 +70,15 @@ flutter:
 - Colour never carries meaning alone: done = tick icon, selected = tick, target met = tick + text, stop = icon + fixed title.
 - `plan.json` is never edited by any Phase 3 screen. Snooze, skip and swap affect today's log only.
 - Every Phase 3 acceptance criterion is checked in both themes.
+
+## 01 acceptance status (US-62, 2026-12-09)
+
+All 01 §Acceptance boxes are ticked except the items below.
+
+| Criterion | Status | Reason |
+| --- | --- | --- |
+| Manrope Bold + OFL licence on licences screen | Deferred to phone pass | Font and `registerFontLicences()` are wired and render in goldens; the licences page itself is not widget-tested. |
+| `PillNavBar` last list item scrolls above the pill | Partly tested | Tests assert the 84 dp + inset clearance; a full scroll test per screen is covered by US-61 130% tests, not a dedicated one. |
+| `StopCard` "I've spoken to them" writes a dismissal row | Tested at component level | `StopCard` test checks `onSpoken`; the DB write is covered by `schema_v6_test.dart`, wiring on Today by phone pass. |
+| Goldens for every component | Done | `ImageFlip` and `ExercisePlaceholder` added in `test/ui/components_test.dart`. |
+| 130% text: Today, exercise screen, recipe, shopping, summary | Done | `today_screen_test`, `player_test`, `exercise_guide_test`, `recipe_screen_test`, `shopping_screen_test`. |

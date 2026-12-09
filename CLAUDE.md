@@ -51,6 +51,4 @@ Flutter (stable), Riverpod with codegen, Drift, freezed + json_serializable, go_
 
 Phase 1 (M1–M5, SPEC §12): complete (2026-12-07).
 Phase 2: US-24–48 built; awaiting phone tests (US-32–36, US-43, US-48) and your review of the quit-milestone text (US-46).
-Phase 3 (UI/UX refresh, US-49–62): specs 01–03 written, nothing built. Start with Wave 0 (US-49, US-50).
-
-
+Phase 3 (UI/UX refresh, US-49–62): built and merged through Wave 3 (US-62 cleanup done: old components removed, no colour literals outside `lib/ui/theme/`, APK +0.21 MB). Awaiting the user's phone pass in light and dark (US-56, US-57, US-58) and the Wada palette sign-off.

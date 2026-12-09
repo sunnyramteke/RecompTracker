@@ -2,7 +2,6 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recomp_tracker/ui/theme/app_colors.dart';
-import 'package:recomp_tracker/ui/theme/app_theme.dart';
 
 Color c(int rgb, [double a = 1]) => Color(rgb).withValues(alpha: a);
 
@@ -146,18 +145,6 @@ void main() {
       [v(l.badgeBest), v(l.onBadgeBest), v(d.badgeBest)],
       [0xFF1A7444, 0xFFFFFFFF, 0xFF96D1AA],
     );
-  });
-
-  test('AppAccents shim equals AppColors', () {
-    for (final (a, k) in [
-      (AppAccents.light, AppColors.light),
-      (AppAccents.dark, AppColors.dark),
-    ]) {
-      expect(
-        [a.training, a.food, a.habits, a.success, a.warning, a.danger],
-        [k.training, k.food, k.habits, k.success, k.warning, k.danger],
-      );
-    }
   });
 
   test('lerp and copyWith keep every field', () {
