@@ -112,11 +112,11 @@ Tasks
 Phone test: none alone (wired in US-57).
 
 Tasks
-- [ ] `TimelineRow` states (upcoming, current, done, skipped, snoozed), state button toggles done without a swipe, `Semantics` for TalkBack [02 Row states].
-- [ ] Swipe: right ≥ 40% → `onDone` (+ `mediumImpact`), crossing 40% → `selectionClick`, < 40% snaps back; left → `onMore` for the action sheet; respects `disableAnimations` [01 Haptics; 02].
-- [ ] `DoneGroup` collapsed summary ("4 done · Weigh-in, Session… ⌄"), expand/collapse, hidden at zero [01].
-- [ ] `TimelineCard` expanded content container [01].
-- [ ] Tests: 39% vs 41% release, undo callback contract, DoneGroup count/names/expand; goldens.
+- [x] `TimelineRow` states (upcoming, current, done, skipped, snoozed), state button toggles done without a swipe, `Semantics` for TalkBack [02 Row states].
+- [x] Swipe: right ≥ 40% → `onDone` (+ `mediumImpact`), crossing 40% → `selectionClick`, < 40% snaps back; left → `onMore` for the action sheet; respects `disableAnimations` [01 Haptics; 02].
+- [x] `DoneGroup` collapsed summary ("4 done · Weigh-in, Session… ⌄"), expand/collapse, hidden at zero [01].
+- [x] `TimelineCard` expanded content container [01].
+- [x] Tests: 39% vs 41% release, undo callback contract, DoneGroup count/names/expand; goldens.
 
 ## US-55 Player components [01 Stepper, Active set card, Rest timer bar]
 **Owns:** `lib/ui/app_stepper.dart`, `lib/ui/active_set_card.dart`, `lib/ui/set_row_slim.dart`, `lib/ui/rest_timer_bar.dart`, matching tests and goldens, plus `lib/engine/hold_timer.dart` only if the hold state machine is not already there (check first).
