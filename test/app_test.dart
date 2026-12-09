@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
+import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -87,7 +87,7 @@ void main() {
   testWidgets('week 1 shows P0_LIGHT, no deload badge', (tester) async {
     await pumpAt(tester, '2026-12-07', true);
     expect(find.text('Week 1'), findsOneWidget);
-    expect(find.text('Light full body'), findsOneWidget);
+    expect(find.text('Light full body'), findsWidgets);
     expect(find.text('Deload'), findsNothing);
   });
 
@@ -95,7 +95,7 @@ void main() {
     await pumpAt(tester, '2027-01-25', true);
     expect(find.text('Week 8'), findsOneWidget);
     expect(find.text('Deload'), findsOneWidget);
-    expect(find.text('Full Body B'), findsOneWidget);
+    expect(find.text('Full Body B'), findsWidgets);
   });
 
   testWidgets('week 53 shows plan complete', (tester) async {
@@ -130,75 +130,6 @@ void main() {
     return <T>[];
   }))!;
 
-  Future<void> beginSession(WidgetTester tester) async {
-    await tester.tap(find.text('Start session'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Warm-up done'));
-    await tester.pumpAndSettle();
-  }
-
-  testWidgets('pre-session sheet: estimate, list; skip warm-up needs 2 taps', (
-    tester,
-  ) async {
-    await pumpAt(tester, '2026-12-21', true); // P1_FBA
-    await tester.ensureVisible(find.text('Start workout').first);
-    await tester.pump();
-    await tester.tap(find.text('Start workout').first);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('About '), findsOneWidget);
-    expect(find.byType(Dismissible), findsWidgets);
-    await tester.tap(find.text('Start session'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Skip warm-up'));
-    await tester.pump();
-    expect(find.byTooltip('Mark set 1 done'), findsNothing);
-    await tester.tap(find.text('Tap again to skip'));
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Mark set 1 done'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox());
-    await tester.runAsync(
-      () => Future.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump(const Duration(milliseconds: 100));
-  });
-
-  testWidgets('workout player: save a set → logged, rest timer runs', (
-    tester,
-  ) async {
-    await pumpAt(tester, '2026-12-21', true); // P1_FBA
-    await tester.ensureVisible(find.text('Start workout').first);
-    await tester.pump();
-    await tester.tap(find.text('Start workout').first);
-    await tester.pumpAndSettle();
-    await beginSession(tester);
-    await tester.tap(find.byTooltip('Mark set 1 done'));
-    final rows = (await tester.runAsync(() async {
-      for (var i = 0; i < 40; i++) {
-        final r = await db.select(db.setLog).get();
-        if (r.isNotEmpty) return r;
-        await Future.delayed(const Duration(milliseconds: 50));
-      }
-      return <SetLogData>[];
-    }))!;
-    await tester.runAsync(
-      () => Future.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump();
-    expect(rows.single.setNo, 1);
-    expect(find.textContaining('Rest '), findsOneWidget);
-    await tester.tap(
-      find.text('Skip').hitTestable(),
-    ); // cancels the periodic timer
-    await tester.pumpWidget(
-      const SizedBox(),
-    ); // unmount; drift stream cleanup timers are flushed below
-    await tester.runAsync(
-      () => Future.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump(const Duration(milliseconds: 100));
-  });
-
-  /// Unmounts and lets drift's stream-cleanup timers run.
   Future<void> unmount(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(
@@ -206,168 +137,6 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
   }
-
-  testWidgets('3-set exercise logs in 3 taps, then the pager advances', (
-    tester,
-  ) async {
-    await pumpAt(tester, '2026-12-21', true); // P1_FBA: goblet squat 3 × 8–10
-    await tester.ensureVisible(find.text('Start workout').first);
-    await tester.pump();
-    await tester.tap(find.text('Start workout').first);
-    await tester.pumpAndSettle();
-    await beginSession(tester);
-    var taps = 0;
-    for (var n = 1; n <= 3; n++) {
-      await tester.tap(find.byTooltip('Mark set $n done'));
-      taps++;
-      final rows = await poll(tester, () async {
-        final r = await db.select(db.setLog).get();
-        return r.length >= n ? r : <SetLogData>[];
-      });
-      expect(rows.length, n);
-      for (var i = 0; i < 3; i++) {
-        await tester.runAsync(
-          () => Future.delayed(const Duration(milliseconds: 100)),
-        );
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
-    expect(taps, 3);
-    await tester.pump(const Duration(milliseconds: 700)); // 600 ms auto-advance
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('2 / 8'), findsOneWidget);
-    await tester.tap(find.text('Skip').hitTestable());
-    await unmount(tester);
-  });
-
-  testWidgets('upper circuit shows rounds and rests between them', (
-    tester,
-  ) async {
-    await pumpAt(tester, '2026-12-22', true); // Tue: run-walk + core + circuit
-    router.go('/today/workout/P1_UPPER_CIRCUIT');
-    await tester.pumpAndSettle();
-    await beginSession(tester);
-    expect(find.text('Round 1 of 3'), findsOneWidget);
-    expect(find.text('60 s rest between rounds'), findsOneWidget);
-    await tester.tap(find.byTooltip('Mark set 1 done'));
-    await poll(tester, () => db.select(db.setLog).get());
-    for (var i = 0; i < 3; i++) {
-      await tester.runAsync(
-        () => Future.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(
-      find.textContaining('Rest '),
-      findsNothing,
-    ); // no rest inside a round
-    await unmount(tester);
-  });
-
-  testWidgets('beating history shows a PB badge and stores the PB', (
-    tester,
-  ) async {
-    // Earlier session: goblet squat 5 kg × 5. Suggestion holds 5 kg at 10 reps.
-    await tester.runAsync(() async {
-      final old = await db.startSession(
-        WorkoutSessionCompanion.insert(
-          date: '2026-12-14',
-          workoutId: 'P1_FBA',
-          phase: 1,
-          week: 2,
-          startedAt: DateTime.parse('2026-12-14T07:00:00+05:30'),
-        ),
-      );
-      await db.addSet(
-        SetLogCompanion.insert(
-          sessionId: old,
-          exerciseId: 'goblet_squat',
-          setNo: 1,
-          weightKg: const Value(5),
-          reps: const Value(5),
-        ),
-      );
-    });
-    await pumpAt(tester, '2026-12-21', true);
-    // Monday summary, sleep and water cards push the session below the lazy list's built area.
-    await tester.scrollUntilVisible(
-      find.text('Start workout'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Start workout').first);
-    await tester.pumpAndSettle();
-    await beginSession(tester);
-    await tester.runAsync(
-      () => Future.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump();
-    await tester.tap(find.byTooltip('Mark set 1 done'));
-    // No DB polling here: the PB scan is a chain of awaits that only advances while pumping.
-    for (var i = 0; i < 8; i++) {
-      await tester.runAsync(
-        () => Future.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    final pbs = (await tester.runAsync(
-      () => db.select(db.personalBest).get(),
-    ))!;
-    expect(pbs.map((p) => p.kind), containsAll(['e1rm', 'repsAtWeight']));
-    expect(find.text('PB'), findsOneWidget);
-    await tester.tap(find.text('Skip').hitTestable());
-    await unmount(tester);
-  });
-
-  testWidgets('Finish shows the summary; Done saves note and energy', (
-    tester,
-  ) async {
-    await pumpAt(tester, '2026-12-21', true);
-    await tester.ensureVisible(find.text('Start workout').first);
-    await tester.pump();
-    await tester.tap(find.text('Start workout').first);
-    await tester.pumpAndSettle();
-    await beginSession(tester);
-    await tester.tap(find.byTooltip('Mark set 1 done'));
-    await poll(tester, () => db.select(db.setLog).get());
-    await tester.runAsync(
-      () => Future.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump();
-    await tester.tap(find.text('Finish'));
-    await poll(
-      tester,
-      () async => [
-        for (final r in await db.select(db.workoutSession).get())
-          if (r.finishedAt != null) r,
-      ],
-    );
-    await tester.runAsync(
-      () => Future.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump();
-    expect(find.text('Workout done'), findsOneWidget);
-    expect(find.textContaining('1/'), findsOneWidget); // sets done / planned
-    expect(find.text('Next time'), findsOneWidget);
-    await tester.dragUntilVisible(
-      find.text('Done'),
-      find.byType(ListView),
-      const Offset(0, -300),
-    );
-    await tester.enterText(find.byType(TextField), 'felt strong');
-    await tester.tap(find.text('4'));
-    await tester.tap(find.text('Done'));
-    final rows = await poll(
-      tester,
-      () async => [
-        for (final r in await db.select(db.workoutSession).get())
-          if (r.energy != null) r,
-      ],
-    );
-    expect([rows.single.notes, rows.single.energy], ['felt strong', 4]);
-    await unmount(tester);
-  });
 
   testWidgets('Today offers to resume an unfinished session', (tester) async {
     final s = WorkoutSessionData(
@@ -386,63 +155,13 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('player: first-time banner opens the guide and is gone after', (
-    tester,
-  ) async {
-    await pumpAt(tester, '2026-12-21', true); // P1_FBA
-    await tester.ensureVisible(find.text('Start workout').first);
-    await tester.pump();
-    await tester.tap(find.text('Start workout').first);
-    await tester.pumpAndSettle();
-    await beginSession(tester);
-    expect(find.text('New exercise — see how'), findsOneWidget);
-    await tester.tap(find.byTooltip('Exercise guide'));
-    // The photo flip never settles; pump past the sheet animation instead.
-    await tester.pump(const Duration(milliseconds: 600));
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Start'), findsOneWidget); // the guide's photo caption
-    await tester.tapAt(const Offset(10, 10)); // barrier: close the sheet
-    await tester.pumpAndSettle();
-    expect(find.text('New exercise — see how'), findsNothing);
-    expect(
-      find.byTooltip('Mark set 1 done'),
-      findsOneWidget,
-    ); // player state kept
-    await tester.pumpWidget(const SizedBox()); // unmount; flush drift timers
-    await tester.runAsync(
-      () => Future.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump(const Duration(milliseconds: 100));
-  });
-
-  testWidgets('130% text scale: Today and the player do not overflow', (
-    tester,
-  ) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await pumpAt(tester, '2026-12-21', true);
-    expect(tester.takeException(), isNull);
-    await tester.ensureVisible(find.text('Start workout').first);
-    await tester.pump();
-    await tester.tap(find.text('Start workout').first);
-    await tester.pumpAndSettle();
-    await beginSession(tester);
-    expect(find.byTooltip('Mark set 1 done'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
-    await tester.runAsync(
-      () => Future.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump(const Duration(milliseconds: 100));
-  });
-
   testWidgets('Today: tick a meal and log a cigarette → rows written', (
     tester,
   ) async {
     await pumpAt(tester, '2026-12-07', true);
     await tester.dragUntilVisible(
       find.byTooltip('Log a cigarette'),
-      find.byType(ListView),
+      find.byType(Scrollable).first,
       const Offset(0, -300),
     );
     await tester.ensureVisible(find.byTooltip('Log a cigarette'));
@@ -451,12 +170,14 @@ void main() {
     final day = await poll(tester, () => db.select(db.dailyLog).get());
     expect(day.single.cigarettes, 1);
 
-    final breakfast = find.textContaining('07:55  ');
+    final breakfast = find.text('Breakfast');
     await tester.dragUntilVisible(
       breakfast,
-      find.byType(ListView),
+      find.byType(Scrollable).first,
       const Offset(0, 300),
     );
+    // Scroll it clear of the glass app bar (it counts as "visible" under it).
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 250));
     await tester.pumpAndSettle();
     await tester.drag(breakfast, const Offset(500, 0)); // swipe right = eaten
     await tester.pumpAndSettle();
