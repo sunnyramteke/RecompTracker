@@ -325,7 +325,8 @@ class _WizardState extends ConsumerState<_Wizard> {
 
     if (_report != null) {
       return ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16) +
+            EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         children: [
           Text('Report saved', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),

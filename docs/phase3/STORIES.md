@@ -190,9 +190,9 @@ Tasks
 Phone test: Progress tab with 28 seeded days, a chart, the weekly summary, and a check-in, in light and dark.
 
 Tasks
-- [ ] Migrate screens and `weekly_summary_card.dart` off `RingStat` / `AppAccents` to `StatTile` / `AppColors`.
-- [ ] `fl_chart` colours from `AppColors` (no literals); chart text from the text theme; series distinguishable without colour (markers or labels).
-- [ ] 130% text, nav-pill padding, goldens light/dark.
+- [x] Migrate screens and `weekly_summary_card.dart` off `RingStat` / `AppAccents` to `StatTile` / `AppColors`.
+- [x] `fl_chart` colours from `AppColors` (no literals); chart text from the text theme; series distinguishable without colour (markers or labels).
+- [x] 130% text, nav-pill padding, goldens light/dark.
 
 ## US-61 Habits, More, Train, Run, Exercise guide, Settings restyle [00_INDEX row 06]
 **Owns:** `lib/features/habits/**`, `lib/features/more/**`, `lib/features/train/**`, `lib/features/run/**`, `lib/features/exercise/**`, `lib/features/plan_browser/**`, `lib/features/daily_log/**`, `lib/features/settings/**` (beyond the US-49 rows), their tests and goldens.
