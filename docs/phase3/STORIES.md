@@ -124,10 +124,10 @@ Tasks
 Phone test: none alone (wired in US-58).
 
 Tasks
-- [ ] `AppStepper`: 56 dp buttons, value in Manrope 45 tabular; dumbbell list stepping from settings, 2.5 kg otherwise, clamps both ends; long-press repeats every 150 ms after 400 ms; `selectionClick` per change [01 Stepper].
-- [ ] `ActiveSetCard` (stacked weight + reps steppers, RPE chips hidden when `rpe == null`, 56 dp "Log set"), `SetRowSlim` for done/upcoming sets [01].
-- [ ] `RestTimerBar` on `GlassLayer`, 3 dp progress, −15 / +15 / Skip, "next" label; consumers can read its height for padding [01 Rest timer bar].
-- [ ] Tests with fake async (long-press cadence, clamping), RPE hidden, card-above-bar layout helper; goldens at 390 dp width.
+- [x] `AppStepper`: 56 dp buttons, value in Manrope 45 tabular; dumbbell list stepping from settings, 2.5 kg otherwise, clamps both ends; long-press repeats every 150 ms after 400 ms; `selectionClick` per change [01 Stepper].
+- [x] `ActiveSetCard` (stacked weight + reps steppers, RPE chips hidden when `rpe == null`, 56 dp "Log set"), `SetRowSlim` for done/upcoming sets [01].
+- [x] `RestTimerBar` on `GlassLayer`, 3 dp progress, −15 / +15 / Skip, "next" label; consumers can read its height for padding [01 Rest timer bar].
+- [x] Tests with fake async (long-press cadence, clamping), RPE hidden, card-above-bar layout helper; goldens at 390 dp width.
 
 ## US-56 Home-screen widget re-skin [02 Home-screen widget]
 **Owns:** `android/app/src/main/res/**` (widget layouts, drawables, colors, fonts), `android/app/src/main/kotlin/**/NextUp*Widget.kt`, `lib/widget/**`, `test/widget/**`, `integration_test/home_widget_test.dart`.
