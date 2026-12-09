@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../app/routes.dart';
 import '../../app/app.dart';
 import '../../app/providers.dart';
 import '../../core/clock.dart';
@@ -201,7 +202,7 @@ class _ProgressState extends ConsumerState<_Progress> {
       markers: markers,
       invert: invert,
       // shortcut: opens the daily log on today; needs a date route parameter to open that day.
-      onLongPress: (d) => context.go('/more/log?date=${dateKey(d)}'),
+      onLongPress: (d) => context.push(AppRoutes.log(dateKey(d))),
     );
 
     switch (_tab) {

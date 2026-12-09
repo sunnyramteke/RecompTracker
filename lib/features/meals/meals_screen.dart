@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/app.dart';
+import '../../app/nav_state.dart';
+import '../../app/routes.dart';
 import '../../app/db_providers.dart';
 import '../../app/providers.dart';
 import '../../data/database.dart';
@@ -131,7 +133,7 @@ class MealSlotTile extends ConsumerWidget {
               TextButton.icon(
                 icon: const Icon(Icons.chevron_right),
                 label: const Text('Details'),
-                onPressed: () => context.go('/food/meal/${slot.slot}'),
+                onPressed: () => context.push(AppRoutes.foodMeal(slot.slot)),
               ),
             ],
           )
@@ -262,17 +264,17 @@ class MealsScreen extends StatelessWidget {
         IconButton(
           tooltip: 'Recipes',
           icon: const Icon(Icons.menu_book),
-          onPressed: () => context.go('/food/recipes'),
+          onPressed: () => selectFoodSegment(context, FoodSegment.recipes),
         ),
         IconButton(
           tooltip: 'Batch cook',
           icon: const Icon(Icons.kitchen),
-          onPressed: () => context.go('/food/batch'),
+          onPressed: () => context.push(AppRoutes.foodBatch),
         ),
         IconButton(
           tooltip: 'Shopping',
           icon: const Icon(Icons.shopping_cart),
-          onPressed: () => context.go('/food/shopping'),
+          onPressed: () => selectFoodSegment(context, FoodSegment.shopping),
         ),
       ],
     ),

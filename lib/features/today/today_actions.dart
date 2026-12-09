@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/routes.dart';
 import '../../app/providers.dart';
 import '../../core/clock.dart';
 import '../../data/database.dart';
@@ -53,18 +54,19 @@ void openSession(BuildContext context, WidgetRef ref, TodayDay t) {
   final parts = t.session.parts;
   final workout = parts.whereType<WorkoutPart>().firstOrNull;
   final run = parts.whereType<RunPart>().firstOrNull?.run;
-  if (workout != null) return context.go('/today/workout/${workout.token}');
+  if (workout != null) {
+    context.push(AppRoutes.todayWorkout(workout.token));
+    return;
+  }
   if (run != null) {
-    return context.go(
-      Uri(
-        path: '/today/run',
-        queryParameters: {
-          'kind': run.kind.name,
-          'set': run.description,
-          if (run.orSport) 'sport': '1',
-        },
-      ).toString(),
+    context.push(
+      AppRoutes.todayRun({
+        'kind': run.kind.name,
+        'set': run.description,
+        if (run.orSport) 'sport': '1',
+      }),
     );
+    return;
   }
   checklistSheet(context, ref, t, 'session', [
     for (final p in parts.whereType<ChecklistPart>()) ...p.items,

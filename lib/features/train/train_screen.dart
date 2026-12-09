@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/routes.dart';
 import '../../app/app.dart';
 import '../../ui/ui.dart';
 
@@ -26,7 +27,7 @@ class TrainScreen extends StatelessWidget {
                     'Photos, cues and mistakes for every move',
                   ),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.go('/train/exercises'),
+                  onTap: () => context.push(AppRoutes.exercises),
                 ),
                 for (final MapEntry(key: id, value: w) in plan.workouts.entries)
                   ListTile(
@@ -35,7 +36,7 @@ class TrainScreen extends StatelessWidget {
                       'Phase ${w.phase} · ${w.exercises.length} exercises',
                     ),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.go('/train/workout/$id'),
+                    onTap: () => context.push(AppRoutes.trainWorkout(id)),
                   ),
               ],
             ),

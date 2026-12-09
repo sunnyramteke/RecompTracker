@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/routes.dart';
 import '../../app/db_providers.dart';
 import '../../app/providers.dart';
 import '../../core/clock.dart';
@@ -93,11 +94,11 @@ class _Row extends ConsumerWidget {
   final bool current;
 
   void _open(BuildContext context, WidgetRef ref) => switch (item.kind) {
-    TimelineKind.meal when item.mealSlot != null => context.go(
-      '/food/meal/${item.mealSlot}',
+    TimelineKind.meal when item.mealSlot != null => context.push(
+      AppRoutes.foodMeal(item.mealSlot!),
     ),
     TimelineKind.session => openSession(context, ref, t),
-    TimelineKind.weighIn => context.go('/more/log'),
+    TimelineKind.weighIn => context.push(AppRoutes.log()),
     TimelineKind.mobility => checklistSheet(
       context,
       ref,
