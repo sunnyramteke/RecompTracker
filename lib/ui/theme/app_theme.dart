@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_text.dart';
 import 'font_licences.dart';
+import 'overlay_theme.dart';
 
 export 'app_text.dart' show tabular; // kept for unmigrated callers
 
@@ -101,6 +102,7 @@ ThemeData buildTheme(Brightness b) {
   registerFontLicences();
   final c = b == Brightness.dark ? AppColors.dark : AppColors.light;
   final scheme = c.toScheme(b);
+  final ov = buildOverlayThemes(b, c);
   final base = ThemeData(
     colorScheme: scheme,
     useMaterial3: true,
@@ -130,12 +132,8 @@ ThemeData buildTheme(Brightness b) {
         ),
       ),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppRadius.sheet),
-        ),
-      ),
-    ),
+    bottomSheetTheme: ov.sheet,
+    snackBarTheme: ov.snackBar,
+    dialogTheme: ov.dialog,
   );
 }

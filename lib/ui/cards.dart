@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'theme/app_theme.dart';
 
-/// Base card: tonal surface, optional 4 dp accent stripe on the left.
+/// Base card: solid `surface`, radius 16, no accent stripe.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
     required this.child,
-    this.accent,
+    @Deprecated('Ignored; use CategorySwatch instead of a stripe.') this.accent,
     this.onTap,
     this.padding = const EdgeInsets.all(AppSpace.l),
   });
@@ -21,17 +21,7 @@ class AppCard extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onTap,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (accent != null) Container(width: 4, color: accent),
-            Expanded(
-              child: Padding(padding: padding, child: child),
-            ),
-          ],
-        ),
-      ),
+      child: Padding(padding: padding, child: child),
     ),
   );
 }
@@ -54,7 +44,6 @@ class NextUpCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return AppCard(
-      accent: Theme.of(context).colorScheme.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

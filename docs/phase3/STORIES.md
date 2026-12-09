@@ -89,11 +89,11 @@ Tasks
 Phone test: open any screen with cards, a bottom sheet, a snackbar and a dialog; all use the new look, no accent stripes on cards.
 
 Tasks
-- [ ] `AppCard` without the stripe (the `accent` parameter stays, ignored and deprecated, so screens still compile); `CategorySwatch` 8 dp square [01].
-- [ ] `AppButton` filled / outline / text, 48 dp min, 56 dp large variant, disabled and loading states [01 Buttons].
-- [ ] `SelectChip` (brand fill + tick when selected), `InfoChip` [01 Chips]; `StatusBadge` solid badges (every badge variant in the contrast test) [01 Badges].
-- [ ] Solid sheets, dialogs, snackbars styled by theme [01 Snackbar and sheets].
-- [ ] Tests: selected chip shows a tick (never colour alone), button sizes, goldens light/dark.
+- [x] `AppCard` without the stripe (the `accent` parameter stays, ignored and deprecated, so screens still compile); `CategorySwatch` 8 dp square [01].
+- [x] `AppButton` filled / outline / text, 48 dp min, 56 dp large variant, disabled and loading states [01 Buttons].
+- [x] `SelectChip` (brand fill + tick when selected), `InfoChip` [01 Chips]; `StatusBadge` solid badges (every badge variant in the contrast test) [01 Badges].
+- [x] Solid sheets, dialogs, snackbars styled by theme [01 Snackbar and sheets].
+- [x] Tests: selected chip shows a tick (never colour alone), button sizes, goldens light/dark.
 
 ## US-53 Stat tile, Next Up card, day progress, stop card [01 StatTile, NextUpCard, StopCard]
 **Owns:** `lib/ui/stat_tile.dart`, `lib/ui/next_up_card.dart`, `lib/ui/day_progress_bar.dart`, `lib/ui/stop_card.dart`, matching tests and goldens. Components are presentation only: data and writes come in through constructor arguments and callbacks.
