@@ -29,10 +29,6 @@ void main() {
     for (final b in Brightness.values) {
       final t = buildTheme(b);
       expect(
-        t.extension<AppAccents>(),
-        b == Brightness.dark ? AppAccents.dark : AppAccents.light,
-      );
-      expect(
         t.extension<AppColors>(),
         b == Brightness.dark ? AppColors.dark : AppColors.light,
       );

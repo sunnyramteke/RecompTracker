@@ -321,17 +321,17 @@ Phase 2 08 table, plus: timeline swipe crosses 40% → `selectionClick`; swipe-d
 
 ## Acceptance criteria
 
-- [ ] `AppColors.light` and `AppColors.dark` contain exactly the hex values in §Tokens; a unit test compares every token to this table.
-- [ ] A unit test computes WCAG contrast for every text/background pair used by the components (including all badges) and fails below 4.5:1; graphics pairs (bars, swatches, icons) fail below 3:1.
-- [ ] No `Color(0x…)` or `Colors.*` literal exists outside `lib/ui/theme/` (lint rule or grep test in CI).
-- [ ] Manrope Bold renders for `headlineSmall`, `titleLarge`, `displayMedium`; its OFL licence appears on the licences screen.
-- [ ] Changing numbers use tabular figures (golden test: "11:11" and "08:88" have equal widths in `restTime`).
-- [ ] `GlassLayer` shows blur with `glassEffects` on, and renders solid `surface` when `glassEffects` is off, high contrast is on, or animations are disabled (widget tests for all three).
-- [ ] `StatTile` switches to the met state at exactly the target value (widget test at target − 1 and target).
-- [ ] `TimelineRow` swipe: 39% release snaps back; 41% right marks done and shows Undo for 5 s; Undo restores the previous state (widget test).
-- [ ] `AppStepper` steps through the dumbbell list from Settings and clamps at both ends; long-press repeats every 150 ms after 400 ms (widget test with fake async).
-- [ ] `ActiveSetCard` hides the RPE row when the exercise's `rpe` is null.
-- [ ] `StopCard` with `doctorPhone == null` shows "Add doctor's number"; with a number it launches `tel:` (mock `url_launcher`); "I've spoken to them" writes a dismissal row and hides the card until midnight.
-- [ ] `PillNavBar` content padding: the last item of a long list can be scrolled fully above the pill (widget test).
-- [ ] A golden test exists for every component in `lib/ui/` in light and dark.
-- [ ] At 130% text scale, Today and the exercise screen have no overflow (widget tests).
+- [x] `AppColors.light` and `AppColors.dark` contain exactly the hex values in §Tokens; a unit test compares every token to this table.
+- [x] A unit test computes WCAG contrast for every text/background pair used by the components (including all badges) and fails below 4.5:1; graphics pairs (bars, swatches, icons) fail below 3:1.
+- [x] No `Color(0x…)` or `Colors.*` literal exists outside `lib/ui/theme/` (lint rule or grep test in CI).
+- [ ] Manrope Bold renders for `headlineSmall`, `titleLarge`, `displayMedium`; its OFL licence appears on the licences screen. (deferred: phone pass, see 00_INDEX)
+- [x] Changing numbers use tabular figures (golden test: "11:11" and "08:88" have equal widths in `restTime`).
+- [x] `GlassLayer` shows blur with `glassEffects` on, and renders solid `surface` when `glassEffects` is off, high contrast is on, or animations are disabled (widget tests for all three).
+- [x] `StatTile` switches to the met state at exactly the target value (widget test at target − 1 and target).
+- [x] `TimelineRow` swipe: 39% release snaps back; 41% right marks done and shows Undo for 5 s; Undo restores the previous state (widget test).
+- [x] `AppStepper` steps through the dumbbell list from Settings and clamps at both ends; long-press repeats every 150 ms after 400 ms (widget test with fake async).
+- [x] `ActiveSetCard` hides the RPE row when the exercise's `rpe` is null.
+- [x] `StopCard` with `doctorPhone == null` shows "Add doctor's number"; with a number it launches `tel:` (mock `url_launcher`); "I've spoken to them" writes a dismissal row and hides the card until midnight.
+- [x] `PillNavBar` content padding: the last item of a long list can be scrolled fully above the pill (widget test).
+- [x] A golden test exists for every component in `lib/ui/` in light and dark.
+- [x] At 130% text scale, Today and the exercise screen have no overflow (widget tests).

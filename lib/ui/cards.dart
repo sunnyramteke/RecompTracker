@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
 
 /// Base card: solid `surface`, radius 16, no accent stripe.
@@ -7,12 +8,10 @@ class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
     required this.child,
-    @Deprecated('Ignored; use CategorySwatch instead of a stripe.') this.accent,
     this.onTap,
     this.padding = const EdgeInsets.all(AppSpace.l),
   });
   final Widget child;
-  final Color? accent;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
 
@@ -65,35 +64,6 @@ class LegacyNextUpCard extends StatelessWidget {
   }
 }
 
-/// Week / phase / deload / light-day label. The text carries the meaning; colour only supports it.
-class BadgeChip extends StatelessWidget {
-  const BadgeChip(this.label, {super.key, this.color});
-  final String label;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = color ?? Theme.of(context).colorScheme.primary;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(AppRadius.chip),
-        border: Border.all(color: c),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpace.s,
-          vertical: AppSpace.xs,
-        ),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c),
-        ),
-      ),
-    );
-  }
-}
-
 /// Friendly empty / missing-content state.
 class EmptyState extends StatelessWidget {
   const EmptyState({
@@ -140,7 +110,7 @@ class LegacyStopCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final danger = context.accents.danger;
+    final danger = AppColors.of(context).danger;
     final t = Theme.of(context).textTheme;
     return Card(
       shape: RoundedRectangleBorder(
