@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../engine/smoking.dart';
 import '../../ui/ui.dart';
+import 'trigger_sheet.dart';
 
 /// Settings key: price of one cigarette in ₹ (default 18).
 const kCigarettePrice = 'cigarette_price';
@@ -60,3 +64,30 @@ class TriggerPrompt extends ConsumerWidget {
 
 /// Shown instead of any alarm when a cigarette is logged after the quit date.
 const slipText = 'Slips happen. Your quit date still stands.';
+
+/// 07 Logging: log now, ask the trigger in a sheet, then offer Undo for 5 s.
+/// [countBefore] is today's count before this cigarette.
+Future<void> logCigaretteFlow(
+  BuildContext context,
+  WidgetRef ref, {
+  required String date,
+  required int countBefore,
+}) async {
+  final db = ref.read(databaseProvider);
+  final messenger = ScaffoldMessenger.of(context);
+  unawaited(HapticFeedback.mediumImpact());
+  final id = await db.logCigarette(date, ref.read(clockProvider).now());
+  if (!context.mounted) return;
+  final trigger = await showTriggerSheet(context);
+  if (trigger != null) await db.setCigaretteTrigger(id, trigger);
+  messenger.showSnackBar(
+    SnackBar(
+      duration: const Duration(seconds: 5),
+      content: Text('Logged · ${countBefore + 1} today'),
+      action: SnackBarAction(
+        label: 'Undo',
+        onPressed: () => db.undoCigarette(date),
+      ),
+    ),
+  );
+}

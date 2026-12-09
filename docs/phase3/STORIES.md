@@ -423,10 +423,10 @@ Tasks
 Phone test: More shows "5 of 9 today" with dots, log a cigarette in one tap (trigger sheet, Undo 5 s), "I have a craving" opens the timer, quit date / money saved / sleep / cravings tiles, the two list cards; tap Settings → pushed with pill; tab away and back → More root.
 
 Tasks
-- [ ] More screen: `SmokingCard` (taper dots, over-limit neutral line, smoke-free mode, "Details" → `/more/smoking`), 2 × 2 info tiles (Sleep → `/more/history`), two `ListCard`s with the 07 rows and second lines (Check-in "First one Sun 20 Dec · in 11 days" / "Due today") [07 Screens, Lists].
-- [ ] Log flow: immediate row, trigger sheet with `SelectChip`s and Skip, snackbar "Logged · N today" with Undo 5 s, `mediumImpact`, Today row and widget refresh [07 Logging].
-- [ ] All navigation via `AppRoutes` + `push`.
-- [ ] Tests: week 1 limit 9 and 9 dots, week 10 smoke-free, log + undo, over limit (no dots, no red), tiles values; goldens More light/dark; 130%.
+- [x] More screen: `SmokingCard` (taper dots, over-limit neutral line, smoke-free mode, "Details" → `/more/smoking`), 2 × 2 info tiles (Sleep → `/more/history`), two `ListCard`s with the 07 rows and second lines (Check-in "First one Sun 20 Dec · in 11 days" / "Due today") [07 Screens, Lists].
+- [x] Log flow: immediate row, trigger sheet with `SelectChip`s and Skip, snackbar "Logged · N today" with Undo 5 s, `mediumImpact`, Today row and widget refresh [07 Logging].
+- [x] All navigation via `AppRoutes` + `push`.
+- [x] Tests: week 1 limit 9 and 9 dots, week 10 smoke-free, log + undo, over limit (no dots, no red), tiles values; goldens More light/dark; 130%.
 
 ## US-76 Craving timer, smoking details, habits history, About and Settings [07 Craving, Smoking details, Lists]
 **Owns:** `lib/features/habits/craving_screen.dart`, `lib/features/habits/smoking_screen.dart`, `lib/features/habits/habits_history_screen.dart`, `lib/features/settings/**`, `lib/features/daily_log/**`, `lib/features/checkin/**`, `test/features/habits/**`, `test/features/settings/**`, goldens.

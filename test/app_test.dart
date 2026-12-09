@@ -13,6 +13,7 @@ import 'package:recomp_tracker/app/db_providers.dart';
 import 'package:recomp_tracker/app/providers.dart';
 import 'package:recomp_tracker/core/clock.dart';
 import 'package:recomp_tracker/data/database.dart';
+import 'package:recomp_tracker/features/more/more_screen.dart';
 import 'package:recomp_tracker/features/run/run_screen.dart';
 import 'package:recomp_tracker/plan/plan_parser.dart';
 
@@ -107,7 +108,18 @@ void main() {
     await pumpAt(tester, '2026-12-07', true);
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Plan'));
+    // More's list is lazy and the pill floats over its bottom: scroll the row clear first.
+    await tester.scrollUntilVisible(
+      find.text('Plan browser'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(MoreBody),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.ensureVisible(find.text('Plan browser'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Plan browser'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Full Body A'));
     await tester.pumpAndSettle();
@@ -115,6 +127,9 @@ void main() {
       find.textContaining('Elbows inside knees, chest tall'),
       findsOneWidget,
     );
+    // More's drift streams leave 0 ms close timers; unmount and flush them.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
   });
 
   /// Polls [query] outside fake-async until it returns a non-empty list.
@@ -327,6 +342,9 @@ void main() {
       router.go('/progress');
       await tester.pumpAndSettle();
       expect(find.text('NEXT MILESTONE · WEEK 12'), findsOneWidget);
+      // More's drift streams leave 0 ms close timers; unmount and flush them.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
     },
   );
 }
