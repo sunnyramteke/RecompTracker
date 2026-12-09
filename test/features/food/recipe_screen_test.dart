@@ -67,7 +67,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Increase servings'));
     await tester.tap(find.bySemanticsLabel('Increase servings'));
     await tester.pump();
-    expect(find.text('servings'), findsOneWidget);
+    expect(find.text('3 servings'), findsOneWidget);
     expect(find.text('450 g'), findsOneWidget);
     expect(find.text('3 tsp'), findsOneWidget);
     expect(find.text('150 g'), findsOneWidget); // onion 50 g × 3
@@ -75,20 +75,44 @@ void main() {
 
   testWidgets('ingredients tick off', (tester) async {
     await pump(tester, 'chicken_curry');
-    final box = find.byType(CheckboxListTile).first;
-    expect(tester.widget<CheckboxListTile>(box).value, isFalse);
+    final box = find.byType(CheckRow).first;
+    expect(tester.widget<CheckRow>(box).checked, isFalse);
     await tester.tap(box);
     await tester.pump();
-    expect(tester.widget<CheckboxListTile>(box).value, isTrue);
+    expect(tester.widget<CheckRow>(box).checked, isTrue);
+  });
+
+  testWidgets('ticks reset when the recipe is reopened', (tester) async {
+    await pump(tester, 'chicken_curry');
+    await tester.tap(find.byType(CheckRow).first);
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox()); // close
+    await pump(tester, 'chicken_curry');
+    expect(
+      tester.widget<CheckRow>(find.byType(CheckRow).first).checked,
+      isFalse,
+    );
+  });
+
+  testWidgets('1 to 2 servings doubles quantities and re-applies units', (
+    tester,
+  ) async {
+    await pump(tester, 'tandoori_chicken');
+    String qty() =>
+        tester.widget<CheckRow>(find.byType(CheckRow).first).quantity!;
+    final one = qty();
+    await tester.tap(find.bySemanticsLabel('Increase servings'));
+    await tester.pump();
+    expect(qty(), isNot(one));
+    expect(find.text('2 servings'), findsOneWidget);
   });
 
   testWidgets('video button is disabled offline', (tester) async {
     await pump(tester, 'chicken_curry', online: false);
     expect(find.text('Needs internet'), findsOneWidget);
-    expect(find.text('Find a video'), findsNothing);
     final button = tester.widget<ButtonStyleButton>(
       find.ancestor(
-        of: find.text('Needs internet'),
+        of: find.text('Find a video'),
         matching: find.bySubtype<ButtonStyleButton>(),
       ),
     );

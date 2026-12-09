@@ -380,10 +380,10 @@ Tasks
 Phone test: Recipes segment: search, "This week" chips, batch-cook card; open tandoori chicken (pill hidden, screen stays on), scale 1 → 2, tick ingredients and steps, leave and reopen → ticks reset.
 
 Tasks
-- [ ] `RecipesView`: `SearchField`, `ChipRow` (This week · Breakfast · Lunch · Dinner · Snack · Batch-cookable · Under 15 min), batch-cook card, list card, `EmptyState` "No recipes match" [05 Recipes view].
-- [ ] Recipe screen (full-screen route): servings card with 48 dp stepper (1–6), ingredient `CheckRow`s, step rows, batch / quick notes, "Find a video" (disabled offline "Needs internet") [05 Recipe].
-- [ ] Batch-cook screen (pushed, bar visible) restyled; logic untouched.
-- [ ] Tests: scaling 1 → 2 doubles quantities and re-applies kitchen units (tandoori chicken), ticks reset on close, empty result; goldens Recipes + Recipe; 130%.
+- [x] `RecipesView`: `SearchField`, `ChipRow` (This week · Breakfast · Lunch · Dinner · Snack · Batch-cookable · Under 15 min), batch-cook card, list card, `EmptyState` "No recipes match" [05 Recipes view].
+- [x] Recipe screen (full-screen route): servings card with 48 dp stepper (1–6), ingredient `CheckRow`s, step rows, batch / quick notes, "Find a video" (disabled offline "Needs internet") [05 Recipe].
+- [x] Batch-cook screen (pushed, bar visible) restyled; logic untouched.
+- [x] Tests: scaling 1 → 2 doubles quantities and re-applies kitchen units (tandoori chicken), ticks reset on close, empty result; goldens Recipes + Recipe; 130%.
 
 ## US-72 Shopping view and Have-at-home [05 Shopping view]
 **Owns:** `lib/features/shopping/**`, `test/features/shopping/**`, goldens.

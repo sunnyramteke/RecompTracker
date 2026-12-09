@@ -43,14 +43,22 @@ class BatchCookScreen extends ConsumerWidget {
     final end = start.add(const Duration(days: 6));
     final items = batchCook(plan, r, week);
     return ListView(
-      padding: EdgeInsets.fromLTRB(AppSpace.screen, AppSpace.screen,
-          AppSpace.screen, AppSpace.screen + pillClearance(context)),
+      padding: EdgeInsets.fromLTRB(
+        AppSpace.screen,
+        AppSpace.screen,
+        AppSpace.screen,
+        AppSpace.screen + pillClearance(context),
+      ),
       children: [
         Text(
           'Batch cook for ${_dayMonth.format(start)} – ${_dayMonth.format(end)}',
           style: Theme.of(context).textTheme.titleLarge,
         ),
-        Text('Week $week', style: Theme.of(context).textTheme.bodyMedium),
+        Text(
+          'Week $week',
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: AppColors.of(context).muted),
+        ),
         const SizedBox(height: AppSpace.m),
         if (items.isEmpty)
           const EmptyState(
@@ -84,7 +92,8 @@ class BatchCookScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpace.xs),
                 Text(
                   b.recipe.batchCook!,
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: AppColors.of(context).muted),
                 ),
               ],
             ),

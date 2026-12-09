@@ -71,7 +71,12 @@ class _Recipe extends ConsumerStatefulWidget {
 
 class _RecipeState extends ConsumerState<_Recipe> {
   var _servings = 1;
-  final _ticked = <int>{}; // in memory only: resets when the recipe closes
+  final _ticked = <int>{},
+      _done = <int>{}; // in memory only: reset when the recipe closes
+
+  void _step(int d) => setState(
+    () => _servings = (_servings + d).clamp(minServings, maxServings),
+  );
 
   // A failed wake lock only costs the screen-on convenience.
   void _keepAwake(bool on) =>
@@ -98,31 +103,38 @@ class _RecipeState extends ConsumerState<_Recipe> {
       _servings,
     );
     final text = Theme.of(context).textTheme;
-    final food = AppColors.of(context).foodText;
+    final c = AppColors.of(context);
     final online = ref.watch(onlineProvider).value ?? true;
 
-    Widget header(String s) => Padding(
-      padding: const EdgeInsets.only(top: AppSpace.l, bottom: AppSpace.xs),
-      child: Text(s, style: text.titleSmall?.copyWith(color: food)),
-    );
-    Widget note(IconData icon, String label, String body) => AppCard(
+    Widget note(String label, String body) => AppCard(
       child: Text.rich(
         TextSpan(
           children: [
-            WidgetSpan(child: Icon(icon, size: 18, color: food)),
             TextSpan(
-              text: ' $label: ',
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              text: '$label: ',
+              style: const TextStyle(fontWeight: FontWeight.w500),
             ),
             TextSpan(text: body),
           ],
         ),
+        style: text.bodyLarge?.copyWith(color: c.ink),
+      ),
+    );
+    Widget stepBtn(IconData icon, String label, int d) => Semantics(
+      label: label,
+      button: true,
+      excludeSemantics: true,
+      onTap: () => _step(d),
+      child: IconButton.filledTonal(
+        constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+        onPressed: () => _step(d),
+        icon: Icon(icon),
       ),
     );
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(r.name),
+        title: Text(r.name, maxLines: 2, overflow: TextOverflow.ellipsis),
         actions: [
           if (r.timeMin != null)
             Padding(
@@ -131,71 +143,72 @@ class _RecipeState extends ConsumerState<_Recipe> {
                 children: [
                   const Icon(Icons.timer_outlined, size: 20),
                   const SizedBox(width: AppSpace.xs),
-                  Text('${r.timeMin} min'),
+                  Text('${r.timeMin} min', style: tabular(text.bodyMedium)),
                 ],
               ),
             ),
         ],
       ),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(AppSpace.screen, AppSpace.screen,
-            AppSpace.screen, AppSpace.screen + pillClearance(context)),
+        padding: EdgeInsets.fromLTRB(
+          AppSpace.screen,
+          AppSpace.screen,
+          AppSpace.screen,
+          AppSpace.screen + pillClearance(context),
+        ),
         children: [
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpace.m,
-            children: [
-              Text('For', style: text.titleMedium),
-              Stepper(
-                label: 'servings',
-                value: '$_servings',
-                onMinus: () => setState(
-                  () => _servings = (_servings - 1).clamp(
-                    minServings,
-                    maxServings,
+          AppCard(
+            child: Row(
+              children: [
+                Text('For', style: text.titleMedium),
+                const SizedBox(width: AppSpace.s),
+                stepBtn(Icons.remove, 'Decrease servings', -1),
+                Expanded(
+                  child: Text(
+                    '$_servings ${_servings > 1 ? 'servings' : 'serving'}',
+                    textAlign: TextAlign.center,
+                    style: tabular(text.titleLarge),
                   ),
                 ),
-                onPlus: () => setState(
-                  () => _servings = (_servings + 1).clamp(
-                    minServings,
-                    maxServings,
-                  ),
-                ),
-              ),
-              Text(
-                _servings > 1 ? 'servings' : 'serving',
-                style: text.titleMedium,
-              ),
-            ],
+                stepBtn(Icons.add, 'Increase servings', 1),
+              ],
+            ),
           ),
-          header('INGREDIENTS'),
+          const SectionLabel('Ingredients · tap to tick'),
           for (final (n, i) in ingredients.indexed)
-            _IngredientRow(
-              widget.recipes.ingredients[i.id],
+            _ingredient(
               i,
               ticked: _ticked.contains(n),
               onChanged: (on) =>
                   setState(() => on ? _ticked.add(n) : _ticked.remove(n)),
             ),
-          header('STEPS'),
-          StepList(steps: r.steps),
+          const SectionLabel('Steps · tap when done'),
+          for (final (n, s) in r.steps.indexed)
+            _StepRow(
+              n + 1,
+              s,
+              done: _done.contains(n),
+              onTap: () => setState(
+                () => _done.contains(n) ? _done.remove(n) : _done.add(n),
+              ),
+            ),
           if (r.batchCook != null) ...[
             const SizedBox(height: AppSpace.m),
-            note(Icons.event, 'Batch cook', r.batchCook!),
+            note('Batch cook', r.batchCook!),
           ],
           if (r.quickVersion != null) ...[
             const SizedBox(height: AppSpace.m),
-            note(Icons.bolt, 'Quick', r.quickVersion!),
+            note('Quick', r.quickVersion!),
           ],
           if (r.note != null) ...[
             const SizedBox(height: AppSpace.m),
-            note(Icons.info_outline, 'Note', r.note!),
+            note('Note', r.note!),
           ],
           if (r.youtubeSearch != null) ...[
             const SizedBox(height: AppSpace.l),
             AppButton(
               icon: online ? Icons.play_arrow : Icons.wifi_off,
-              label: online ? 'Find a video' : 'Needs internet',
+              label: 'Find a video',
               onPressed: online
                   ? () => launchUrl(
                       videoSearchUri(r.youtubeSearch!),
@@ -203,53 +216,103 @@ class _RecipeState extends ConsumerState<_Recipe> {
                     )
                   : null,
             ),
+            if (!online)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpace.xs),
+                child: Text(
+                  'Needs internet',
+                  textAlign: TextAlign.center,
+                  style: text.bodyMedium?.copyWith(color: c.muted),
+                ),
+              ),
           ],
         ],
       ),
     );
   }
+
+  // shortcut: CheckRow's quantity is unbounded (lib/ui is not US-71's); long ones ("to taste (about ¼ tsp)") go
+  // into the label. Drop once CheckRow wraps the quantity in Flexible.
+  Widget _ingredient(
+    FoodIngredient i, {
+    required bool ticked,
+    required ValueChanged<bool> onChanged,
+  }) {
+    final info = widget.recipes.ingredients[i.id];
+    final name = _name(info, i);
+    final qty = kitchenQty(i.id, info?.unit ?? 'g', i.qty);
+    final long = qty.length > 12;
+    return CheckRow(
+      label: long ? '$name · $qty' : name,
+      quantity: long ? null : qty,
+      checked: ticked,
+      onChanged: onChanged,
+    );
+  }
 }
 
-class _IngredientRow extends StatelessWidget {
-  const _IngredientRow(
-    this.info,
-    this.item, {
-    required this.ticked,
-    required this.onChanged,
-  });
-  final Ingredient? info;
-  final FoodIngredient item;
-  final bool ticked;
-  final ValueChanged<bool> onChanged;
+String _name(Ingredient? info, FoodIngredient item) => info == null
+    ? item.id
+    : info.localName == null
+    ? info.name
+    : '${info.name} (${info.localName})';
+
+class _StepRow extends StatelessWidget {
+  const _StepRow(this.n, this.text, {required this.done, required this.onTap});
+  final int n;
+  final String text;
+  final bool done;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final name = info == null
-        ? item.id
-        : info!.localName == null
-        ? info!.name
-        : '${info!.name} (${info!.localName})';
-    final style = TextStyle(
-      decoration: ticked ? TextDecoration.lineThrough : null,
-    );
-    return CheckboxListTile(
-      controlAffinity: ListTileControlAffinity.leading,
-      contentPadding: EdgeInsets.zero,
-      value: ticked,
-      onChanged: (v) => onChanged(v!),
-      title: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: Text(name, style: style)),
-          const SizedBox(width: AppSpace.s),
-          Flexible(
-            child: Text(
-              kitchenQty(item.id, info?.unit ?? 'g', item.qty),
-              textAlign: TextAlign.end,
-              style: tabular(style),
-            ),
+    final c = AppColors.of(context);
+    final fade = done ? c.ink.withValues(alpha: 0.62) : c.ink;
+    return Semantics(
+      checked: done,
+      excludeSemantics: true,
+      label: 'Step $n, $text',
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: done ? c.success : c.surface2,
+                ),
+                child: done
+                    ? Icon(Icons.check_rounded, size: 18, color: c.onSuccess)
+                    : Text(
+                        '$n',
+                        style: tabular(
+                          Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(color: c.ink),
+                        ),
+                      ),
+              ),
+              const SizedBox(width: AppSpace.m),
+              Expanded(
+                child: Text(
+                  text,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: fade,
+                    height: 1.5,
+                    decoration: done ? TextDecoration.lineThrough : null,
+                    decorationColor: fade,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -9,7 +9,7 @@ import 'package:recomp_tracker/app/providers.dart';
 import 'package:recomp_tracker/content/content.dart';
 import 'package:recomp_tracker/content/content_repository.dart';
 import 'package:recomp_tracker/core/clock.dart';
-import 'package:recomp_tracker/features/food/recipe_list_screen.dart';
+import 'package:recomp_tracker/features/food/recipes_view.dart';
 import 'package:recomp_tracker/features/meals/meals_screen.dart';
 import 'package:recomp_tracker/plan/plan.dart';
 import 'package:recomp_tracker/plan/plan_parser.dart';
@@ -66,20 +66,22 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('recipe list: This week first, filters, tap opens recipe', (
+  const view = Scaffold(body: RecipesView());
+
+  testWidgets('recipes: This week default, chips, search, empty, tap opens', (
     tester,
   ) async {
-    await pump(tester, const RecipeListScreen(), '2026-12-09');
-    final thisWeek = tester.getTopLeft(find.text('This week')).dy;
-    final other = tester.getTopLeft(find.text('Other recipes')).dy;
+    await pump(tester, view, '2026-12-09');
+    expect(find.text('Dal tadka'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('Dal tadka')).dy,
-      inInclusiveRange(thisWeek, other),
-    );
-    expect(
-      tester.getTopLeft(find.text('Vegetable upma')).dy,
-      greaterThan(other),
-    );
+      find.text('Vegetable upma'),
+      findsNothing,
+    ); // not on this week's menu
+    expect(find.text('Sunday batch cook'), findsOneWidget);
+
+    await tester.tap(find.text('✓ This week')); // all recipes
+    await tester.pumpAndSettle();
+    expect(find.text('Vegetable upma'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(SelectChip, 'Breakfast'));
     await tester.pumpAndSettle();
@@ -112,8 +114,7 @@ void main() {
   for (final b in Brightness.values) {
     testWidgets('golden food ${b.name} at 130% text', (tester) async {
       tester.view.physicalSize = const Size(360, 780);
-      await pump(tester, const RecipeListScreen(), '2026-12-09',
-          b: b, scale: 1.3);
+      await pump(tester, view, '2026-12-09', b: b, scale: 1.3);
       tester.view.physicalSize = const Size(360, 780);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
