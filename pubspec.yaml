@@ -83,9 +83,15 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Bold.ttf
+          weight: 700
   assets:
     - assets/plan/plan.json
     - assets/content/
+    - assets/fonts/OFL.txt
     - assets/exercises/Barbell_Bench_Press_-_Medium_Grip/
     - assets/exercises/Barbell_Deadlift/
     - assets/exercises/Barbell_Hip_Thrust/

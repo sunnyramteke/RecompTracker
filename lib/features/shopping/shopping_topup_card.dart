@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../app/nav_state.dart';
 import '../../app/providers.dart';
 import '../../core/clock.dart' show parseDate;
 import '../../data/database.dart';
@@ -43,8 +43,7 @@ class ShoppingTopUpCard extends ConsumerWidget {
         : topUpsDue(stored.list.startDate, stored.items, today);
     if (n == 0) return const SizedBox.shrink();
     return AppCard(
-      accent: context.accents.food,
-      onTap: () => context.go('/food/shopping'),
+      onTap: () => openShopping(context, ref),
       child: Row(
         children: [
           const Icon(Icons.shopping_basket_outlined),

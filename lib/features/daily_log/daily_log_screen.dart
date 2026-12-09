@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../app/db_providers.dart';
 import '../../app/providers.dart';
+import '../../ui/ui.dart';
 import '../../core/clock.dart' show parseDate;
 import '../../data/database.dart';
 
@@ -64,8 +65,9 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
   String? _validate(_Field f, String? v) {
     if (v == null || v.trim().isEmpty) return null; // every field is optional
     final n = num.tryParse(v.trim());
-    if (n == null || (!f.decimal && n is! int))
+    if (n == null || (!f.decimal && n is! int)) {
       return f.decimal ? 'Enter a number' : 'Enter a whole number';
+    }
     if (n < f.min || n > f.max) return 'Enter ${f.min}–${f.max}';
     return null;
   }
@@ -88,7 +90,10 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
         notes: Value(notes.isEmpty ? null : notes),
       ),
     );
-    await db.setCigarettes(dateKey(_date), i('cigs')); // keeps cigarette_log in step
+    await db.setCigarettes(
+      dateKey(_date),
+      i('cigs'),
+    ); // keeps cigarette_log in step
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Saved ${DateFormat('d MMM').format(_date)}')),
@@ -110,17 +115,19 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
       appBar: AppBar(
         title: const Text('Daily log'),
         actions: [
-          TextButton.icon(
+          AppButton(
             onPressed: _save,
-            icon: const Icon(Icons.save),
-            label: const Text('Save'),
+            icon: Icons.save,
+            label: 'Save',
+            variant: AppButtonVariant.text,
           ),
         ],
       ),
       body: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16)
+              .copyWith(bottom: 16 + MediaQuery.paddingOf(context).bottom),
           children: [
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -135,7 +142,7 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
                   firstDate: DateTime(2026),
                   lastDate: today,
                 );
-                if (picked != null)
+                if (picked != null) {
                   setState(
                     () => _date = DateTime.utc(
                       picked.year,
@@ -143,6 +150,7 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
                       picked.day,
                     ),
                   );
+                }
               },
             ),
             for (final MapEntry(key: k, value: f) in _fields.entries)

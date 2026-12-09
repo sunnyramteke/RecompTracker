@@ -58,12 +58,17 @@ class WaterRow extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         children: [
-          RingStat(
-            progress: value / target,
-            value: '${_litres(value)} L',
-            label: 'of ${_litres(target)} L',
-            color: context.accents.habits,
-            size: 72,
+          SizedBox(
+            width: 104,
+            child: StatTile(
+              label: 'Water',
+              value: value.toDouble(),
+              target: target.toDouble(),
+              unit: 'L',
+              unitWords: 'litres',
+              color: AppColors.of(context).habits,
+              format: (v) => formatLitres(v),
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(

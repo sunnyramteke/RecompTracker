@@ -897,6 +897,17 @@ class $WorkoutSessionTable extends WorkoutSession
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _endReasonMeta = const VerificationMeta(
+    'endReason',
+  );
+  @override
+  late final GeneratedColumn<String> endReason = GeneratedColumn<String>(
+    'end_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -910,6 +921,7 @@ class $WorkoutSessionTable extends WorkoutSession
     finishedAt,
     notes,
     energy,
+    endReason,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -999,6 +1011,12 @@ class $WorkoutSessionTable extends WorkoutSession
         energy.isAcceptableOrUnknown(data['energy']!, _energyMeta),
       );
     }
+    if (data.containsKey('end_reason')) {
+      context.handle(
+        _endReasonMeta,
+        endReason.isAcceptableOrUnknown(data['end_reason']!, _endReasonMeta),
+      );
+    }
     return context;
   }
 
@@ -1052,6 +1070,10 @@ class $WorkoutSessionTable extends WorkoutSession
         DriftSqlType.int,
         data['${effectivePrefix}energy'],
       ),
+      endReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}end_reason'],
+      ),
     );
   }
 
@@ -1074,6 +1096,7 @@ class WorkoutSessionData extends DataClass
   final DateTime? finishedAt;
   final String? notes;
   final int? energy;
+  final String? endReason;
   const WorkoutSessionData({
     required this.id,
     required this.date,
@@ -1086,6 +1109,7 @@ class WorkoutSessionData extends DataClass
     this.finishedAt,
     this.notes,
     this.energy,
+    this.endReason,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1106,6 +1130,9 @@ class WorkoutSessionData extends DataClass
     }
     if (!nullToAbsent || energy != null) {
       map['energy'] = Variable<int>(energy);
+    }
+    if (!nullToAbsent || endReason != null) {
+      map['end_reason'] = Variable<String>(endReason);
     }
     return map;
   }
@@ -1129,6 +1156,9 @@ class WorkoutSessionData extends DataClass
       energy: energy == null && nullToAbsent
           ? const Value.absent()
           : Value(energy),
+      endReason: endReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endReason),
     );
   }
 
@@ -1149,6 +1179,7 @@ class WorkoutSessionData extends DataClass
       finishedAt: serializer.fromJson<DateTime?>(json['finishedAt']),
       notes: serializer.fromJson<String?>(json['notes']),
       energy: serializer.fromJson<int?>(json['energy']),
+      endReason: serializer.fromJson<String?>(json['endReason']),
     );
   }
   @override
@@ -1166,6 +1197,7 @@ class WorkoutSessionData extends DataClass
       'finishedAt': serializer.toJson<DateTime?>(finishedAt),
       'notes': serializer.toJson<String?>(notes),
       'energy': serializer.toJson<int?>(energy),
+      'endReason': serializer.toJson<String?>(endReason),
     };
   }
 
@@ -1181,6 +1213,7 @@ class WorkoutSessionData extends DataClass
     Value<DateTime?> finishedAt = const Value.absent(),
     Value<String?> notes = const Value.absent(),
     Value<int?> energy = const Value.absent(),
+    Value<String?> endReason = const Value.absent(),
   }) => WorkoutSessionData(
     id: id ?? this.id,
     date: date ?? this.date,
@@ -1193,6 +1226,7 @@ class WorkoutSessionData extends DataClass
     finishedAt: finishedAt.present ? finishedAt.value : this.finishedAt,
     notes: notes.present ? notes.value : this.notes,
     energy: energy.present ? energy.value : this.energy,
+    endReason: endReason.present ? endReason.value : this.endReason,
   );
   WorkoutSessionData copyWithCompanion(WorkoutSessionCompanion data) {
     return WorkoutSessionData(
@@ -1211,6 +1245,7 @@ class WorkoutSessionData extends DataClass
           : this.finishedAt,
       notes: data.notes.present ? data.notes.value : this.notes,
       energy: data.energy.present ? data.energy.value : this.energy,
+      endReason: data.endReason.present ? data.endReason.value : this.endReason,
     );
   }
 
@@ -1227,7 +1262,8 @@ class WorkoutSessionData extends DataClass
           ..write('startedAt: $startedAt, ')
           ..write('finishedAt: $finishedAt, ')
           ..write('notes: $notes, ')
-          ..write('energy: $energy')
+          ..write('energy: $energy, ')
+          ..write('endReason: $endReason')
           ..write(')'))
         .toString();
   }
@@ -1245,6 +1281,7 @@ class WorkoutSessionData extends DataClass
     finishedAt,
     notes,
     energy,
+    endReason,
   );
   @override
   bool operator ==(Object other) =>
@@ -1260,7 +1297,8 @@ class WorkoutSessionData extends DataClass
           other.startedAt == this.startedAt &&
           other.finishedAt == this.finishedAt &&
           other.notes == this.notes &&
-          other.energy == this.energy);
+          other.energy == this.energy &&
+          other.endReason == this.endReason);
 }
 
 class WorkoutSessionCompanion extends UpdateCompanion<WorkoutSessionData> {
@@ -1275,6 +1313,7 @@ class WorkoutSessionCompanion extends UpdateCompanion<WorkoutSessionData> {
   final Value<DateTime?> finishedAt;
   final Value<String?> notes;
   final Value<int?> energy;
+  final Value<String?> endReason;
   const WorkoutSessionCompanion({
     this.id = const Value.absent(),
     this.date = const Value.absent(),
@@ -1287,6 +1326,7 @@ class WorkoutSessionCompanion extends UpdateCompanion<WorkoutSessionData> {
     this.finishedAt = const Value.absent(),
     this.notes = const Value.absent(),
     this.energy = const Value.absent(),
+    this.endReason = const Value.absent(),
   });
   WorkoutSessionCompanion.insert({
     this.id = const Value.absent(),
@@ -1300,6 +1340,7 @@ class WorkoutSessionCompanion extends UpdateCompanion<WorkoutSessionData> {
     this.finishedAt = const Value.absent(),
     this.notes = const Value.absent(),
     this.energy = const Value.absent(),
+    this.endReason = const Value.absent(),
   }) : date = Value(date),
        workoutId = Value(workoutId),
        phase = Value(phase),
@@ -1317,6 +1358,7 @@ class WorkoutSessionCompanion extends UpdateCompanion<WorkoutSessionData> {
     Expression<DateTime>? finishedAt,
     Expression<String>? notes,
     Expression<int>? energy,
+    Expression<String>? endReason,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1330,6 +1372,7 @@ class WorkoutSessionCompanion extends UpdateCompanion<WorkoutSessionData> {
       if (finishedAt != null) 'finished_at': finishedAt,
       if (notes != null) 'notes': notes,
       if (energy != null) 'energy': energy,
+      if (endReason != null) 'end_reason': endReason,
     });
   }
 
@@ -1345,6 +1388,7 @@ class WorkoutSessionCompanion extends UpdateCompanion<WorkoutSessionData> {
     Value<DateTime?>? finishedAt,
     Value<String?>? notes,
     Value<int?>? energy,
+    Value<String?>? endReason,
   }) {
     return WorkoutSessionCompanion(
       id: id ?? this.id,
@@ -1358,6 +1402,7 @@ class WorkoutSessionCompanion extends UpdateCompanion<WorkoutSessionData> {
       finishedAt: finishedAt ?? this.finishedAt,
       notes: notes ?? this.notes,
       energy: energy ?? this.energy,
+      endReason: endReason ?? this.endReason,
     );
   }
 
@@ -1397,6 +1442,9 @@ class WorkoutSessionCompanion extends UpdateCompanion<WorkoutSessionData> {
     if (energy.present) {
       map['energy'] = Variable<int>(energy.value);
     }
+    if (endReason.present) {
+      map['end_reason'] = Variable<String>(endReason.value);
+    }
     return map;
   }
 
@@ -1413,7 +1461,8 @@ class WorkoutSessionCompanion extends UpdateCompanion<WorkoutSessionData> {
           ..write('startedAt: $startedAt, ')
           ..write('finishedAt: $finishedAt, ')
           ..write('notes: $notes, ')
-          ..write('energy: $energy')
+          ..write('energy: $energy, ')
+          ..write('endReason: $endReason')
           ..write(')'))
         .toString();
   }
@@ -9576,6 +9625,301 @@ class TimelineLogCompanion extends UpdateCompanion<TimelineLogData> {
   }
 }
 
+class $StopCardDismissalTable extends StopCardDismissal
+    with TableInfo<$StopCardDismissalTable, StopCardDismissalData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StopCardDismissalTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _triggerMeta = const VerificationMeta(
+    'trigger',
+  );
+  @override
+  late final GeneratedColumn<String> trigger = GeneratedColumn<String>(
+    'trigger',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, date, trigger, at];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stop_card_dismissal';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StopCardDismissalData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('trigger')) {
+      context.handle(
+        _triggerMeta,
+        trigger.isAcceptableOrUnknown(data['trigger']!, _triggerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_triggerMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StopCardDismissalData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StopCardDismissalData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      trigger: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trigger'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+    );
+  }
+
+  @override
+  $StopCardDismissalTable createAlias(String alias) {
+    return $StopCardDismissalTable(attachedDatabase, alias);
+  }
+}
+
+class StopCardDismissalData extends DataClass
+    implements Insertable<StopCardDismissalData> {
+  final int id;
+  final String date;
+  final String trigger;
+  final DateTime at;
+  const StopCardDismissalData({
+    required this.id,
+    required this.date,
+    required this.trigger,
+    required this.at,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['date'] = Variable<String>(date);
+    map['trigger'] = Variable<String>(trigger);
+    map['at'] = Variable<DateTime>(at);
+    return map;
+  }
+
+  StopCardDismissalCompanion toCompanion(bool nullToAbsent) {
+    return StopCardDismissalCompanion(
+      id: Value(id),
+      date: Value(date),
+      trigger: Value(trigger),
+      at: Value(at),
+    );
+  }
+
+  factory StopCardDismissalData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StopCardDismissalData(
+      id: serializer.fromJson<int>(json['id']),
+      date: serializer.fromJson<String>(json['date']),
+      trigger: serializer.fromJson<String>(json['trigger']),
+      at: serializer.fromJson<DateTime>(json['at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'date': serializer.toJson<String>(date),
+      'trigger': serializer.toJson<String>(trigger),
+      'at': serializer.toJson<DateTime>(at),
+    };
+  }
+
+  StopCardDismissalData copyWith({
+    int? id,
+    String? date,
+    String? trigger,
+    DateTime? at,
+  }) => StopCardDismissalData(
+    id: id ?? this.id,
+    date: date ?? this.date,
+    trigger: trigger ?? this.trigger,
+    at: at ?? this.at,
+  );
+  StopCardDismissalData copyWithCompanion(StopCardDismissalCompanion data) {
+    return StopCardDismissalData(
+      id: data.id.present ? data.id.value : this.id,
+      date: data.date.present ? data.date.value : this.date,
+      trigger: data.trigger.present ? data.trigger.value : this.trigger,
+      at: data.at.present ? data.at.value : this.at,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StopCardDismissalData(')
+          ..write('id: $id, ')
+          ..write('date: $date, ')
+          ..write('trigger: $trigger, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, date, trigger, at);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StopCardDismissalData &&
+          other.id == this.id &&
+          other.date == this.date &&
+          other.trigger == this.trigger &&
+          other.at == this.at);
+}
+
+class StopCardDismissalCompanion
+    extends UpdateCompanion<StopCardDismissalData> {
+  final Value<int> id;
+  final Value<String> date;
+  final Value<String> trigger;
+  final Value<DateTime> at;
+  const StopCardDismissalCompanion({
+    this.id = const Value.absent(),
+    this.date = const Value.absent(),
+    this.trigger = const Value.absent(),
+    this.at = const Value.absent(),
+  });
+  StopCardDismissalCompanion.insert({
+    this.id = const Value.absent(),
+    required String date,
+    required String trigger,
+    required DateTime at,
+  }) : date = Value(date),
+       trigger = Value(trigger),
+       at = Value(at);
+  static Insertable<StopCardDismissalData> custom({
+    Expression<int>? id,
+    Expression<String>? date,
+    Expression<String>? trigger,
+    Expression<DateTime>? at,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (date != null) 'date': date,
+      if (trigger != null) 'trigger': trigger,
+      if (at != null) 'at': at,
+    });
+  }
+
+  StopCardDismissalCompanion copyWith({
+    Value<int>? id,
+    Value<String>? date,
+    Value<String>? trigger,
+    Value<DateTime>? at,
+  }) {
+    return StopCardDismissalCompanion(
+      id: id ?? this.id,
+      date: date ?? this.date,
+      trigger: trigger ?? this.trigger,
+      at: at ?? this.at,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (trigger.present) {
+      map['trigger'] = Variable<String>(trigger.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StopCardDismissalCompanion(')
+          ..write('id: $id, ')
+          ..write('date: $date, ')
+          ..write('trigger: $trigger, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9603,6 +9947,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ShoppingItemTable shoppingItem = $ShoppingItemTable(this);
   late final $ShoppingHaveTable shoppingHave = $ShoppingHaveTable(this);
   late final $TimelineLogTable timelineLog = $TimelineLogTable(this);
+  late final $StopCardDismissalTable stopCardDismissal =
+      $StopCardDismissalTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -9630,6 +9976,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     shoppingItem,
     shoppingHave,
     timelineLog,
+    stopCardDismissal,
   ];
 }
 
@@ -10011,6 +10358,7 @@ typedef $$WorkoutSessionTableCreateCompanionBuilder =
       Value<DateTime?> finishedAt,
       Value<String?> notes,
       Value<int?> energy,
+      Value<String?> endReason,
     });
 typedef $$WorkoutSessionTableUpdateCompanionBuilder =
     WorkoutSessionCompanion Function({
@@ -10025,6 +10373,7 @@ typedef $$WorkoutSessionTableUpdateCompanionBuilder =
       Value<DateTime?> finishedAt,
       Value<String?> notes,
       Value<int?> energy,
+      Value<String?> endReason,
     });
 
 final class $$WorkoutSessionTableReferences
@@ -10124,6 +10473,11 @@ class $$WorkoutSessionTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get endReason => $composableBuilder(
+    column: $table.endReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> setLogRefs(
     Expression<bool> Function($$SetLogTableFilterComposer f) f,
   ) {
@@ -10213,6 +10567,11 @@ class $$WorkoutSessionTableOrderingComposer
     column: $table.energy,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get endReason => $composableBuilder(
+    column: $table.endReason,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WorkoutSessionTableAnnotationComposer
@@ -10260,6 +10619,9 @@ class $$WorkoutSessionTableAnnotationComposer
 
   GeneratedColumn<int> get energy =>
       $composableBuilder(column: $table.energy, builder: (column) => column);
+
+  GeneratedColumn<String> get endReason =>
+      $composableBuilder(column: $table.endReason, builder: (column) => column);
 
   Expression<T> setLogRefs<T extends Object>(
     Expression<T> Function($$SetLogTableAnnotationComposer a) f,
@@ -10328,6 +10690,7 @@ class $$WorkoutSessionTableTableManager
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<int?> energy = const Value.absent(),
+                Value<String?> endReason = const Value.absent(),
               }) => WorkoutSessionCompanion(
                 id: id,
                 date: date,
@@ -10340,6 +10703,7 @@ class $$WorkoutSessionTableTableManager
                 finishedAt: finishedAt,
                 notes: notes,
                 energy: energy,
+                endReason: endReason,
               ),
           createCompanionCallback:
               ({
@@ -10354,6 +10718,7 @@ class $$WorkoutSessionTableTableManager
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<int?> energy = const Value.absent(),
+                Value<String?> endReason = const Value.absent(),
               }) => WorkoutSessionCompanion.insert(
                 id: id,
                 date: date,
@@ -10366,6 +10731,7 @@ class $$WorkoutSessionTableTableManager
                 finishedAt: finishedAt,
                 notes: notes,
                 energy: energy,
+                endReason: endReason,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -15253,6 +15619,205 @@ typedef $$TimelineLogTableProcessedTableManager =
       TimelineLogData,
       PrefetchHooks Function()
     >;
+typedef $$StopCardDismissalTableCreateCompanionBuilder =
+    StopCardDismissalCompanion Function({
+      Value<int> id,
+      required String date,
+      required String trigger,
+      required DateTime at,
+    });
+typedef $$StopCardDismissalTableUpdateCompanionBuilder =
+    StopCardDismissalCompanion Function({
+      Value<int> id,
+      Value<String> date,
+      Value<String> trigger,
+      Value<DateTime> at,
+    });
+
+class $$StopCardDismissalTableFilterComposer
+    extends Composer<_$AppDatabase, $StopCardDismissalTable> {
+  $$StopCardDismissalTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trigger => $composableBuilder(
+    column: $table.trigger,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StopCardDismissalTableOrderingComposer
+    extends Composer<_$AppDatabase, $StopCardDismissalTable> {
+  $$StopCardDismissalTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trigger => $composableBuilder(
+    column: $table.trigger,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StopCardDismissalTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StopCardDismissalTable> {
+  $$StopCardDismissalTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get trigger =>
+      $composableBuilder(column: $table.trigger, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+}
+
+class $$StopCardDismissalTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StopCardDismissalTable,
+          StopCardDismissalData,
+          $$StopCardDismissalTableFilterComposer,
+          $$StopCardDismissalTableOrderingComposer,
+          $$StopCardDismissalTableAnnotationComposer,
+          $$StopCardDismissalTableCreateCompanionBuilder,
+          $$StopCardDismissalTableUpdateCompanionBuilder,
+          (
+            StopCardDismissalData,
+            BaseReferences<
+              _$AppDatabase,
+              $StopCardDismissalTable,
+              StopCardDismissalData
+            >,
+          ),
+          StopCardDismissalData,
+          PrefetchHooks Function()
+        > {
+  $$StopCardDismissalTableTableManager(
+    _$AppDatabase db,
+    $StopCardDismissalTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StopCardDismissalTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StopCardDismissalTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StopCardDismissalTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> date = const Value.absent(),
+                Value<String> trigger = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+              }) => StopCardDismissalCompanion(
+                id: id,
+                date: date,
+                trigger: trigger,
+                at: at,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String date,
+                required String trigger,
+                required DateTime at,
+              }) => StopCardDismissalCompanion.insert(
+                id: id,
+                date: date,
+                trigger: trigger,
+                at: at,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StopCardDismissalTable, StopCardDismissalData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $StopCardDismissalTable,
+                    StopCardDismissalData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StopCardDismissalTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StopCardDismissalTable,
+      StopCardDismissalData,
+      $$StopCardDismissalTableFilterComposer,
+      $$StopCardDismissalTableOrderingComposer,
+      $$StopCardDismissalTableAnnotationComposer,
+      $$StopCardDismissalTableCreateCompanionBuilder,
+      $$StopCardDismissalTableUpdateCompanionBuilder,
+      (
+        StopCardDismissalData,
+        BaseReferences<
+          _$AppDatabase,
+          $StopCardDismissalTable,
+          StopCardDismissalData
+        >,
+      ),
+      StopCardDismissalData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -15301,4 +15866,6 @@ class $AppDatabaseManager {
       $$ShoppingHaveTableTableManager(_db, _db.shoppingHave);
   $$TimelineLogTableTableManager get timelineLog =>
       $$TimelineLogTableTableManager(_db, _db.timelineLog);
+  $$StopCardDismissalTableTableManager get stopCardDismissal =>
+      $$StopCardDismissalTableTableManager(_db, _db.stopCardDismissal);
 }

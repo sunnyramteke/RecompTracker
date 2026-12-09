@@ -24,6 +24,7 @@ import '../../ui/theme/theme_mode.dart';
 import '../habits/habit_settings.dart';
 import '../habits/smoking_settings.dart';
 import '../shopping/shopping_settings.dart';
+import 'display_settings.dart';
 import '../workout/workout_summary.dart' show fmtKg;
 
 class SettingsScreen extends ConsumerWidget {
@@ -71,6 +72,17 @@ class SettingsScreen extends ConsumerWidget {
                     DropdownMenuItem(value: m, child: Text(m)),
                 ],
               ),
+            ),
+            SwitchListTile(
+              title: const Text('Glass effects'),
+              subtitle: const Text('Blurred bars; off = solid'),
+              value: ref.watch(glassEffectsProvider),
+              onChanged: (on) => put(kGlassEffects, on ? '1' : '0'),
+            ),
+            field(
+              "Doctor's phone number",
+              kDoctorPhone,
+              settings[kDoctorPhone] ?? '',
             ),
             ListTile(title: Text('Equipment', style: header)),
             field(
@@ -230,6 +242,12 @@ class SettingsScreen extends ConsumerWidget {
                 'domain under the Unlicense.',
               ),
             ),
+            ListTile(
+              leading: const Icon(Icons.description_outlined),
+              title: const Text('Licences'),
+              subtitle: const Text('Includes Manrope (SIL OFL)'),
+              onTap: () => showLicensePage(context: context),
+            ),
             if (kDebugMode) ...[
               ListTile(title: Text('Debug', style: header)),
               ref
@@ -333,9 +351,10 @@ Future<void> _seed(BuildContext context, WidgetRef ref, Plan plan) async {
     phase: day.phase?.id ?? 1,
     week: day.week,
   );
-  if (context.mounted)
+  if (context.mounted) {
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Seeded 28 days')));
+  }
 }
 
 Future<void> _importPlan(
@@ -377,9 +396,10 @@ Future<void> _importPlan(
     );
     return;
   }
-  if (context.mounted)
+  if (context.mounted) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
+  }
 }
 
 /// SPEC §11: one JSON file with every table + one CSV per table, via the share sheet.

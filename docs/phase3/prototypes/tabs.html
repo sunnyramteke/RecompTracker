@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recomp · Phase 3 · Train, Food, Progress, More prototype</title>
+<!-- Fonts for this prototype only. In the app: Manrope Bold is bundled, Roboto is the system font. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto@5/500.css">
+<style>
+/* ===== Tokens: docs/phase3/01_design_system.md ===== */
+.phone[data-theme="light"]{
+  --bg:#fdf1e6; --surface:#ffffff; --surface2:#fcebda; --ink:#111314; --muted:#547076;
+  --brand:#1c4286; --onBrand:#ffffff; --training:#dd4027; --food:#bb7125; --foodTint:#f3a257; --foodText:#7c4226;
+  --habits:#4f4086; --success:#1a7444; --onSuccess:#ffffff; --warning:#bc892b; --danger:#802626; --onDanger:#ffffff;
+  --track:#f0e6dc; --hair:#e3d3c3; --glass:rgba(255,255,255,.85); --glassEdge:rgba(255,255,255,.7);
+  --snack:#111314; --snackText:#fadabc; --snackAction:#f3a257;
+}
+.phone[data-theme="dark"]{
+  --bg:#081428; --surface:#0c1c38; --surface2:#10264e; --ink:#fadabc; --muted:#97acc8;
+  --brand:#f3a257; --onBrand:#111314; --training:#dd4027; --food:#eea78c; --foodTint:#eea78c; --foodText:#eea78c;
+  --habits:#b5b1d8; --success:#96d1aa; --onSuccess:#111314; --warning:#fdbf68; --danger:#f58e84; --onDanger:#111314;
+  --track:#1b2c4a; --hair:rgba(250,218,188,.15); --glass:rgba(12,28,56,.85); --glassEdge:rgba(250,218,188,.15);
+  --snack:#fadabc; --snackText:#111314; --snackAction:#1c4286;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e7e1;font-family:Roboto,system-ui,sans-serif;color:#111314;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start;padding:32px 16px}
+button{font:inherit;cursor:pointer;color:inherit}
+.num{font-family:Manrope,system-ui,sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.tnum{font-variant-numeric:tabular-nums}
+.controls{width:300px;background:#fff;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;font-size:14px}
+.controls h1{font-family:Manrope,sans-serif;font-size:20px;margin:0}
+.controls p{margin:0;color:#547076;line-height:1.5;font-size:13px}
+.controls label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cseg{display:flex;border:1px solid #d9d4ca;border-radius:10px;overflow:hidden}
+.cseg button{flex:1;border:0;background:#fff;padding:8px}
+.cseg button[aria-pressed="true"]{background:#1c4286;color:#fff}
+.controls ul{margin:0;padding-left:18px;color:#34454c;font-size:13px;line-height:1.6}
+
+.phone{width:390px;height:844px;border-radius:36px;overflow:hidden;position:relative;background:var(--bg);color:var(--ink);box-shadow:0 0 0 10px #1d1f21,0 20px 40px rgba(0,0,0,.25)}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.content{padding:0 16px 110px;display:flex;flex-direction:column;gap:10px}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.phone.no-glass .glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+.appbar{position:sticky;top:0;z-index:5;padding:18px 16px 12px;display:flex;align-items:center;gap:8px;min-height:64px}
+.appbar:not(.scrolled){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.appbar.scrolled{border-bottom:1px solid var(--glassEdge)}
+.appbar h2{margin:0;font-family:Manrope,sans-serif;font-size:28px;line-height:1.1;flex:1}
+.appbar h3{margin:0;font-family:Manrope,sans-serif;font-size:20px;line-height:1.2;flex:1;min-width:0}
+.appbar .meta{font-size:12px;color:var(--muted)}
+.back{width:48px;height:48px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-left:-12px;flex:none}
+
+.card{background:var(--surface);border-radius:16px;padding:14px}
+.list{background:var(--surface);border-radius:16px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border:0;background:transparent;width:100%;text-align:left;font-size:15px}
+.li+.li{border-top:1px solid var(--hair)}
+.li .grow{flex:1;min-width:0}
+.li .sub{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.li .meta{font-size:13px;color:var(--muted);white-space:nowrap}
+.sec{font-size:11px;font-weight:500;letter-spacing:.12em;color:var(--muted);margin:8px 2px 0;display:flex;justify-content:space-between}
+.sw{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+.chev{color:var(--muted);flex:none}
+.badge{font-size:11px;font-weight:500;border-radius:8px;padding:5px 9px;background:#1c4286;color:#fff;white-space:nowrap}
+.phone[data-theme="dark"] .badge{background:#f3a257;color:#111314}
+.badge.pb{background:var(--success);color:var(--onSuccess)}
+.btn{height:48px;border-radius:12px;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px}
+.btn.big{height:56px;font-size:15px}
+.btn-primary{background:var(--brand);color:var(--onBrand);border:0}
+.btn-secondary{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.btn-text{background:transparent;color:var(--brand);border:0}
+.row2{display:flex;gap:8px}.row2>*{flex:1}
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;height:42px;border:0;border-radius:10px;background:transparent;font-size:14px;font-weight:500;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--onBrand)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:40px;border-radius:8px;border:1px solid var(--hair);background:var(--surface);color:var(--ink);font-size:14px;font-weight:500;padding:0 12px}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--onBrand);border-color:var(--brand)}
+.bar{height:4px;border-radius:2px;background:var(--track);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:2px}
+.state{width:22px;height:22px;flex:none}
+
+/* Train */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);border:0;background:transparent;padding:6px 0;border-radius:12px}
+.day.today{color:var(--ink);font-weight:500}
+.day .dot{width:30px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center}
+.day .dot.done{background:var(--success);color:var(--onSuccess)}
+.day .dot.todo{border:1.5px solid var(--muted)}
+.day .dot.rest{color:var(--muted)}
+.day.today .dot{outline:2px solid var(--brand);outline-offset:2px}
+.sess .k{font-size:11px;font-weight:500;letter-spacing:.1em;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sess h4{margin:6px 0 2px;font-family:Manrope,sans-serif;font-size:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--surface);border:0;border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-height:72px;text-align:left;font-size:14px;font-weight:500}
+.tile .ic{color:var(--brand)}
+.tile small{font-size:11px;font-weight:400;color:var(--muted)}
+.lib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lib .ex{background:var(--surface);border-radius:16px;overflow:hidden;border:0;padding:0;text-align:left}
+.lib .ph{height:88px;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.lib .ex div.t{padding:8px 10px 10px;font-size:14px;font-weight:500}
+.lib .ex small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+input.search{height:48px;border-radius:12px;border:1px solid var(--hair);background:var(--surface);color:var(--ink);padding:0 14px;font:inherit;font-size:15px;width:100%}
+
+/* Food */
+.kcal{display:flex;align-items:baseline;gap:6px}
+.kcal b{font-size:30px}
+.macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.macros .l{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:4px}
+.meal.cur{background:var(--surface2)}
+.meal .items{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.done .grow,.done .meta{opacity:.62}
+.dish{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px}
+.dish+.dish{border-top:1px solid var(--hair)}
+.ing{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;font-size:15px;border:0;background:transparent;width:100%;text-align:left}
+.ing+.ing{border-top:1px solid var(--hair)}
+.ing .q{margin-left:auto;color:var(--muted)}
+.ing.tk .n{text-decoration:line-through;opacity:.62}
+.step{display:flex;gap:12px;padding:10px 14px;font-size:16px;line-height:1.5;border:0;background:transparent;width:100%;text-align:left}
+.step+.step{border-top:1px solid var(--hair)}
+.step .no{width:26px;height:26px;border-radius:13px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex:none;margin-top:1px}
+.step.tk .no{background:var(--success);color:var(--onSuccess)}
+.step.tk .tx{opacity:.62}
+.stepper{display:flex;align-items:center;gap:10px}
+.sbtn{width:48px;height:48px;border-radius:12px;border:0;background:var(--surface2);color:var(--brand);font-size:22px}
+.warn{color:var(--muted);display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500}
+.warn svg{color:var(--warning)}
+
+/* Progress */
+.mrow{display:grid;grid-template-columns:64px minmax(0,1fr) 112px;gap:10px;align-items:center;font-size:13px;min-height:28px}
+.mrow .v{text-align:right;color:var(--muted)}
+.tiles2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mt{background:var(--surface);border:0;border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:112px}
+.mt .l{font-size:12px;color:var(--muted)}
+.mt .v{font-size:22px}
+.mt .v small{font-family:Roboto,sans-serif;font-weight:400;font-size:12px;color:var(--muted)}
+.mt .d{font-size:12px;color:var(--muted)}
+.mt .d.good{color:var(--success);font-weight:500}
+.mt svg{margin-top:auto}
+
+/* More / habits */
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.dots i{width:22px;height:22px;border-radius:11px;border:2px solid var(--habits);display:inline-block}
+.dots i.on{background:var(--habits)}
+.bignum{font-size:45px;line-height:1}
+.craving{position:absolute;inset:0;background:var(--bg);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.breath{width:180px;height:180px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;transform:scale(1);transition:transform 6s ease-in-out}
+.breath.in{transform:scale(1.25);transition-duration:4s}
+.breath span{font-family:Manrope,sans-serif;font-weight:700;font-size:18px}
+
+/* Nav */
+.nav{position:absolute;left:14px;right:14px;bottom:12px;height:60px;border-radius:24px;border:1px solid var(--glassEdge);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;z-index:6}
+.nav button{border:0;background:transparent;display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted)}
+.nav .tb{width:52px;height:44px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px}
+.nav button[aria-current="page"] .tb{background:var(--brand);color:var(--onBrand);font-size:10px;font-weight:500}
+.snack{position:absolute;left:16px;right:16px;bottom:84px;background:var(--snack);color:var(--snackText);border-radius:12px;padding:0 6px 0 14px;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:14px;z-index:10;transform:translateY(20px);opacity:0;pointer-events:none;transition:all .25s}
+.snack.show{transform:none;opacity:1;pointer-events:auto}
+.snack button{border:0;background:transparent;color:var(--snackAction);font-weight:500;height:44px;padding:0 10px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:8;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 16px 24px;z-index:9;transform:translateY(100%);transition:transform .25s cubic-bezier(.33,1,.68,1);display:flex;flex-direction:column;gap:10px}
+.sheet.show{transform:none}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--hair);align-self:center}
+.sheet h5{margin:0;font-family:Manrope,sans-serif;font-size:18px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="controls" aria-label="Prototype controls">
+  <h1>Train · Food · Progress · More</h1>
+  <p>Clickable reference for the four tabs after Today. Wed 9 Dec 2026, 13:10, week 1 (Settle in). Menu, targets, schedule and milestones are from plan.json; logs and history are sample data.</p>
+  <label>Theme <span class="cseg"><button id="tLight" aria-pressed="true">Light</button><button id="tDark" aria-pressed="false">Dark</button></span></label>
+  <label>Glass effects <input type="checkbox" id="glassToggle" checked></label>
+  <ul>
+    <li>Use the bottom nav to switch tabs</li>
+    <li>Train: tap a day, Exercises, an exercise</li>
+    <li>Food: Meals → a meal → recipe; Shopping ticks</li>
+    <li>Progress: tap a tile for its chart</li>
+    <li>More: + Log, I have a craving</li>
+  </ul>
+</aside>
+
+<div class="phone" id="phone" data-theme="light">
+  <div class="scroll" id="scroll"><div id="screen"></div></div>
+  <nav class="nav glass" id="nav" aria-label="Main"></nav>
+  <div class="snack" id="snack" role="status" aria-live="polite"><span id="snackText"></span><button id="snackUndo">Undo</button></div>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+  <div id="overlay"></div>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const phone=$('phone'), screen=$('screen');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-IN');
+
+/* ===== Icons (Material rounded equivalents) ===== */
+const svg=(p,s=20,extra='')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${p}</svg>`;
+const I={
+  back:svg('<path d="M15 5l-7 7 7 7"/>',24), chev:svg('<path d="M9 6l6 6-6 6"/>',18),
+  check:svg('<path d="M5 12l5 5L20 7"/>',16), img:svg('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>',26),
+  lib:svg('<path d="M4 6h16M4 12h16M4 18h10"/>',22), run:svg('<circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2 1 4M6 12l3-3 4 1 3 3 3 1"/>',22), plan:svg('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>',22),
+  warn:svg('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',14), share:svg('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',18),
+  clock:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',16), play:svg('<path d="M7 5l12 7-12 7z"/>',16),
+  tick:'<svg class="state" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--success)"/><path d="M7.5 12.2l3 3 6-6.2" fill="none" stroke="var(--surface)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  now:'<svg class="state" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--brand)" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="var(--brand)"/></svg>',
+  todo:'<svg class="state" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="var(--muted)" stroke-width="1.5"/></svg>',
+  box:'<svg class="state" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="var(--muted)" stroke-width="1.5"/></svg>',
+  boxOn:'<svg class="state" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="var(--success)"/><path d="M7.5 12.2l3 3 6-6.2" fill="none" stroke="var(--surface)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+const NAV=[['today','Today','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],['train','Train','<path d="M3 10v4M21 10v4M6 7v10M18 7v10M6 12h12"/>'],['food','Food','<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M7 7h4M16 3c-1.5 1.5-2 4-2 7h3v11"/>'],['progress','Progress','<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'],['more','More','<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>']];
+
+/* ===== Data (plan.json where marked) ===== */
+// plan.json schedule["0"] (Phase 0) + sample done states
+const WEEK=[
+  {d:'Mon',n:7,tok:'P0_LIGHT',title:'Light full body',sub:'7 exercises · 14 sets',done:true,kind:'training'},
+  {d:'Tue',n:8,tok:'WALK30+MOBILITY',title:'Walk 30 min + mobility',sub:'Brisk walk · mobility checklist',done:true,kind:'training'},
+  {d:'Wed',n:9,tok:'P0_LIGHT',title:'Light full body',sub:'7 exercises · 14 sets',done:true,today:true,kind:'training',log:'Done 06:34 · 52 min · 14 of 14 sets'},
+  {d:'Thu',n:10,tok:'WALK30+MOBILITY',title:'Walk 30 min + mobility',sub:'Brisk walk · mobility checklist',kind:'training'},
+  {d:'Fri',n:11,tok:'P0_LIGHT',title:'Light full body',sub:'7 exercises · about 43 min',kind:'training'},
+  {d:'Sat',n:12,tok:'SPORT_EASY',title:'Football, badminton or swim',sub:'Easy · 45–60 min',kind:'training'},
+  {d:'Sun',n:13,tok:'REST+YOGA',title:'Rest + 30-min yoga',sub:'Yoga flow checklist',rest:true,kind:'habits'}
+];
+const EXLIB=[['Goblet squat','Quads · Glutes',1],['Dumbbell bench press','Chest · Triceps',1],['Lat pulldown','Lats',1],['Dumbbell Romanian deadlift','Hamstrings · Glutes',1],['Seated cable row','Mid back',1],['Dead bug','Core',1],['Side plank','Core',1],['Barbell deadlift','Hamstrings · Back',0],['Dumbbell split squat','Quads',0],['Pull-up negative','Lats',0],['Face pull','Shoulders',0],['Hip thrust','Glutes',0]];
+// plan.json foods + mealPlan.Wed (kcal, protein, carb, fat per food)
+const F={bread2:['Whole wheat bread, 2 slices',150,6,26,2],omelette:['2-egg omelette with veg',190,13,3,14.5,'omelette'],eggwhite:['Egg white',17,3.6,.2,0],dates3:['Dates, 3',67,.5,18,0],tea:['Tea (light)',40,1.5,5,1.5,'tea'],
+  rice150:['Cooked rice, 150 g',195,4,42,.4,'rice'],dal:['Dal tadka, 1 katori',148,6.6,18,5.5,'dal'],chicken120:['Grilled tandoori chicken, 120 g raw',165,28,2,5,'tandoori'],sabzi:['Everyday dry sabzi, 1 katori',90,2.5,10,5,'sabzi'],salad:['Salad (cucumber, tomato, onion, carrot)',35,1.5,7,.2],
+  whey:['Whey protein, 1 scoop',120,24,3,1.5],roti:['Phulka (roti)',102,3.6,21,.5,'roti'],paneer75:['Paneer, 75 g',200,13.5,2.5,15,'paneer'],milk200:['Toned milk, 200 ml',116,6.2,9.5,6]};
+const MEALS=[
+  {id:'bf',name:'Breakfast',time:'07:55',items:['bread2','omelette','eggwhite','eggwhite'],eaten:true,supp:'creatine'},
+  {id:'mm',name:'Mid-morning',time:'10:30',items:['dates3','tea'],eaten:true},
+  {id:'lunch',name:'Lunch (tiffin)',time:'13:30',items:['rice150','dal','chicken120','sabzi','salad']},
+  {id:'eve',name:'Evening',time:'16:30',items:['whey','tea']},
+  {id:'dinner',name:'Dinner',time:'20:00',items:['roti','roti','paneer75','sabzi','salad']},
+  {id:'late',name:'Late',time:'22:45',items:['milk200']}
+];
+const sumM=(m,i)=>m.items.reduce((a,f)=>a+F[f][i],0);
+const RECIPES=[['Grilled tandoori chicken',30,'Lunch',1],['Dal tadka',25,'Lunch',1],['Everyday dry sabzi',20,'Lunch · Dinner',1],['Plain rice',20,'Lunch',1],['Phulka (roti)',15,'Dinner',1],['Paneer bhurji',15,'Dinner',1],['Vegetable omelette',10,'Breakfast',1],['Tea (light)',5,'Snack',1],['Kanda poha',15,'Breakfast',0],['Idli',20,'Breakfast',0],['Light chicken curry',35,'Lunch',0],['Moong sprouts chaat',10,'Snack',0]];
+// Phase 2 03 golden values (1 week, weeks 1–30 menu)
+const SHOP=[
+  ['Produce',[['Onion (kanda)','1.25 kg'],['Tomato','1.5 kg'],['Cucumber','1 kg'],['Carrot','750 g']]],
+  ['Meat & fish',[['Chicken breast','750 g']]],
+  ['Eggs',[['Eggs','2 × 12']]],
+  ['Dairy & fresh',[['Toned milk','2 × 1 L'],['Hung curd','1 × 400 g + 1 × 100 g'],['Paneer','1 × 200 g','low']]],
+  ['Bakery',[['Whole wheat bread','1 loaf','low']]]
+];
+const WEIGHTS=[66.4,66.3,66.2]; // sample weigh-ins Mon–Wed
+
+let S={tab:'train',sub:null,theme:'light',day:2,filter:'This week',meal:'lunch',servings:1,ingT:new Set(),stepT:new Set(),shopT:new Set(),period:'1 wk',range:'4 wk',cigs:4,eaten:new Set(['bf','mm']),cravings:0};
+let undoFn=null, snackT=null;
+function snack(t,undo){ $('snackText').textContent=t; undoFn=undo||null; $('snackUndo').style.display=undo?'block':'none'; $('snack').classList.add('show'); clearTimeout(snackT); snackT=setTimeout(()=>$('snack').classList.remove('show'),undo?5000:2500); }
+$('snackUndo').onclick=()=>{ if(undoFn){undoFn();render();} $('snack').classList.remove('show'); };
+function sheet(h){ $('sheet').innerHTML='<div class="grab"></div>'+h; $('sheet').classList.add('show'); $('scrim').classList.add('show'); }
+function closeSheet(){ $('sheet').classList.remove('show'); $('scrim').classList.remove('show'); }
+$('scrim').onclick=closeSheet;
+
+function bar(title,{back,meta,right}={}){
+  return `<header class="appbar glass" id="appbar">${back?`<button class="back" data-go="${back}" aria-label="Back">${I.back}</button>`:''}${back?`<h3>${esc(title)}</h3>`:`<h2>${esc(title)}</h2>`}${meta?`<span class="meta tnum">${meta}</span>`:''}${right||''}</header>`;
+}
+
+/* ===== TRAIN ===== */
+function trainHome(){
+  const t=WEEK[S.day];
+  const dot=d=>d.rest?`<span class="dot rest">–</span>`:d.done?`<span class="dot done">${I.check}</span>`:`<span class="dot todo"></span>`;
+  const done=WEEK.filter(d=>d.done&&!d.rest).length, tot=WEEK.filter(d=>!d.rest).length;
+  return bar('Train',{meta:'Week 1 · Settle in'})+`<main class="content">
+  <div class="card" style="padding:10px 6px">
+    <div class="week" role="tablist" aria-label="This week">${WEEK.map((d,i)=>`<button class="day${d.today?' today':''}" role="tab" aria-selected="${i===S.day}" data-day="${i}" style="${i===S.day?'background:var(--surface2)':''}" aria-label="${d.d} ${d.n} Dec, ${esc(d.title)}${d.done?', done':''}"><span>${d.d}</span>${dot(d)}<span class="tnum">${d.n}</span></button>`).join('')}</div>
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 8px 2px;font-size:11px;color:var(--muted)"><span class="bar" style="flex:1;height:6px;border-radius:3px;background:var(--surface2)"><i style="width:${done/tot*100}%;background:var(--brand)"></i></span><span class="tnum">${done} of ${tot} sessions</span></div>
+  </div>
+  <section class="card sess">
+    <div class="k"><span class="sw" style="background:${t.rest?'var(--habits)':'var(--training)'}"></span>${t.today?'TODAY':t.d.toUpperCase()+' '+t.n+' DEC'} · ${t.rest?'ALL DAY':'06:30'}</div>
+    <h4>${esc(t.title)}</h4>
+    <div style="font-size:14px;color:var(--muted)" class="tnum">${t.log?esc(t.log):esc(t.sub)}</div>
+    <div class="row2" style="margin-top:12px">${t.done?`<button class="btn btn-secondary" data-act="summary">View summary</button><button class="btn btn-text" data-act="preview">Exercises</button>`:t.rest?`<button class="btn btn-primary" data-act="yoga">Open yoga checklist</button>`:`<button class="btn btn-secondary" data-act="preview">Preview</button><button class="btn btn-primary" data-act="start" ${t.tok.startsWith('P0')&&!t.today?'':''}>Start</button>`}</div>
+  </section>
+  <div class="sec"><span>THIS WEEK</span></div>
+  <div class="list">${WEEK.map((d,i)=>`<button class="li" data-day="${i}">${d.done?I.tick:d.rest?'<span class="state"></span>':I.todo}<span style="width:34px;color:var(--muted);font-size:13px">${d.d}</span><span class="sw" style="background:${d.rest?'var(--habits)':'var(--training)'}"></span><span class="grow">${esc(d.title)}</span>${d.today?'<span class="meta" style="color:var(--brand);font-weight:500">today</span>':''}</button>`).join('')}</div>
+  <div class="grid3" style="margin-top:4px">
+    <button class="tile" data-go="library"><span class="ic">${I.lib}</span>Exercises<small>45 in library</small></button>
+    <button class="tile" data-act="runlog"><span class="ic">${I.run}</span>Run log<small>From week 3</small></button>
+    <button class="tile" data-act="planb"><span class="ic">${I.plan}</span>Plan<small>52 weeks</small></button>
+  </div></main>`;
+}
+function library(){
+  const fs=['This week','In this phase','All'];
+  const list=EXLIB;
+  return bar('Exercises',{back:'train'})+`<main class="content">
+  <input class="search" placeholder="Search exercises" aria-label="Search exercises" id="libq">
+  <div class="chips" role="group" aria-label="Filter">${fs.map(f=>`<button class="chip" data-filter="${f}" aria-pressed="${S.filter===f}">${S.filter===f?'✓ ':''}${f}</button>`).join('')}<button class="chip">Muscle ▾</button></div>
+  <div class="lib" id="libgrid">${list.map(e=>`<button class="ex" data-exname="${esc(e[0])}" data-inf="${S.filter==='All'||e[2]?1:0}" style="${S.filter==='All'||e[2]?'':'display:none'}"><div class="ph">${I.img}</div><div class="t">${esc(e[0])}<small>${esc(e[1])}</small></div></button>`).join('')}</div></main>`;
+}
+
+/* ===== FOOD ===== */
+function foodHome(){
+  const seg=`<div class="seg" role="tablist">${['Meals','Recipes','Shopping'].map(s=>`<button role="tab" data-fseg="${s}" aria-pressed="${S.fseg===s}">${s}</button>`).join('')}</div>`;
+  let body='';
+  if(S.fseg==='Meals'){
+    const planned=MEALS.reduce((a,m)=>a+sumM(m,1),0), eatenM=MEALS.filter(m=>S.eaten.has(m.id));
+    const k=eatenM.reduce((a,m)=>a+sumM(m,1),0), p=eatenM.reduce((a,m)=>a+sumM(m,2),0), c=eatenM.reduce((a,m)=>a+sumM(m,3),0), f=eatenM.reduce((a,m)=>a+sumM(m,4),0);
+    const cur=MEALS.find(m=>!S.eaten.has(m.id));
+    const mac=(l,v,t,col)=>`<div><div class="l"><span>${l}</span><span class="tnum">${Math.round(v)}/${t} g</span></div><div class="bar"><i style="width:${Math.min(v/t,1)*100}%;background:${col}"></i></div></div>`;
+    body=`<div class="card"><div class="kcal"><b class="num">${fmt(planned-k)}</b><span style="color:var(--muted);font-size:14px">kcal left · ${fmt(k)} of ${fmt(planned)} planned</span></div>
+      <div class="macros">${mac('Protein',p,125,'var(--food)')}${mac('Carbs',c,210,'var(--muted)')}${mac('Fat',f,64,'var(--muted)')}</div></div>
+      <div class="sec"><span>WEDNESDAY'S MEALS</span><span>tap a meal for details</span></div>
+      <div class="list">${MEALS.map(m=>{const e=S.eaten.has(m.id), isC=cur&&cur.id===m.id;
+        return `<button class="li meal${isC?' cur':''}${e?' done':''}" data-meal="${m.id}">${e?I.tick:isC?I.now:I.todo}<span class="grow"><span style="display:flex;gap:8px;align-items:baseline"><span class="tnum" style="color:var(--muted);font-size:13px;width:38px">${m.time}</span><span style="${isC?'font-weight:500':''}">${esc(m.name)}</span></span><span class="items" style="display:block;margin-left:46px">${esc(m.items.filter((x,i,a)=>a.indexOf(x)===i).map(x=>F[x][0].split(',')[0].replace(/\(.*\)/,'').trim()).join(' · '))}</span></span><span class="meta tnum">${Math.round(sumM(m,1))}</span>${I.chev}</button>`;}).join('')}</div>`;
+  } else if(S.fseg==='Recipes'){
+    const fs=['This week','Breakfast','Lunch','Dinner','Snack','Under 15 min'];
+    const list=RECIPES.filter(r=>S.rf==='This week'?r[3]:S.rf==='Under 15 min'?r[1]<15:r[2].includes(S.rf));
+    body=`<input class="search" placeholder="Search recipes" aria-label="Search recipes">
+      <div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${fs.map(f=>`<button class="chip" data-rf="${f}" aria-pressed="${S.rf===f}" style="flex:none">${S.rf===f?'✓ ':''}${f}</button>`).join('')}</div>
+      <button class="card" data-act="batch" style="border:0;text-align:left;display:flex;align-items:center;gap:12px;background:var(--surface2)"><span class="sw" style="background:var(--foodTint)"></span><span style="flex:1"><b style="font-weight:500;font-size:15px">Sunday batch cook</b><span style="display:block;font-size:13px;color:var(--muted)">For 14–20 Dec · 5 recipes</span></span>${I.chev}</button>
+      <div class="list">${list.map(r=>`<button class="li" data-recipe="${esc(r[0])}"><span class="sw" style="background:var(--foodTint)"></span><span class="grow">${esc(r[0])}<span class="sub">${esc(r[2])}</span></span><span class="meta tnum">${r[1]} min</span>${I.chev}</button>`).join('')||'<div class="li">No recipes match</div>'}</div>`;
+  } else {
+    body=`<div class="seg" style="background:transparent;padding:0;gap:6px">${['1 wk','2 wk','Month'].map(p=>`<button class="chip" style="flex:1" data-period="${p}" aria-pressed="${S.period===p}">${S.period===p?'✓ ':''}${p}</button>`).join('')}</div>
+      <div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-size:14px;color:var(--muted)" class="tnum">Sun 13 – Sat 19 Dec · ${SHOP.reduce((a,s)=>a+s[1].length,0)} items shown</span><button class="btn btn-text" data-act="share">${I.share}Share</button></div>
+      <button class="btn btn-secondary" data-act="have">Have at home</button>
+      <div class="sec"><span>BUY NOW</span><span class="tnum">${S.shopT.size} ticked</span></div>
+      ${SHOP.map(([sec,items])=>`<div class="list"><div style="padding:10px 14px 2px;font-size:12px;font-weight:500;color:var(--muted)">${sec}</div>${items.slice().sort((a,b)=>S.shopT.has(a[0])-S.shopT.has(b[0])).map(it=>{const t=S.shopT.has(it[0]);return `<button class="ing${t?' tk':''}" data-shop="${esc(it[0])}">${t?I.boxOn:I.box}<span class="n">${esc(it[0])}${it[2]?` <span class="warn">${I.warn}Mostly unused</span>`:''}</span><span class="q tnum">${esc(it[1])}</span></button>`;}).join('')}</div>`).join('')}
+      <div class="sec"><span>PANTRY CHECK</span></div>
+      <div class="card" style="font-size:14px;color:var(--muted);line-height:1.6">Turmeric, chilli powder, cumin, mustard seeds, garam masala, tandoori masala, salt, hing · tap one to mark "running low"</div>`;
+  }
+  return bar('Food',{meta:'Wed 9 Dec'})+`<main class="content">${seg}${body}</main>`;
+}
+function mealDetail(){
+  const m=MEALS.find(x=>x.id===S.meal), e=S.eaten.has(m.id);
+  const counts={}; m.items.forEach(f=>counts[f]=(counts[f]||0)+1);
+  return bar(m.name,{back:'food',meta:m.time})+`<main class="content">
+  <div class="card"><div class="kcal"><b class="num">${Math.round(sumM(m,1))}</b><span style="color:var(--muted)">kcal</span></div><div style="font-size:14px;color:var(--muted);margin-top:4px" class="tnum">${Math.round(sumM(m,2))} g protein · ${Math.round(sumM(m,3))} g carbs · ${Math.round(sumM(m,4))} g fat</div></div>
+  <div class="list">${Object.entries(counts).map(([f,n])=>`<button class="li" ${F[f][5]?`data-recipe="${esc(F[f][0].split(',')[0].replace(/\(.*\)/,'').trim())}"`:''}><span class="sw" style="background:var(--foodTint)"></span><span class="grow">${n>1?n+' × ':''}${esc(F[f][0])}<span class="sub tnum">${Math.round(F[f][1]*n)} kcal · ${Math.round(F[f][2]*n*10)/10} g protein${F[f][5]?'':' · no recipe'}</span></span>${F[f][5]?I.chev:''}</button>`).join('')}</div>
+  ${m.supp?`<div class="card" style="display:flex;align-items:center;gap:10px">${I.tick}<span>Creatine 3 g taken with this meal</span></div>`:''}
+  <div class="row2"><button class="btn btn-secondary big" data-act="swap">Swap an item</button><button class="btn btn-primary big" data-act="eat">${e?'Eaten ✓ · Undo':I.check+'Mark eaten'}</button></div></main>`;
+}
+function recipe(){
+  const name=S.recipe||'Grilled tandoori chicken';
+  const ings=[['Chicken breast',120,'g'],['Curd (dahi)',30,'g'],['Lemon',.25,'pc'],['Ginger-garlic paste',5,'g'],['Tandoori masala',3,'g'],['Oil',2.5,'ml']];
+  const show=(q,u)=>{const v=q*S.servings; if(u==='pc') return v===.25?'¼ lemon':v===.5?'½ lemon':v+' lemon'; if(u==='ml') return v===2.5?'½ tsp':v===5?'1 tsp':(v/5)+' tsp'; if(name&&u==='g'&&q===3) return (v===3?'1':v/3)+' tsp'; return Math.round(v)+' '+u;};
+  const steps=['Sample step text: mix curd, lemon, ginger-garlic paste and tandoori masala.','Cut the chicken into strips and coat it; rest 20 min (or overnight).','Heat a pan or grill with the oil per serving.','Cook 6–7 min a side until the juices run clear.','Rest 2 min, then slice.'];
+  return bar(name,{back:S.recipeBack||'food',right:`<span class="meta" style="display:flex;align-items:center;gap:4px">${I.clock}30 min</span>`})+`<main class="content">
+  <div class="card stepper"><span style="flex:1">For</span><button class="sbtn" data-serv="-1" aria-label="Fewer servings">−</button><span class="num tnum" style="font-size:22px;min-width:84px;text-align:center">${S.servings} serving${S.servings>1?'s':''}</span><button class="sbtn" data-serv="1" aria-label="More servings">+</button></div>
+  <div class="sec"><span>INGREDIENTS</span><span>tap to tick</span></div>
+  <div class="list">${ings.map((g,i)=>{const t=S.ingT.has(i);return `<button class="ing${t?' tk':''}" data-ing="${i}">${t?I.boxOn:I.box}<span class="n">${g[0]}</span><span class="q tnum">${show(g[1],g[2])}</span></button>`;}).join('')}</div>
+  <div class="sec"><span>STEPS</span><span>tap when done</span></div>
+  <div class="list">${steps.map((s,i)=>{const t=S.stepT.has(i);return `<button class="step${t?' tk':''}" data-step="${i}"><span class="no">${t?'✓':i+1}</span><span class="tx">${esc(s)}</span></button>`;}).join('')}</div>
+  <div class="card" style="font-size:15px;line-height:1.5"><b style="font-weight:500">Batch cook:</b> marinate the week's portions on Sunday and keep them in the fridge up to 2 days, or freeze.</div>
+  <button class="btn btn-secondary big" data-act="video">${I.play}Find a video</button>
+  <p style="font-size:12px;color:var(--muted);margin:0">Ingredient amounts and steps here are placeholders; the app reads recipes.json.</p></main>`;
+}
+
+/* ===== PROGRESS ===== */
+function spark(vals,col,w=140,h=30){
+  if(vals.length<2) return `<svg width="100%" height="${h}" aria-hidden="true"></svg>`;
+  const mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1;
+  const pts=vals.map((v,i)=>`${(i/(vals.length-1))*w},${h-4-((v-mn)/r)*(h-8)}`).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function progressHome(){
+  const ms=[['Weight','62–63 kg','66.2',(66-66.2)/(66-63)],['Waist','≤ 85 cm','90',0],['Pull-ups','2–4','0',0],['Push-ups','20','—',null],['Run','Jog 20 min','—',null]];
+  const tiles=[
+    ['weight','Weight','66.2','kg','+0.2 since start',null,WEIGHTS,'var(--brand)'],
+    ['waist','Waist','90','cm','Baseline · next 20 Dec',null,[90,90],'var(--brand)'],
+    ['strength','Goblet squat e1RM','16.7','kg','▲ 3.3 since Mon','good',[13.3,16.7],'var(--training)'],
+    ['cigs','Cigarettes a day','8.5','','▼ 1.5 vs baseline 10','good',[9,8],'var(--habits)'],
+    ['steps','Steps a day','6.8k','','Target 7k','',[7.2,6.1,7.1],'var(--training)'],
+    ['sleep','Sleep','7.1','h','Avg this week','',[6.8,7.4,7.2],'var(--habits)']
+  ];
+  return bar('Progress',{meta:'Week 1 of 52'})+`<main class="content">
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:11px;font-weight:500;letter-spacing:.1em;color:var(--muted)">NEXT MILESTONE · WEEK 12</span><span class="tnum" style="font-size:13px;color:var(--muted)">28 Feb · 81 days</span></div>
+    <div style="font-size:14px;margin:6px 0 8px;color:var(--muted)">Status shows from week 4, once there's a trend.</div>
+    ${ms.map(m=>`<div class="mrow"><span>${m[0]}</span><span class="bar" style="height:6px;border-radius:3px">${m[3]===null?'':`<i style="width:${Math.max(0,m[3])*100}%;background:var(--brand)"></i>`}</span><span class="v tnum">${m[2]} → ${m[1]}</span></div>`).join('')}
+  </section>
+  <div class="card" style="background:var(--surface2);display:flex;gap:10px;align-items:center;font-size:14px"><span class="sw" style="background:var(--brand)"></span><span style="flex:1">Your first weekly summary arrives Mon 14 Dec.</span></div>
+  <div class="sec"><span>THIS WEEK</span><span>tap a tile for its chart</span></div>
+  <div class="tiles2">${tiles.map(t=>`<button class="mt" data-chart="${t[0]}"><span class="l">${t[1]}</span><span class="v num">${t[2]}${t[3]?` <small>${t[3]}</small>`:''}</span><span class="d ${t[5]||''}">${t[4]}</span>${spark(t[6],t[7])}</button>`).join('')}</div>
+  <div class="sec"><span>PERSONAL BESTS</span></div>
+  <div class="list"><div class="li"><span class="badge pb">PB</span><span class="grow">Goblet squat · 12.5 kg × 10<span class="sub">Wed 9 Dec</span></span></div><div class="li"><span class="badge pb">PB</span><span class="grow">Lat pulldown · 30 kg × 10<span class="sub">Wed 9 Dec</span></span></div></div>
+  <div class="sec"><span>STREAKS</span><span>current · best</span></div>
+  <div class="list">${[['Logging (weight)','3 days','3'],['Protein','2 days','2'],['Steps','1 day','2'],['Training','—','weeks, from Mon']].map(s=>`<div class="li"><span class="grow">${s[0]}</span><span class="meta tnum">${s[1]} · ${s[2]}</span></div>`).join('')}</div>
+  <button class="btn btn-text" data-act="summaries">Past weekly summaries</button></main>`;
+}
+function chart(){
+  const W=358,H=200,x0=34,y0=12,x1=W-8,y1=H-26;
+  // 4-week window Mon 7 Dec .. Sun 3 Jan; target band 66→(62–63 at wk12) interpolated
+  const days=28, bandTop=d=>66-(66-63)*(d/84), bandBot=d=>66-(66-62)*(d/84);
+  const vmin=61.5,vmax=67; const X=d=>x0+(d/(days-1))*(x1-x0), Y=v=>y0+(vmax-v)/(vmax-vmin)*(y1-y0);
+  const band=[...Array(days).keys()].map(d=>`${X(d)},${Y(bandTop(d))}`).join(' ')+' '+[...Array(days).keys()].reverse().map(d=>`${X(d)},${Y(bandBot(d))}`).join(' ');
+  const pts=WEIGHTS.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="var(--brand)"/>`).join('');
+  const grid=[62,64,66].map(v=>`<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--hair)"/><text x="${x0-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`).join('');
+  const xl=[[0,'7 Dec'],[14,'21 Dec'],[27,'3 Jan']].map(([d,l])=>`<text x="${X(d)}" y="${H-8}" text-anchor="${d===0?'start':d===27?'end':'middle'}" font-size="11" fill="var(--muted)">${l}</text>`).join('');
+  return bar('Weight',{back:'progress'})+`<main class="content">
+  <div class="chips" role="group">${['4 wk','12 wk','All'].map(r=>`<button class="chip" style="flex:1" data-range="${r}" aria-pressed="${S.range===r}">${S.range===r?'✓ ':''}${r}</button>`).join('')}</div>
+  <div class="card"><div class="kcal"><b class="num">66.2</b><span style="color:var(--muted)">kg today · 7-day avg 66.3</span></div>
+  <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Weight chart: 3 weigh-ins from 66.4 to 66.2 kg, inside the target band">${grid}<polygon points="${band}" fill="var(--surface2)"/>${pts}${xl}</svg>
+  <div style="display:flex;gap:14px;font-size:12px;color:var(--muted)"><span><span class="sw" style="background:var(--surface2);width:12px;height:12px;vertical-align:-2px;margin-right:4px"></span>Target band to week 12</span><span><span class="sw" style="background:var(--brand);border-radius:6px;vertical-align:-1px;margin-right:4px"></span>Weigh-in</span></div></div>
+  <div class="list">${WEIGHTS.slice().reverse().map((v,i)=>`<div class="li"><span class="grow">${['Wed 9 Dec','Tue 8 Dec','Mon 7 Dec'][i]}</span><span class="meta tnum">${v} kg</span></div>`).join('')}</div></main>`;
+}
+
+/* ===== MORE ===== */
+function moreHome(){
+  const limit=9; // max(0, 10 − week), week 1
+  return bar('More')+`<main class="content">
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;font-weight:500;letter-spacing:.1em;color:var(--muted);display:flex;gap:6px;align-items:center"><span class="sw" style="background:var(--habits)"></span>SMOKING · WEEK 1 LIMIT ${limit}</span><button class="btn btn-text" style="height:36px;padding:0" data-go="smoking">Details</button></div>
+    <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px"><span class="num bignum">${S.cigs}</span><span style="color:var(--muted)">of ${limit} today</span></div>
+    <div class="dots" aria-hidden="true">${[...Array(limit)].map((_,i)=>`<i class="${i<S.cigs?'on':''}"></i>`).join('')}</div>
+    ${S.cigs>limit?`<div style="font-size:13px;color:var(--muted)">Over today's limit. Log anyway; tomorrow is a new day.</div>`:''}
+    <div class="row2" style="margin-top:10px"><button class="btn btn-primary big" data-act="cig">+ Log a cigarette</button><button class="btn btn-secondary big" data-act="craving">I have a craving</button></div>
+  </section>
+  <div class="tiles2">
+    <div class="mt" style="min-height:0"><span class="l">Quit date</span><span class="v num">68 <small>days</small></span><span class="d">Mon 15 Feb 2027</span></div>
+    <div class="mt" style="min-height:0"><span class="l">Money saved</span><span class="v num">₹54</span><span class="d">Since 7 Dec</span></div>
+    <div class="mt" style="min-height:0"><span class="l">Sleep last night</span><span class="v num">7.2 <small>h</small></span><span class="d">23:05 – 06:15</span></div>
+    <div class="mt" style="min-height:0"><span class="l">Cravings resisted</span><span class="v num">${S.cravings}</span><span class="d">This week</span></div>
+  </div>
+  <div class="list">${[['Daily log','Weight, HR, sleep, steps, water'],['Check-in','First one Sun 20 Dec · in 11 days'],['Habits history','Smoking, sleep, steps, water']].map(r=>`<button class="li" data-act="stub"><span class="grow">${r[0]}<span class="sub">${r[1]}</span></span>${I.chev}</button>`).join('')}</div>
+  <div class="list">${[['Plan browser',''],['Settings','Glass effects, doctor\'s number, units, reminders'],['About and licences','Wada palette, Free Exercise DB, Manrope']].map(r=>`<button class="li" data-act="stub"><span class="grow">${r[0]}${r[1]?`<span class="sub">${esc(r[1])}</span>`:''}</span>${I.chev}</button>`).join('')}</div>
+  </main>`;
+}
+function smoking(){
+  return bar('Smoking',{back:'more'})+`<main class="content">
+  <div class="card"><div class="tnum" style="font-size:14px;color:var(--muted)">Most cigarettes this week came after tea (6 of 21).</div></div>
+  <div class="sec"><span>WHAT'S IMPROVING</span></div>
+  <div class="list">${[['20 minutes after the last cigarette','Heart rate starts to settle',1],['12 hours','Carbon monoxide in the blood begins to drop',1],['2 weeks to 3 months','Circulation and breathing begin to improve',0],['1 year','Heart disease risk starts to fall a lot',0]].map(r=>`<div class="li">${r[2]?I.tick:I.todo}<span class="grow">${r[0]}<span class="sub">${r[1]}</span></span></div>`).join('')}</div>
+  <p style="font-size:12px;color:var(--muted);margin:0 2px">Placeholder wording; the app reads quit_milestones.json with its cited public-health source.</p>
+  <div class="card" style="display:flex;align-items:center;gap:10px"><span style="flex:1">Quitline 1800-11-2356</span><button class="btn btn-secondary" data-act="quitline">Call</button></div></main>`;
+}
+
+/* ===== Render ===== */
+function render(){
+  phone.dataset.theme=S.theme;
+  const v=S.sub||S.tab;
+  const map={train:trainHome,library,food:foodHome,meal:mealDetail,recipe,progress:progressHome,chart,more:moreHome,smoking};
+  screen.innerHTML=(map[v]||(()=>bar('Today')+'<main class="content"><div class="card">Today is in today.html.</div></main>'))();
+  $('nav').style.display=S.sub?'none':'grid';
+  $('nav').innerHTML=NAV.map(n=>`<button data-tab="${n[0]}" ${S.tab===n[0]&&!S.sub?'aria-current="page"':''} aria-label="${n[1]}"><span class="tb">${svg(n[2],20)}<span>${n[1]}</span></span></button>`).join('');
+  bind(); onScroll();
+}
+function go(target){ const tabs=['train','food','progress','more','today']; if(tabs.includes(target)){S.tab=target;S.sub=null;} else S.sub=target; render(); $('scroll').scrollTop=0; onScroll(); }
+function onScroll(){ const a=$('appbar'); if(a) a.classList.toggle('scrolled',$('scroll').scrollTop>4); }
+$('scroll').addEventListener('scroll',onScroll);
+
+function bind(){
+  const q=(s,f)=>document.querySelectorAll(s).forEach(f);
+  q('[data-tab]',b=>b.onclick=()=>{ if(b.dataset.tab==='today'){ snack('Today lives in today.html'); return;} go(b.dataset.tab); });
+  q('[data-go]',b=>b.onclick=()=>go(b.dataset.go));
+  q('[data-day]',b=>b.onclick=()=>{S.day=+b.dataset.day; render();});
+  q('[data-filter]',b=>b.onclick=()=>{S.filter=b.dataset.filter; render();});
+  q('[data-exname]',b=>b.onclick=()=>snack(`Opens the ${b.dataset.exname} guide (Phase 2 · 01)`));
+  const lq=$('libq'); if(lq) lq.oninput=()=>{ const v=lq.value.toLowerCase(); document.querySelectorAll('#libgrid .ex').forEach(e=>e.style.display=(v?e.dataset.exname.toLowerCase().includes(v):e.dataset.inf==='1')?'':'none'); };
+  q('[data-fseg]',b=>b.onclick=()=>{S.fseg=b.dataset.fseg; render();});
+  q('[data-rf]',b=>b.onclick=()=>{S.rf=b.dataset.rf; render();});
+  q('[data-meal]',b=>b.onclick=()=>{S.meal=b.dataset.meal; go('meal');});
+  q('[data-recipe]',b=>b.onclick=()=>{S.recipe=b.dataset.recipe; S.recipeBack=S.sub==='meal'?'meal':'food'; S.servings=1; S.ingT=new Set(); S.stepT=new Set(); go('recipe');});
+  q('[data-serv]',b=>b.onclick=()=>{S.servings=Math.min(6,Math.max(1,S.servings+ +b.dataset.serv)); render();});
+  q('[data-ing]',b=>b.onclick=()=>{const i=+b.dataset.ing; S.ingT.has(i)?S.ingT.delete(i):S.ingT.add(i); render();});
+  q('[data-step]',b=>b.onclick=()=>{const i=+b.dataset.step; S.stepT.has(i)?S.stepT.delete(i):S.stepT.add(i); render();});
+  q('[data-shop]',b=>b.onclick=()=>{const n=b.dataset.shop; S.shopT.has(n)?S.shopT.delete(n):S.shopT.add(n); render();});
+  q('[data-period]',b=>b.onclick=()=>{S.period=b.dataset.period; render(); if(S.period!=='1 wk') snack('2-week and month lists add Fresh top-up sections (Phase 2 · 03)');});
+  q('[data-chart]',b=>b.onclick=()=>{ if(b.dataset.chart==='weight') go('chart'); else snack(`Opens the ${b.querySelector('.l').textContent} chart`); });
+  q('[data-range]',b=>b.onclick=()=>{S.range=b.dataset.range; render();});
+  q('[data-act]',b=>b.onclick=()=>act(b.dataset.act));
+}
+function act(a){
+  switch(a){
+    case 'eat': { const id=S.meal, had=S.eaten.has(id); had?S.eaten.delete(id):S.eaten.add(id); render(); if(!had) snack('Lunch marked eaten',()=>S.eaten.delete(id)); } break;
+    case 'cig': { S.cigs++; render(); sheet(`<h5>What triggered it? (optional)</h5><div class="chips">${['After tea','After meal','Stress','Boredom','With friends','Other'].map(t=>`<button class="chip" data-trig>${t}</button>`).join('')}</div><button class="btn btn-text" id="skipTrig">Skip</button>`); document.querySelectorAll('[data-trig]').forEach(x=>x.onclick=()=>{closeSheet(); snack(`Logged · ${S.cigs} today`,()=>S.cigs--);}); $('skipTrig').onclick=()=>{closeSheet(); snack(`Logged · ${S.cigs} today`,()=>S.cigs--);}; } break;
+    case 'craving': craving(); break;
+    case 'share': snack('Shares unticked items as text (share_plus)'); break;
+    case 'have': snack('Opens Have at home: switch per ingredient'); break;
+    case 'batch': snack('Opens the Sunday batch-cook plan'); break;
+    case 'video': snack('Opens a YouTube search outside the app'); break;
+    case 'swap': snack('Opens the swap sheet with each option\'s recipe time'); break;
+    case 'summary': snack('Opens today\'s session summary'); break;
+    case 'preview': snack('Opens the pre-session sheet (exercise list)'); break;
+    case 'start': snack('Opens the workout player'); break;
+    case 'yoga': snack('Opens the yoga checklist'); break;
+    case 'runlog': snack('Run log: runs start in week 3 (Phase 1)'); break;
+    case 'planb': snack('Opens the plan browser'); break;
+    case 'summaries': snack('List of weekly summaries (first on Mon 14 Dec)'); break;
+    case 'quitline': snack('Opens the dialler with 1800-11-2356'); break;
+    default: snack('Opens this screen (unchanged from Phase 2, new styling)');
+  }
+}
+let cravT=null;
+function craving(){
+  let left=240, inhale=true;
+  const o=$('overlay');
+  const draw=()=>{ o.innerHTML=`<div class="craving" role="dialog" aria-label="Craving timer"><div style="font-size:11px;font-weight:500;letter-spacing:.1em;color:var(--muted)">CRAVINGS PASS IN A FEW MINUTES</div><div class="breath" id="cB"><span id="cL">Breathe in</span></div><div class="num bignum tnum" id="cT">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</div><div class="chips" style="justify-content:center">${['Drink water','10 squats','Walk 5 min'].map(t=>`<button class="chip">${t}</button>`).join('')}</div><div class="row2" style="width:100%"><button class="btn btn-secondary big" id="cEnd">End now</button><button class="btn btn-primary big" id="cDone">It passed</button></div></div>`;
+    $('cEnd').onclick=()=>finish(false); $('cDone').onclick=()=>finish(true); };
+  const finish=ok=>{ clearInterval(cravT); o.innerHTML=''; if(ok){S.cravings++; render(); snack('Craving resisted · logged');} else { sheet(`<h5>Did you have a cigarette?</h5><div class="row2"><button class="btn btn-secondary" id="cYes">Yes</button><button class="btn btn-primary" id="cNo">No</button></div>`); $('cYes').onclick=()=>{closeSheet(); S.cigs++; render(); snack(`Logged · ${S.cigs} today`,()=>S.cigs--);}; $('cNo').onclick=()=>{closeSheet(); S.cravings++; render(); snack('Craving resisted · logged');}; } };
+  draw(); let phaseLeft=4;
+  const upd=()=>{ $('cB').classList.toggle('in',inhale); $('cL').textContent=inhale?'Breathe in':'Breathe out'; $('cT').textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`; };
+  requestAnimationFrame(()=>requestAnimationFrame(upd));
+  cravT=setInterval(()=>{ left--; phaseLeft--; if(phaseLeft<=0){ inhale=!inhale; phaseLeft=inhale?4:6; } if(left<=0){ finish(true); return;} upd(); },1000);
+}
+
+$('tLight').onclick=()=>{S.theme='light';$('tLight').setAttribute('aria-pressed',true);$('tDark').setAttribute('aria-pressed',false);render();};
+$('tDark').onclick=()=>{S.theme='dark';$('tDark').setAttribute('aria-pressed',true);$('tLight').setAttribute('aria-pressed',false);render();};
+$('glassToggle').onchange=e=>phone.classList.toggle('no-glass',!e.target.checked);
+S.fseg='Meals'; S.rf='This week';
+render();
+})();
+</script>
+</body>
+</html>

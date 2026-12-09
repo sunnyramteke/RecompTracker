@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/routes.dart';
 import '../../app/app.dart';
 import '../../core/clock.dart';
 import '../../ui/ui.dart';
@@ -46,7 +47,7 @@ class PlanBrowserScreen extends StatelessWidget {
                     'Phase ${w.phase} · ${w.exercises.length} exercises',
                   ),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.go('/more/plan/workout/$id'),
+                  onTap: () => context.push(AppRoutes.planWorkout(id)),
                 ),
             ],
           ),

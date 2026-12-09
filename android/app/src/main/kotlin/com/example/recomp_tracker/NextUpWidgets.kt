@@ -57,13 +57,12 @@ class NextUpMediumWidget : HomeWidgetProvider() {
     ) {
         val views = RemoteViews(context.packageName, R.layout.widget_medium).apply {
             nextUp(context, widgetData)
-            for ((text, bar, key) in listOf(
-                Triple(R.id.protein, R.id.protein_bar, "protein"),
-                Triple(R.id.steps, R.id.steps_bar, "steps"),
-                Triple(R.id.water, R.id.water_bar, "water"),
+            for ((text, key) in listOf(
+                R.id.protein to "protein",
+                R.id.steps to "steps",
+                R.id.water to "water",
             )) {
                 setTextViewText(text, widgetData.getString(key, null) ?: "")
-                setProgressBar(bar, 100, widgetData.getInt("${key}_pct", 0), false)
             }
             setTextViewText(R.id.cigarettes, widgetData.getString("cigarettes", null) ?: "")
             setOnClickPendingIntent(R.id.action, logCigarette(context))

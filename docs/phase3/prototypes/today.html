@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recomp · Phase 3 · Today screen prototype</title>
+<!-- Fonts for this prototype only. In the app: Manrope is bundled as an asset, Roboto is the system font. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto@5/500.css">
+<style>
+/* ===== Tokens: palette S (Wada No. 179) — see claude/phase3_ui_progress.md ===== */
+.phone[data-theme="light"]{
+  --bg:#fdf1e6; --surface:#ffffff; --surface2:#fcebda; --ink:#111314; --muted:#547076;
+  --brand:#1c4286; --onBrand:#ffffff; --training:#dd4027; --food:#bb7125; --foodTint:#f3a257;
+  --habits:#4f4086; --success:#1a7444; --warning:#bc892b; --danger:#802626; --onDanger:#ffffff;
+  --track:#f0e6dc; --hair:#e3d3c3; --glass:rgba(255,255,255,.85); --glassEdge:rgba(255,255,255,.7);
+  --badgeWeek:#1c4286; --badgeWeekText:#ffffff; --snack:#111314; --snackText:#fadabc; --snackAction:#f3a257;
+}
+.phone[data-theme="dark"]{
+  --bg:#081428; --surface:#0c1c38; --surface2:#10264e; --ink:#fadabc; --muted:#97acc8;
+  --brand:#f3a257; --onBrand:#111314; --training:#dd4027; --food:#eea78c; --foodTint:#eea78c;
+  --habits:#b5b1d8; --success:#96d1aa; --warning:#fdbf68; --danger:#f58e84; --onDanger:#111314;
+  --track:#1b2c4a; --hair:rgba(250,218,188,.15); --glass:rgba(12,28,56,.85); --glassEdge:rgba(250,218,188,.15);
+  --badgeWeek:#f3a257; --badgeWeekText:#111314; --snack:#fadabc; --snackText:#111314; --snackAction:#1c4286;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e7e1;font-family:Roboto,system-ui,sans-serif;color:#111314;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start;padding:32px 16px}
+button{font:inherit;cursor:pointer;color:inherit}
+.num{font-family:Manrope,system-ui,sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ===== Demo controls (not part of the app) ===== */
+.controls{width:300px;background:#fff;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;font-size:14px}
+.controls h1{font-family:Manrope,sans-serif;font-size:20px;margin:0}
+.controls p{margin:0;color:#547076;line-height:1.5;font-size:13px}
+.controls label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.controls .seg{display:flex;border:1px solid #d9d4ca;border-radius:10px;overflow:hidden}
+.controls .seg button{flex:1;border:0;background:#fff;padding:8px}
+.controls .seg button[aria-pressed="true"]{background:#1c4286;color:#fff}
+.controls .reset{border:1.5px solid #1c4286;color:#1c4286;background:#fff;border-radius:12px;padding:10px}
+.controls ul{margin:0;padding-left:18px;color:#34454c;font-size:13px;line-height:1.6}
+
+/* ===== Phone ===== */
+.phone{width:390px;height:844px;border-radius:36px;overflow:hidden;position:relative;background:var(--bg);color:var(--ink);box-shadow:0 0 0 10px #1d1f21, 0 20px 40px rgba(0,0,0,.25)}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.content{padding:0 16px 96px;display:flex;flex-direction:column;gap:12px}
+
+/* Glass layers */
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.phone.no-glass .glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* Top app bar */
+.appbar{position:sticky;top:0;z-index:5;padding:20px 16px 12px;display:flex;justify-content:space-between;align-items:flex-end;transition:background .25s}
+.appbar:not(.scrolled){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.appbar.scrolled{border-bottom:1px solid var(--glassEdge)}
+.appbar .day{font-size:11px;font-weight:500;letter-spacing:.1em;color:var(--muted)}
+.appbar h2{margin:2px 0 0;font-family:Manrope,sans-serif;font-size:28px;line-height:1.1}
+.badges{display:flex;gap:6px}
+.badge{font-size:11px;font-weight:500;border-radius:8px;padding:5px 9px;background:var(--badgeWeek);color:var(--badgeWeekText)}
+
+/* Stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tile{background:var(--surface);border:0;border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;gap:4px;text-align:left;min-height:48px}
+.tile .lab{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.tile .val{font-size:18px}
+.tile .unit{font-family:Roboto,sans-serif;font-weight:400;font-size:11px;color:var(--muted)}
+.bar{height:4px;border-radius:2px;background:var(--track);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:2px;transition:width .4s cubic-bezier(.33,1,.68,1)}
+.tile .togo{font-size:11px;color:var(--muted)}
+.tile.met .lab,.tile.met .val,.tile.met .unit,.tile.met .togo{color:var(--success)}
+
+/* Next Up */
+.nextup{background:var(--brand);color:var(--onBrand);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.nextup .top{display:flex;justify-content:space-between;font-size:11px;font-weight:500;letter-spacing:.1em}
+.nextup .top span{display:flex;align-items:center;gap:6px}
+.sw{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+.nextup h3{margin:0;font-family:Manrope,sans-serif;font-size:22px;line-height:1.2}
+.nextup p{margin:0;font-size:15px;line-height:1.4}
+.nextup .btns{display:flex;gap:8px;margin-top:6px}
+.btn{flex:1;height:48px;border-radius:12px;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-on-outline{background:transparent;border:1.5px solid var(--onBrand);color:var(--onBrand)}
+.btn-on-fill{background:var(--onBrand);border:0;color:var(--brand)}
+.btn-primary{background:var(--brand);color:var(--onBrand);border:0}
+.btn-secondary{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.btn-text{background:transparent;color:var(--brand);border:0;flex:none;padding:0 12px}
+.progress{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);padding:0 4px}
+.progress .track{flex:1;height:6px;border-radius:3px;background:var(--surface2);overflow:hidden}
+.progress .track i{display:block;height:100%;background:var(--brand);border-radius:3px;transition:width .4s cubic-bezier(.33,1,.68,1)}
+
+/* Stop card */
+.stop{background:var(--danger);color:var(--onDanger);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.stop .t{display:flex;align-items:center;gap:8px;font-family:Manrope,sans-serif;font-size:18px}
+.stop p{margin:0;font-size:14px;line-height:1.5}
+.stop .btns{display:flex;gap:8px}
+.stop .fill{background:var(--onDanger);color:var(--danger);border:0}
+.stop .line{background:transparent;color:var(--onDanger);border:1.5px solid var(--onDanger)}
+
+/* Section label */
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;padding:0 2px}
+.sec h4{margin:0;font-size:11px;font-weight:500;letter-spacing:.12em;color:var(--muted)}
+.sec span{font-size:12px;color:var(--muted)}
+
+/* Timeline */
+.card{background:var(--surface);border-radius:16px;overflow:hidden}
+.donehead{width:100%;border:0;background:var(--surface);display:flex;align-items:center;gap:10px;padding:0 14px;min-height:52px;text-align:left;border-radius:16px}
+.donehead .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.chev{transition:transform .25s}
+.donehead[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.donelist{display:none;border-top:1px solid var(--hair)}
+.donelist.open{display:block}
+.rowwrap{position:relative;overflow:hidden;touch-action:pan-y}
+.rowwrap+.rowwrap{border-top:1px solid var(--hair)}
+.reveal{position:absolute;inset:0;visibility:hidden;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:14px;font-weight:500}
+.reveal .r-done{color:#fff;display:flex;align-items:center;gap:6px}
+.reveal .r-more{color:var(--ink);display:flex;align-items:center;gap:6px}
+.row{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px 0 4px;background:var(--surface);transition:transform .2s cubic-bezier(.33,1,.68,1)}
+.row.dragging{transition:none}
+.row.current{background:var(--surface2)}
+.row.current .title{font-weight:500}
+.row.done>*{opacity:.62}
+.stateBtn{width:44px;height:48px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;flex:none}
+.row .time{width:42px;flex:none;font-size:14px;color:var(--muted)}
+.row .title{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.skipped .title{color:var(--muted)}
+.chip{font-size:11px;font-weight:500;border-radius:8px;padding:4px 8px;background:var(--surface2);color:var(--ink);border:0;white-space:nowrap}
+.row.current .chip{background:var(--surface)}
+.chip.on{background:var(--success);color:var(--surface)}
+.meta{font-size:13px;color:var(--muted);white-space:nowrap}
+.meta.now{color:var(--brand);font-weight:500}
+.phone[data-theme="dark"] .meta.now{color:var(--brand)}
+
+.mini{background:var(--surface);border-radius:16px;min-height:56px;display:flex;align-items:center;gap:12px;padding:0 8px 0 14px}
+.mini .k{font-size:11px;font-weight:500;letter-spacing:.1em;color:var(--muted)}
+.mini .v{font-size:15px}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:0;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex:none}
+
+/* Bottom nav: floating glass pill */
+.nav{position:absolute;left:14px;right:14px;bottom:12px;height:60px;border-radius:24px;border:1px solid var(--glassEdge);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;z-index:6}
+.nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:11px;height:100%}
+.nav button.active span.tilebg{background:var(--brand);color:var(--onBrand)}
+.nav span.tilebg{width:52px;height:44px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.nav button.active span.tilebg em{font-style:normal;font-size:10px;font-weight:500}
+.nav span.tilebg em{font-style:normal}
+
+/* Snackbar */
+.snack{position:absolute;left:16px;right:16px;bottom:84px;background:var(--snack);color:var(--snackText);border-radius:12px;padding:0 6px 0 14px;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:14px;z-index:7;transform:translateY(20px);opacity:0;pointer-events:none;transition:all .25s}
+.snack.show{transform:none;opacity:1;pointer-events:auto}
+.snack button{border:0;background:transparent;color:var(--snackAction);font-weight:500;height:44px;padding:0 10px}
+
+/* Bottom sheet (solid, never glass) */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:8;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 16px 24px;z-index:9;transform:translateY(100%);transition:transform .25s cubic-bezier(.33,1,.68,1);display:flex;flex-direction:column;gap:10px}
+.sheet.show{transform:none}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--hair);align-self:center;margin-bottom:4px}
+.sheet h5{margin:0;font-family:Manrope,sans-serif;font-size:18px}
+.sheet .sub{font-size:13px;color:var(--muted);margin-top:-6px}
+.opt{display:flex;align-items:center;gap:12px;min-height:52px;border:0;background:var(--surface2);border-radius:12px;padding:0 14px;text-align:left;font-size:15px;width:100%}
+.sheet input{height:48px;border-radius:12px;border:1px solid var(--hair);background:var(--surface);color:var(--ink);padding:0 12px;font:inherit;font-size:15px;width:100%}
+.sheet .row2{display:flex;gap:8px}
+.qa{display:flex;gap:8px}
+.qa button{flex:1;height:48px;border-radius:8px;border:1px solid var(--hair);background:var(--surface);font-weight:500;font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<aside class="controls" aria-label="Prototype controls">
+  <h1>Today · Phase 3</h1>
+  <p>Clickable reference for the Phase 3 UI. Palette S (Wada No. 179), Manrope + Roboto, soft cards. Clock fixed at Wed 9 Dec, 13:10 IST. Menu from plan.json (Wednesday); logs are sample data.</p>
+  <label>Theme
+    <span class="seg" role="group" aria-label="Theme">
+      <button id="tLight" aria-pressed="true">Light</button><button id="tDark" aria-pressed="false">Dark</button>
+    </span>
+  </label>
+  <label>Glass effects <input type="checkbox" id="glassToggle" checked></label>
+  <label>Show stop card <input type="checkbox" id="stopToggle"></label>
+  <button class="reset" id="resetBtn">Reset day</button>
+  <p><b style="color:#111314">Try:</b></p>
+  <ul>
+    <li>Swipe a row right → done, with Undo</li>
+    <li>Swipe a row left → Snooze / Skip / Swap</li>
+    <li>Tap a circle → toggle done</li>
+    <li>Tap "N done" → expand</li>
+    <li>Tap a stat tile → quick add</li>
+    <li>Scroll → the top bar turns to glass</li>
+  </ul>
+</aside>
+
+<div class="phone" id="phone" data-theme="light">
+  <div class="scroll" id="scroll">
+    <header class="appbar glass" id="appbar">
+      <div>
+        <div class="day">WEDNESDAY</div>
+        <h2>9 Dec</h2>
+      </div>
+      <div class="badges"><span class="badge">Week 1</span><span class="badge">Settle in</span></div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+
+  <nav class="nav glass" aria-label="Main">
+    <button class="active" aria-current="page"><span class="tilebg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><em>Today</em></span></button>
+    <button><span class="tilebg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M21 10v4M6 7v10M18 7v10M6 12h12"/></svg><em>Train</em></span></button>
+    <button><span class="tilebg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M7 7h4M16 3c-1.5 1.5-2 4-2 7h3v11"/></svg><em>Food</em></span></button>
+    <button><span class="tilebg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><em>Progress</em></span></button>
+    <button><span class="tilebg"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><em>More</em></span></button>
+  </nav>
+
+  <div class="snack" id="snack" role="status" aria-live="polite"><span id="snackText"></span><button id="snackUndo">Undo</button></div>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
+</div>
+
+<script>
+(function(){
+const NOW_MIN = 13*60+10; // 13:10
+const BASE_PROTEIN = 0, BASE_STEPS = 3200;
+const ITEMS0 = [
+  {id:'w', min:6*60+10, title:'Water + weigh-in', meta:'66.2 kg', cat:'habits', sub:'Weight, waking HR and sleep · one Save', primary:'Save', secondary:'Skip'},
+  {id:'s', min:6*60+30, title:'Light full body', meta:'52 min', cat:'training', sub:'Light day · 6 exercises · about 50 min', primary:'Start', secondary:'Details'},
+  {id:'b', min:7*60+55, title:'Breakfast', meta:'', cat:'food', chip:'creatine', protein:26, sub:'Bread · veg omelette · 2 egg whites · creatine 3 g', primary:'Mark eaten', secondary:'View recipe'},
+  {id:'f', min:10*60+30, title:'Dates + tea', meta:'', cat:'food', protein:2, sub:'3 dates · tea (light)', primary:'Mark eaten', secondary:'Swap'},
+  {id:'l', min:13*60+30, title:'Lunch (tiffin)', meta:'', cat:'food', protein:43, sub:'Rice · dal · tandoori chicken · sabzi · salad', primary:'Mark eaten', secondary:'View recipe'},
+  {id:'k', min:14*60, title:'10-min walk', meta:'', cat:'training', steps:1000, sub:'After lunch · about 1,000 steps', primary:'Done', secondary:'Snooze'},
+  {id:'c', min:16*60+30, title:'Whey + tea', meta:'', cat:'food', protein:26, sub:'1 scoop whey · tea (light)', primary:'Mark eaten', secondary:'Swap'},
+  {id:'d', min:20*60, title:'Dinner', meta:'', cat:'food', protein:25, sub:'2 roti · paneer · sabzi · salad', primary:'Mark eaten', secondary:'View recipe'},
+  {id:'z', min:22*60+15, title:'Wind-down', meta:'', cat:'habits', sub:'Phone away · lights low', primary:'Done', secondary:'Snooze'},
+  {id:'h', min:22*60+45, title:'Milk', meta:'', cat:'food', protein:6, sub:'Toned milk, 200 ml', primary:'Mark eaten', secondary:'Skip'}
+];
+let S;
+function fresh(){
+  return { items: ITEMS0.map(i=>({...i, state: ['w','s','b','f'].includes(i.id)?'done':'todo', snooze:0, reason:''})),
+           water:1.25, extraSteps:0, creatine:true, doneOpen:false, cigs:4, stop:document.getElementById('stopToggle').checked };
+}
+S = fresh();
+
+const $ = id=>document.getElementById(id);
+const phone=$('phone'), content=$('content');
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hhmm = m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const catColor = c=>c==='food'?'var(--foodTint)':`var(--${c})`;
+const effMin = i=>i.min+i.snooze;
+
+const ICON = {
+  tick:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--success)"/><path d="M7.5 12.2l3 3 6-6.2" fill="none" stroke="var(--surface)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  now:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--brand)" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="var(--brand)"/></svg>',
+  todo:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="var(--muted)" stroke-width="1.5"/></svg>',
+  skip:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 3"/></svg>',
+  check:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
+  chev:'<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  stop:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><path d="M12 7v6M12 17h.01"/></svg>',
+  more:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+  clock:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  skipI:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg>',
+  swap:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>'
+};
+
+function current(){ return S.items.filter(i=>i.state==='todo').sort((a,b)=>effMin(a)-effMin(b))[0]; }
+
+function render(){
+  const items=S.items;
+  const done=items.filter(i=>i.state==='done');
+  const remaining=items.filter(i=>i.state!=='done').sort((a,b)=>effMin(a)-effMin(b));
+  const cur=current();
+  const protein=BASE_PROTEIN+items.filter(i=>i.protein&&i.state==='done').reduce((s,i)=>s+i.protein,0);
+  const steps=BASE_STEPS+S.extraSteps+(items.find(i=>i.id==='k').state==='done'?1000:0);
+  const water=S.water;
+  const tile=(key,label,valHtml,frac,color,togo,metText)=>{
+    const met=frac>=1;
+    return `<button class="tile${met?' met':''}" data-tile="${key}" aria-label="${esc(label)}: ${esc(met?metText:togo)}. Tap to add.">
+      <span class="lab">${label}${met?'<span aria-hidden="true">✓</span>':''}</span>
+      <span class="val num">${valHtml}</span>
+      <span class="bar"><i style="width:${Math.min(frac,1)*100}%;background:${met?'var(--success)':color}"></i></span>
+      <span class="togo">${met?metText:togo}</span></button>`;
+  };
+  const kfmt=n=>(n/1000).toFixed(1).replace(/\.0$/,'')+'k';
+  let html=`<div class="tiles">
+    ${tile('protein','Protein',`${protein}<span class="unit"> g</span>`,protein/125,'var(--food)',`${Math.max(125-protein,0)} g to go`,'Target met')}
+    ${tile('steps','Steps',kfmt(steps),steps/7000,'var(--training)',`${kfmt(Math.max(7000-steps,0))} to go`,'Target met')}
+    ${tile('water','Water',`${(+water.toFixed(2)).toString()}<span class="unit"> L</span>`,water/3,'var(--habits)',`${(+Math.max(3-water,0).toFixed(2))} L to go`,'Target met')}
+  </div>`;
+
+  if(S.stop){
+    html+=`<section class="stop" role="alert">
+      <div class="t">${ICON.stop}<span>Stop and call your doctor</span></div>
+      <p>You logged chest pain during today's session. Stop training for today.</p>
+      <div class="btns"><button class="btn fill" data-act="call">Add doctor's number</button><button class="btn line" data-act="spoken">I've spoken to them</button></div>
+    </section>`;
+  } else if(cur){
+    const diff=effMin(cur)-NOW_MIN;
+    const when=diff<=0?'now':diff<=90?`in ${diff} min`:'next';
+    html+=`<section class="nextup" aria-label="Next up">
+      <div class="top"><span><i class="sw" style="background:${phone.dataset.theme==='dark'?'var(--onBrand)':catColor(cur.cat)}"></i>NEXT UP</span><span class="tnum">${hhmm(effMin(cur))} · ${when}</span></div>
+      <h3>${esc(cur.title)}</h3><p>${esc(cur.sub)}</p>
+      <div class="btns"><button class="btn btn-on-outline" data-act="secondary">${esc(cur.secondary)}</button><button class="btn btn-on-fill" data-act="primary">${ICON.check}${esc(cur.primary)}</button></div>
+    </section>`;
+  } else {
+    html+=`<section class="nextup"><div class="top"><span>NEXT UP</span></div><h3>All done for today</h3><p>Nice work. Wind down and sleep on time.</p></section>`;
+  }
+  html+=`<div class="progress"><span class="track"><i style="width:${done.length/items.length*100}%"></i></span><span class="tnum">${done.length} of ${items.length} done</span></div>`;
+
+  html+=`<div class="sec"><h4>TODAY</h4><span>Swipe a row →  done · ← more</span></div>`;
+  if(done.length){
+    html+=`<div class="card"><button class="donehead" id="doneHead" aria-expanded="${S.doneOpen}">${ICON.tick}<span class="txt"><b style="font-weight:500">${done.length} done</b> · ${done.sort((a,b)=>effMin(a)-effMin(b)).map(i=>esc(i.title.split(' (')[0])).join(', ')}</span>${ICON.chev}</button>
+      <div class="donelist${S.doneOpen?' open':''}">${done.map(i=>rowHtml(i,false)).join('')}</div></div>`;
+  }
+  if(remaining.length){
+    html+=`<div class="card">${remaining.map(i=>rowHtml(i,cur&&cur.id===i.id)).join('')}</div>`;
+  }
+  html+=`<div class="mini"><i class="sw" style="background:var(--habits)"></i><div style="flex:1;display:flex;flex-direction:column;gap:1px"><span class="k">HABITS</span><span class="v">Cigarettes <b class="num" id="cigN" style="font-weight:700">${S.cigs??4}</b> today · limit 9</span></div><button class="iconbtn" data-act="cig" aria-label="Log one cigarette">${ICON.plus}</button></div>
+  <div class="mini"><i class="sw" style="background:var(--foodTint)"></i><div style="flex:1;display:flex;flex-direction:column;gap:1px"><span class="k">SHOPPING</span><span class="v">Fresh top-up due · 23 items</span></div></div>`;
+  content.innerHTML=html;
+  bind();
+}
+
+function rowHtml(i,isCur){
+  const st=i.state==='done'?'done':i.state==='skipped'?'skipped':isCur?'current':'todo';
+  const icon=st==='done'?ICON.tick:st==='current'?ICON.now:st==='skipped'?ICON.skip:ICON.todo;
+  let chip='';
+  if(i.chip) chip=`<button class="chip${S.creatine?' on':''}" data-chip="${i.id}" aria-pressed="${S.creatine}">${S.creatine?'✓ ':''}${esc(i.chip)}</button>`;
+  if(st==='skipped') chip+=`<span class="chip">Skipped</span>`;
+  const meta=st==='done'?esc(i.meta):st==='current'?'<span class="meta now">now</span>':(i.snooze?'<span class="meta">+30</span>':'');
+  return `<div class="rowwrap" data-id="${i.id}">
+    <div class="reveal" aria-hidden="true"><span class="r-done">${ICON.check}Done</span><span class="r-more">${ICON.more}More</span></div>
+    <div class="row ${st}">
+      <button class="stateBtn" data-toggle="${i.id}" aria-label="${esc(i.title)} at ${hhmm(effMin(i))}, ${st==='done'?'done. Tap to undo':'tap to mark done'}">${icon}</button>
+      <span class="time tnum">${hhmm(effMin(i))}</span>
+      <i class="sw" style="background:${catColor(i.cat)}"></i>
+      <span class="title">${esc(i.title)}</span>${chip}<span class="meta">${meta}</span>
+    </div></div>`;
+}
+
+/* ===== State changes ===== */
+let undoTimer=null, undoFn=null;
+function snack(text,undo){
+  $('snackText').textContent=text; undoFn=undo;
+  $('snackUndo').style.display=undo?'block':'none';
+  $('snack').classList.add('show');
+  clearTimeout(undoTimer); undoTimer=setTimeout(()=>$('snack').classList.remove('show'),5000);
+}
+$('snackUndo').onclick=()=>{ if(undoFn){undoFn(); render();} $('snack').classList.remove('show'); };
+function setDone(id,done,withUndo){
+  const it=S.items.find(i=>i.id===id); const prev={state:it.state};
+  it.state=done?'done':'todo';
+  render();
+  if(withUndo&&done) snack(`${it.title} marked done`,()=>{it.state=prev.state;});
+}
+
+/* ===== Sheets ===== */
+function openSheet(html){ $('sheet').innerHTML='<div class="grab"></div>'+html; $('sheet').classList.add('show'); $('scrim').classList.add('show'); const f=$('sheet').querySelector('button,input'); if(f) f.focus(); }
+function closeSheet(){ $('sheet').classList.remove('show'); $('scrim').classList.remove('show'); }
+$('scrim').onclick=closeSheet;
+
+function moreSheet(id){
+  const it=S.items.find(i=>i.id===id);
+  openSheet(`<h5 id="sheetTitle">${esc(it.title)}</h5><div class="sub tnum">${hhmm(effMin(it))}</div>
+    <button class="opt" data-o="snooze">${ICON.clock}Snooze 30 min</button>
+    <button class="opt" data-o="skip">${ICON.skipI}Skip</button>
+    ${it.cat==='food'?`<button class="opt" data-o="swap">${ICON.swap}Swap meal</button>`:''}`);
+  $('sheet').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+    const o=b.dataset.o;
+    if(o==='snooze'){ it.snooze+=30; closeSheet(); render(); snack(`${it.title} moved to ${hhmm(effMin(it))}`,()=>{it.snooze-=30;}); }
+    if(o==='swap'){ closeSheet(); snack('Opens the meal swap flow (Phase 2 · 02)'); }
+    if(o==='skip'){
+      openSheet(`<h5 id="sheetTitle">Skip ${esc(it.title)}?</h5><div class="sub">Reason is optional</div>
+        <input id="reason" maxlength="80" placeholder="Running late, not hungry…" aria-label="Reason">
+        <div class="row2"><button class="btn btn-secondary" id="skipNo">Skip without reason</button><button class="btn btn-primary" id="skipYes">Save</button></div>`);
+      const go=r=>{ const prev=it.state; it.state='skipped'; it.reason=r; closeSheet(); render(); snack(`${it.title} skipped`,()=>{it.state=prev;it.reason='';}); };
+      $('skipNo').onclick=()=>go(''); $('skipYes').onclick=()=>go($('reason').value.trim());
+    }
+  });
+}
+function tileSheet(key){
+  if(key==='water') openSheet(`<h5 id="sheetTitle">Add water</h5><div class="sub tnum">${(+S.water.toFixed(2))} of 3 L today</div>
+    <div class="qa"><button data-w="0.25">+250 ml</button><button data-w="0.5">+500 ml</button><button data-w="1">+1 L</button></div>`);
+  if(key==='steps') openSheet(`<h5 id="sheetTitle">Add steps</h5><div class="sub">From your fit band</div>
+    <div class="qa"><button data-s="500">+500</button><button data-s="1000">+1,000</button><button data-s="2000">+2,000</button></div>`);
+  if(key==='protein'){
+    const rows=S.items.filter(i=>i.cat==='food').map(i=>`<div style="display:flex;justify-content:space-between;font-size:14px;padding:6px 2px;color:${i.state==='done'?'var(--ink)':'var(--muted)'}"><span>${esc(i.title)}</span><span class="tnum">${i.state==='done'?'✓ ':''}${i.protein??'—'} g</span></div>`).join('');
+    openSheet(`<h5 id="sheetTitle">Protein today</h5><div class="sub">Target 125–135 g · counts eaten meals, swaps included</div>${rows}`);
+  }
+  $('sheet').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.water=Math.round((S.water+ +b.dataset.w)*100)/100; closeSheet(); render(); snack(`Water +${b.textContent.slice(1)}`);});
+  $('sheet').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.extraSteps+= +b.dataset.s; closeSheet(); render(); snack(`Steps ${b.textContent}`);});
+}
+
+/* ===== Swipe ===== */
+function bindSwipe(wrap){
+  const row=wrap.querySelector('.row'), rev=wrap.querySelector('.reveal');
+  let x0=0,y0=0,dx=0,active=false,locked=null;
+  wrap.addEventListener('pointerdown',e=>{ if(e.target.closest('.stateBtn,.chip')) return; x0=e.clientX;y0=e.clientY;dx=0;active=true;locked=null; });
+  wrap.addEventListener('pointermove',e=>{
+    if(!active) return;
+    const mx=e.clientX-x0,my=e.clientY-y0;
+    if(locked===null&&(Math.abs(mx)>8||Math.abs(my)>8)){ locked=Math.abs(mx)>Math.abs(my)?'x':'y'; if(locked==='x'){wrap.setPointerCapture(e.pointerId); row.classList.add('dragging');} }
+    if(locked!=='x') return;
+    const isDone=row.classList.contains('done');
+    dx=isDone?Math.min(mx,0):mx;
+    row.style.transform=`translateX(${dx}px)`;
+    rev.style.visibility='visible';
+    rev.style.background=dx>0?'var(--success)':'var(--surface2)';
+    rev.querySelector('.r-done').style.visibility=dx>0?'visible':'hidden';
+    rev.querySelector('.r-more').style.visibility=dx<0?'visible':'hidden';
+  });
+  const end=()=>{
+    if(!active) return; active=false; row.classList.remove('dragging');
+    setTimeout(()=>{ if(!active) rev.style.visibility='hidden'; },220);
+    const w=wrap.offsetWidth, id=wrap.dataset.id;
+    if(locked==='x'&&dx>w*0.4){ row.style.transform=`translateX(${w}px)`; setTimeout(()=>setDone(id,true,true),180); }
+    else if(locked==='x'&&dx<-w*0.4){ row.style.transform=''; moreSheet(id); }
+    else { row.style.transform=''; if(locked===null) snack(`Opens detail for ${S.items.find(i=>i.id===id).title}`); }
+  };
+  wrap.addEventListener('pointerup',end); wrap.addEventListener('pointercancel',end);
+}
+
+function bind(){
+  content.querySelectorAll('.rowwrap').forEach(bindSwipe);
+  content.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const it=S.items.find(i=>i.id===b.dataset.toggle); setDone(it.id,it.state!=='done',it.state!=='done'); });
+  content.querySelectorAll('[data-chip]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); S.creatine=!S.creatine; render(); snack(S.creatine?'Creatine logged':'Creatine unticked'); });
+  content.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>tileSheet(b.dataset.tile));
+  const dh=$('doneHead'); if(dh) dh.onclick=()=>{S.doneOpen=!S.doneOpen; render();};
+  content.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.act, cur=current();
+    if(a==='primary'&&cur) setDone(cur.id,true,true);
+    if(a==='secondary'&&cur) snack(`${cur.secondary} — opens the ${cur.cat==='training'?'workout player':'recipe'}`);
+    if(a==='cig'){ S.cigs=(S.cigs??4)+1; render(); snack(`Cigarette logged · ${S.cigs} today`,()=>{S.cigs--;}); }
+    if(a==='call') snack("Opens Settings → Doctor's phone number");
+    if(a==='spoken'){ S.stop=false; $('stopToggle').checked=false; render(); snack('Stop card hidden for today · logged'); }
+  });
+}
+
+/* ===== Demo controls ===== */
+function setTheme(t){ phone.dataset.theme=t; $('tLight').setAttribute('aria-pressed',t==='light'); $('tDark').setAttribute('aria-pressed',t==='dark'); render(); }
+$('tLight').onclick=()=>setTheme('light'); $('tDark').onclick=()=>setTheme('dark');
+$('glassToggle').onchange=e=>phone.classList.toggle('no-glass',!e.target.checked);
+$('stopToggle').onchange=e=>{S.stop=e.target.checked; render();};
+$('resetBtn').onclick=()=>{ S=fresh(); render(); };
+$('scroll').addEventListener('scroll',e=>$('appbar').classList.toggle('scrolled',e.target.scrollTop>4));
+
+render();
+})();
+</script>
+</body>
+</html>

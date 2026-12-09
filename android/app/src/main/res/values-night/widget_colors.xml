@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copied from AppColors (docs/phase3/01_design_system.md); test/widget/widget_colors_test.dart keeps them in sync. -->
+<resources>
+    <color name="widget_surface">#FF0C1C38</color>
+    <color name="widget_ink">#FFFADABC</color>
+    <color name="widget_muted">#FF97ACC8</color>
+    <color name="widget_brand">#FFF3A257</color>
+    <color name="widget_on_brand">#FF111314</color>
+    <color name="widget_track">#FF1B2C4A</color>
+    <color name="widget_food">#FFEEA78C</color>
+    <color name="widget_habits">#FFB5B1D8</color>
+    <color name="widget_training">#FFDD4027</color>
+</resources>

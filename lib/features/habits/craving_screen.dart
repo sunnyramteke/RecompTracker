@@ -1,13 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../data/database.dart';
 import '../../ui/ui.dart';
 
-/// Full-screen 4-minute craving timer (07 Smoking, US-46). Route: /more/smoking/craving.
+/// Full-screen 4-minute craving timer (07 Craving timer). Route: /more/smoking/craving.
 class CravingScreen extends ConsumerStatefulWidget {
   const CravingScreen({super.key});
 
@@ -27,11 +28,18 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
   late final DateTime _end = _start.add(const Duration(minutes: 4));
   late final Timer _tick;
   String? _action;
+  bool _done = false;
 
   @override
   void initState() {
     super.initState();
-    _tick = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!ref.read(clockProvider).now().isBefore(_end)) {
+        _finish(resisted: true);
+      } else {
+        setState(() {});
+      }
+    });
   }
 
   @override
@@ -41,6 +49,9 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
   }
 
   Future<void> _finish({required bool resisted}) async {
+    if (_done) return;
+    _done = true;
+    _tick.cancel();
     final db = ref.read(databaseProvider);
     final now = ref.read(clockProvider).now();
     final date = dateKey(ref.read(todayProvider));
@@ -49,107 +60,142 @@ class _CravingScreenState extends ConsumerState<CravingScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          resisted
-              ? 'Craving resisted. Nice work.'
-              : 'Logged. The next craving is a fresh start.',
-        ),
+        content: Text(resisted ? 'Craving resisted · logged' : 'Logged'),
       ),
     );
     Navigator.of(context).maybePop();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final now = ref.read(clockProvider).now();
-    final left = _end.difference(now).inSeconds;
+  Future<void> _endNow() async {
+    final c = AppColors.of(context);
     final text = Theme.of(context).textTheme;
-    final accent = context.accents.habits;
-
-    if (left <= 0) {
-      _tick.cancel();
-      return Scaffold(
-        appBar: AppBar(title: const Text('Craving')),
-        body: Padding(
+    final smoked = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: c.surface,
+      builder: (ctx) => SafeArea(
+        child: Padding(
           padding: const EdgeInsets.all(AppSpace.xl),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Craving passed?',
-                style: text.headlineMedium,
-                textAlign: TextAlign.center,
+              Text('Did you have a cigarette?', style: text.titleLarge),
+              const SizedBox(height: AppSpace.l),
+              AppButton(
+                label: 'Yes',
+                large: true,
+                onPressed: () => Navigator.pop(ctx, true),
               ),
-              const SizedBox(height: AppSpace.xl),
-              FilledButton(
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-                onPressed: () => _finish(resisted: true),
-                child: const Text('Yes'),
-              ),
-              const SizedBox(height: AppSpace.m),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-                onPressed: () => _finish(resisted: false),
-                child: const Text('No, I smoked'),
+              const SizedBox(height: AppSpace.s),
+              AppButton(
+                label: 'No',
+                large: true,
+                variant: AppButtonVariant.secondary,
+                onPressed: () => Navigator.pop(ctx, false),
               ),
             ],
           ),
         ),
-      );
-    }
+      ),
+    );
+    if (smoked != null) await _finish(resisted: !smoked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = ref.read(clockProvider).now();
+    final left = _end.difference(now).inSeconds.clamp(0, 240);
+    final text = Theme.of(context).textTheme;
+    final c = AppColors.of(context);
 
     // 10 s breath: 4 s in, 6 s out, from the same wall clock.
     final inhale = now.difference(_start).inSeconds % 10 < 4;
+    final circle = Container(
+      width: 180,
+      height: 180,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: c.surface2),
+      child: Text(
+        inhale ? 'Breathe in' : 'Breathe out',
+        style: text.titleLarge?.copyWith(color: c.ink),
+      ),
+    );
+    final still = MediaQuery.disableAnimationsOf(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Craving')),
-      body: Padding(
-        padding: const EdgeInsets.all(AppSpace.xl),
-        child: Column(
-          children: [
-            Text(
-              '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}',
-              style: text.displayMedium,
-            ),
-            const Text('Cravings pass in a few minutes. Ride this one out.'),
-            Expanded(
-              child: Center(
-                child: AnimatedScale(
-                  scale: inhale ? 1 : 0.6,
-                  duration: AppMotion.of(
-                    context,
-                    Duration(seconds: inhale ? 4 : 6),
-                  ),
-                  curve: Curves.easeInOut,
-                  child: Container(
-                    width: 200,
-                    height: 200,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: accent.withValues(alpha: 0.25),
-                    ),
-                    child: Text(
-                      inhale ? 'Breathe in' : 'Breathe out',
-                      style: text.titleLarge,
+      backgroundColor: c.bg,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.xl),
+          child: Column(
+            children: [
+              Text(
+                'CRAVINGS PASS IN A FEW MINUTES',
+                style: text.labelSmall?.copyWith(color: c.muted),
+                textAlign: TextAlign.center,
+              ),
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        still
+                            ? circle
+                            : AnimatedScale(
+                                scale: inhale ? 1.25 : 1,
+                                duration: Duration(seconds: inhale ? 4 : 6),
+                                curve: Curves.easeInOut,
+                                child: circle,
+                              ),
+                        const SizedBox(height: AppSpace.xl),
+                        Text(
+                          '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}',
+                          style: tabular(text.displayMedium),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-            ),
-            Wrap(
-              spacing: AppSpace.s,
-              children: [
-                for (final MapEntry(key: id, value: label) in _actions.entries)
-                  ChoiceChip(
-                    label: Text(label),
-                    selected: _action == id,
-                    onSelected: (on) =>
-                        setState(() => _action = on ? id : null),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: AppSpace.s,
+                children: [
+                  for (final MapEntry(key: id, value: label)
+                      in _actions.entries)
+                    SelectChip(
+                      label: label,
+                      selected: _action == id,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _action = _action == id ? null : id);
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpace.l),
+              Row(
+                children: [
+                  Expanded(
+                    child: AppButton(
+                      label: 'End now',
+                      large: true,
+                      variant: AppButtonVariant.secondary,
+                      onPressed: _endNow,
+                    ),
                   ),
-              ],
-            ),
-          ],
+                  const SizedBox(width: AppSpace.s),
+                  Expanded(
+                    child: AppButton(
+                      label: 'It passed',
+                      large: true,
+                      onPressed: () => _finish(resisted: true),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

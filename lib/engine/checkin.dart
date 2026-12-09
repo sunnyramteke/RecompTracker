@@ -80,10 +80,12 @@ Adjustment adjust({
       choice: true,
     );
   }
-  if (dW >= -1.0 && dW <= -0.6)
+  if (dW >= -1.0 && dW <= -0.6) {
     return const Adjustment('4', 'No change (on track)');
-  if (dW > -0.4 && dWaist == null)
+  }
+  if (dW > -0.4 && dWaist == null) {
     return const Adjustment('5', 'No change (no earlier waist to compare)');
+  }
   return const Adjustment('5', 'No change');
 }
 
@@ -122,8 +124,9 @@ String? topSet(Iterable<SetPoint> sets, String exerciseId) {
   for (final s in sets.where((s) => s.exerciseId == exerciseId)) {
     if (best == null ||
         s.weightKg > best.weightKg ||
-        (s.weightKg == best.weightKg && s.reps > best.reps))
+        (s.weightKg == best.weightKg && s.reps > best.reps)) {
       best = s;
+    }
   }
   if (best == null) return null;
   String f(num n) => n == n.roundToDouble() ? '${n.round()}' : '$n';
@@ -143,8 +146,9 @@ List<String> adviceFlags(
     final s = e1rmSeries(sets, id).map((e) => e.value).toList();
     if (s.length >= 3 &&
         s[s.length - 1] < s[s.length - 2] &&
-        s[s.length - 2] < s[s.length - 3])
+        s[s.length - 2] < s[s.length - 3]) {
       dropping++;
+    }
   }
   return [
     if (dropping >= 2) '+150 kcal on training days; check sleep (2+ main lifts dropped two sessions in a row)',
@@ -246,8 +250,9 @@ class MilestoneRow {
 
 MilestoneStatus _status(num? value, num target, {required bool lowerIsBetter}) {
   if (value == null) return MilestoneStatus.unknown;
-  if (lowerIsBetter ? value <= target : value >= target)
+  if (lowerIsBetter ? value <= target : value >= target) {
     return MilestoneStatus.met;
+  }
   return (value - target).abs() <= target * 0.1
       ? MilestoneStatus.close
       : MilestoneStatus.behind;

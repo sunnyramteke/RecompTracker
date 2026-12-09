@@ -263,6 +263,7 @@ void main() {
       final old = AppDatabase(
         NativeDatabase.memory(
           setup: (raw) {
+raw.execute('CREATE TABLE workout_session (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, workout_id TEXT NOT NULL, phase INTEGER NOT NULL, week INTEGER NOT NULL, is_deload INTEGER NOT NULL DEFAULT 0, is_light_day INTEGER NOT NULL DEFAULT 0, started_at INTEGER NOT NULL, finished_at INTEGER, notes TEXT, energy INTEGER)'); // v5 shape for the v6 step
             raw.execute(
               'CREATE TABLE daily_log (date TEXT NOT NULL PRIMARY KEY, weight_kg REAL, '
               'waking_hr INTEGER, sleep_h REAL, steps INTEGER, water_l REAL, '
@@ -302,6 +303,7 @@ void main() {
     final old = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
+raw.execute('CREATE TABLE workout_session (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, workout_id TEXT NOT NULL, phase INTEGER NOT NULL, week INTEGER NOT NULL, is_deload INTEGER NOT NULL DEFAULT 0, is_light_day INTEGER NOT NULL DEFAULT 0, started_at INTEGER NOT NULL, finished_at INTEGER, notes TEXT, energy INTEGER)'); // v5 shape for the v6 step
           raw.execute(
             'CREATE TABLE settings (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL)',
           );
@@ -352,6 +354,7 @@ void main() {
     final old = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
+raw.execute('CREATE TABLE workout_session (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, workout_id TEXT NOT NULL, phase INTEGER NOT NULL, week INTEGER NOT NULL, is_deload INTEGER NOT NULL DEFAULT 0, is_light_day INTEGER NOT NULL DEFAULT 0, started_at INTEGER NOT NULL, finished_at INTEGER, notes TEXT, energy INTEGER)'); // v5 shape for the v6 step
           raw.execute(
             'CREATE TABLE settings (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL)',
           );

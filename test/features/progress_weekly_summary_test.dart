@@ -37,7 +37,7 @@ Future<void> pumpCard(
         stepOffsetProvider.overrideWithValue(0),
       ],
       child: MaterialApp(
-        theme: ThemeData(extensions: const [AppAccents.light]),
+        theme: buildTheme(Brightness.light),
         home: const Scaffold(body: WeeklySummaryTodayCard()),
       ),
     ),

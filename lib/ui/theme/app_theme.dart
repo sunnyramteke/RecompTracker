@@ -1,14 +1,23 @@
 import 'package:flutter/material.dart';
 
-/// SPEC 08 Spacing: scale 4, 8, 12, 16, 24, 32.
+import 'app_colors.dart';
+import 'app_text.dart';
+import 'font_licences.dart';
+import 'overlay_theme.dart';
+
+export 'app_text.dart' show tabular; // kept for unmigrated callers
+
+/// 01 Shape and spacing: scale 4, 6, 8, 10, 12, 16, 24, 32.
 abstract final class AppSpace {
   static const double xs = 4, s = 8, m = 12, l = 16, xl = 24, xxl = 32;
+  static const double s6 = 6, s10 = 10;
   static const double screen = 16, cardGap = 12;
 }
 
-/// SPEC 08 Shape: cards 16, buttons 12, chips 8, bottom sheets 24 (top).
+/// 01 Shape: hero 20, card 16, button 12, chip 8, sheet 24 (top), pill 24.
 abstract final class AppRadius {
   static const double card = 16, button = 12, chip = 8, sheet = 24;
+  static const double hero = 20, pill = 24;
 }
 
 /// SPEC 08 Motion.
@@ -23,116 +32,21 @@ abstract final class AppMotion {
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : d;
 }
 
-/// Colours that Material's [ColorScheme] has no slot for (SPEC 08 Theme).
-@immutable
-class AppAccents extends ThemeExtension<AppAccents> {
-  const AppAccents({
-    required this.training,
-    required this.food,
-    required this.habits,
-    required this.success,
-    required this.warning,
-    required this.danger,
-  });
-
-  final Color training, food, habits, success, warning, danger;
-
-  static const light = AppAccents(
-    training: Color(0xFF3D5AFE),
-    food: Color(0xFFF57C00),
-    habits: Color(0xFF7B1FA2),
-    success: Color(0xFF2E7D32),
-    warning: Color(0xFFED6C02),
-    danger: Color(0xFFC62828),
-  );
-
-  static const dark = AppAccents(
-    training: Color(0xFF8C9EFF),
-    food: Color(0xFFFFB74D),
-    habits: Color(0xFFCE93D8),
-    success: Color(0xFF81C784),
-    warning: Color(0xFFFFB74D),
-    danger: Color(0xFFEF9A9A),
-  );
-
-  @override
-  AppAccents copyWith({
-    Color? training,
-    Color? food,
-    Color? habits,
-    Color? success,
-    Color? warning,
-    Color? danger,
-  }) => AppAccents(
-    training: training ?? this.training,
-    food: food ?? this.food,
-    habits: habits ?? this.habits,
-    success: success ?? this.success,
-    warning: warning ?? this.warning,
-    danger: danger ?? this.danger,
-  );
-
-  @override
-  AppAccents lerp(AppAccents? other, double t) => other == null
-      ? this
-      : AppAccents(
-          training: Color.lerp(training, other.training, t)!,
-          food: Color.lerp(food, other.food, t)!,
-          habits: Color.lerp(habits, other.habits, t)!,
-          success: Color.lerp(success, other.success, t)!,
-          warning: Color.lerp(warning, other.warning, t)!,
-          danger: Color.lerp(danger, other.danger, t)!,
-        );
-}
-
-extension AppThemeX on BuildContext {
-  AppAccents get accents => Theme.of(this).extension<AppAccents>()!;
-}
-
-const seedColor = Color(0xFF2E7D6B);
-
-const _tabular = [FontFeature.tabularFigures()];
-
-/// Tabular figures for any text whose digits change (SPEC 08 Typography).
-TextStyle? tabular(TextStyle? s) => s?.copyWith(fontFeatures: _tabular);
-
-TextTheme _textTheme(TextTheme base) => base.copyWith(
-  displayMedium: base.displayMedium?.copyWith(
-    fontSize: 45,
-    fontWeight: FontWeight.w600,
-    fontFeatures: _tabular,
-  ),
-  headlineSmall: base.headlineSmall?.copyWith(
-    fontSize: 24,
-    fontWeight: FontWeight.w600,
-  ),
-  titleMedium: base.titleMedium?.copyWith(
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
-  ),
-  bodyLarge: base.bodyLarge?.copyWith(
-    fontSize: 16,
-    fontWeight: FontWeight.w400,
-    height: 1.5,
-  ),
-  labelLarge: base.labelLarge?.copyWith(
-    fontSize: 14,
-    fontWeight: FontWeight.w500,
-  ),
-  labelSmall: base.labelSmall?.copyWith(
-    fontSize: 11,
-    fontWeight: FontWeight.w500,
-  ),
-);
-
 ThemeData buildTheme(Brightness b) {
-  final scheme = ColorScheme.fromSeed(seedColor: seedColor, brightness: b);
-  final base = ThemeData(colorScheme: scheme, useMaterial3: true);
+  registerFontLicences();
+  final c = b == Brightness.dark ? AppColors.dark : AppColors.light;
+  final scheme = c.toScheme(b);
+  final ov = buildOverlayThemes(b, c);
+  final base = ThemeData(
+    colorScheme: scheme,
+    useMaterial3: true,
+    scaffoldBackgroundColor: c.bg,
+  );
   return base.copyWith(
-    textTheme: _textTheme(base.textTheme),
-    extensions: [b == Brightness.dark ? AppAccents.dark : AppAccents.light],
+    textTheme: buildTextTheme(b, c),
+    extensions: [c],
     cardTheme: CardThemeData(
-      color: scheme.surfaceContainer,
+      color: c.surface,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
@@ -152,12 +66,8 @@ ThemeData buildTheme(Brightness b) {
         ),
       ),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppRadius.sheet),
-        ),
-      ),
-    ),
+    bottomSheetTheme: ov.sheet,
+    snackBarTheme: ov.snackBar,
+    dialogTheme: ov.dialog,
   );
 }

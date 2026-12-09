@@ -10,16 +10,18 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:letterSpacing="0.1"
         android:text="NEXT UP"
-        android:textColor="#B3FFFFFF"
+        android:textColor="@color/widget_muted"
         android:textSize="11sp" />
 
     <TextView
         android:id="@+id/time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="#FFFFFFFF"
-        android:textSize="14sp" />
+        android:fontFamily="@font/manrope_bold"
+        android:textColor="@color/widget_brand"
+        android:textSize="18sp" />
 
     <TextView
         android:id="@+id/title"
@@ -28,7 +30,7 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="3"
-        android:textColor="#FFFFFFFF"
+        android:textColor="@color/widget_ink"
         android:textSize="16sp"
         android:textStyle="bold" />
 
@@ -36,6 +38,8 @@
         android:id="@+id/action"
         android:layout_width="match_parent"
         android:layout_height="48dp"
+        android:background="@drawable/widget_button"
         android:text="Log cigarette"
+        android:textColor="@color/widget_on_brand"
         android:textSize="13sp" />
 </LinearLayout>
