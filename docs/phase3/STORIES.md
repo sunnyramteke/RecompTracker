@@ -434,12 +434,12 @@ Tasks
 Phone test: craving timer runs 4:00 with the breathing circle and keeps running with the screen off, "It passed" logs a resisted craving, "End now" asks the question; Smoking details shows the trigger insight, WHAT'S IMPROVING and quitline Call; Habits history lists smoking / sleep / steps / water and opens their charts; About shows the palette credit and licences; Settings shows Glass effects and Doctor's number.
 
 Tasks
-- [ ] Craving timer (full-screen, pill hidden): 4 s in / 6 s out circle, m:ss from 4:00, quick-option chips, "End now" question sheet, `disableAnimations` label-only mode, keeps running screen-off [07 Craving timer].
-- [ ] Smoking details (pushed): trigger insight, WHAT'S IMPROVING from `quit_milestones.json` with source, Quitline card with `tel:` [07 Smoking details].
-- [ ] Habits history: `ListCard` of smoking / sleep / steps / water, each `push`es `/progress/chart/<metric>` (US-74).
-- [ ] About screen (stub from US-63): plan version, content credits, palette credit "Colours from Sanzo Wada, A Dictionary of Color Combinations, 1933", licences including Manrope OFL; Settings second lines per 07.
-- [ ] Daily log and check-in restyled to 01 tokens, pushed with the pill visible.
-- [ ] Tests: craving flow with fake async (4:00, 4 s / 6 s, 0 → resisted, End now question), Settings contains Glass effects and Doctor's phone number, About shows credit and licence; goldens craving + smoking details; 130%.
+- [x] Craving timer (full-screen, pill hidden): 4 s in / 6 s out circle, m:ss from 4:00, quick-option chips, "End now" question sheet, `disableAnimations` label-only mode, keeps running screen-off [07 Craving timer].
+- [x] Smoking details (pushed): trigger insight, WHAT'S IMPROVING from `quit_milestones.json` with source, Quitline card with `tel:` [07 Smoking details].
+- [x] Habits history: `ListCard` of smoking / sleep / steps / water, each `push`es `/progress/chart/<metric>` (US-74).
+- [x] About screen (stub from US-63): plan version, content credits, palette credit "Colours from Sanzo Wada, A Dictionary of Color Combinations, 1933", licences including Manrope OFL; Settings second lines per 07.
+- [x] Daily log and check-in restyled to 01 tokens, pushed with the pill visible.
+- [x] Tests: craving flow with fake async (4:00, 4 s / 6 s, 0 → resisted, End now question), Settings contains Glass effects and Doctor's phone number, About shows credit and licence; goldens craving + smoking details; 130%.
 
 ---
 

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../app/db_providers.dart';
 import '../../app/providers.dart';
+import '../../ui/ui.dart';
 import '../../core/clock.dart' show parseDate;
 import '../../data/database.dart';
 
@@ -114,10 +115,11 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
       appBar: AppBar(
         title: const Text('Daily log'),
         actions: [
-          TextButton.icon(
+          AppButton(
             onPressed: _save,
-            icon: const Icon(Icons.save),
-            label: const Text('Save'),
+            icon: Icons.save,
+            label: 'Save',
+            variant: AppButtonVariant.text,
           ),
         ],
       ),
