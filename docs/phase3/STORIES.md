@@ -391,9 +391,9 @@ Tasks
 Phone test: Shopping segment: 1 wk / 2 wk / Month, tick items (moves to the bottom of its section, survives restart), Share, "Have at home" opens a pushed screen with the pill, low-use warning on paneer and bread.
 
 Tasks
-- [ ] `ShoppingView`: equal-width period chips, info row + Share, "Have at home", BUY NOW sections as separate cards using `CheckRow`, ticked-to-bottom ordering, low-use warning icon + text, top-up sections for 2-week / month, PANTRY CHECK card [05 Shopping view].
-- [ ] Have-at-home screen restyled (pushed, bar visible); Phase 2 03 logic and golden values untouched.
-- [ ] Tests: existing shopping golden tests stay green; ordering widget test; paneer and bread warning with icon + text; restart persistence; goldens; 130%.
+- [x] `ShoppingView`: equal-width period chips, info row + Share, "Have at home", BUY NOW sections as separate cards using `CheckRow`, ticked-to-bottom ordering, low-use warning icon + text, top-up sections for 2-week / month, PANTRY CHECK card [05 Shopping view].
+- [x] Have-at-home screen restyled (pushed, bar visible); Phase 2 03 logic and golden values untouched.
+- [x] Tests: existing shopping golden tests stay green; ordering widget test; paneer and bread warning with icon + text; restart persistence; goldens; 130%.
 
 ## US-73 Progress home [06 Order, Weekly summary, Milestone, Metric tiles, PBs and streaks]
 **Owns:** `lib/features/progress/progress_screen.dart`, `lib/features/progress/progress_providers.dart`, `lib/features/progress/weekly_summary_card.dart`, `lib/features/progress/milestone_card.dart` (new), `lib/features/progress/metric_grid.dart` (new), `test/features/progress/progress_home_test.dart`, goldens.

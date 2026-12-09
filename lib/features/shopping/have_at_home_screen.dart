@@ -20,6 +20,13 @@ class HaveAtHomeScreen extends ConsumerStatefulWidget {
 
 class _HaveAtHomeScreenState extends ConsumerState<HaveAtHomeScreen> {
   String _q = '';
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +54,7 @@ class _HaveAtHomeScreenState extends ConsumerState<HaveAtHomeScreen> {
             .toList()
           ..sort((a, b) => a.name.compareTo(b.name));
     final db = ref.read(databaseProvider);
+    final t = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Have at home')),
@@ -54,50 +62,77 @@ class _HaveAtHomeScreenState extends ConsumerState<HaveAtHomeScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.all(AppSpace.m),
-            child: TextField(
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                hintText: 'Search ingredients',
-              ),
+            child: SearchField(
+              controller: _search,
+              hint: 'Search ingredients',
               onChanged: (v) => setState(() => _q = v),
             ),
           ),
           Expanded(
             child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                AppSpace.m,
+                0,
+                AppSpace.m,
+                AppSpace.xl + pillClearance(context),
+              ),
               children: [
-                for (final i in shown)
-                  ListTile(
-                    key: ValueKey(i.id),
-                    title: Text(i.name),
-                    subtitle: TextFormField(
-                      initialValue: marks[i.id]?.qty?.toString() ?? '',
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: InputDecoration(
-                        isDense: true,
-                        labelText: 'Amount at home (${i.unit}), optional',
-                      ),
-                      onChanged: (v) => db.putHave(
-                        i.id,
-                        haveEnough: marks[i.id]?.haveEnough ?? false,
-                        qty: double.tryParse(v),
-                        until: period.end,
-                      ),
-                    ),
-                    trailing: Semantics(
-                      label: 'Have enough',
-                      child: Switch(
-                        value: marks[i.id]?.haveEnough ?? false,
-                        onChanged: (on) => db.putHave(
-                          i.id,
-                          haveEnough: on,
-                          qty: marks[i.id]?.qty,
-                          until: period.end,
+                ListCard(
+                  children: [
+                    for (final i in shown)
+                      Padding(
+                        key: ValueKey(i.id),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.l,
+                          vertical: AppSpace.s,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(i.name, style: t.bodyLarge),
+                                  TextFormField(
+                                    initialValue:
+                                        marks[i.id]?.qty?.toString() ?? '',
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                          decimal: true,
+                                        ),
+                                    decoration: InputDecoration(
+                                      isDense: true,
+                                      labelText:
+                                          'Amount at home (${i.unit}), optional',
+                                    ),
+                                    onChanged: (v) => db.putHave(
+                                      i.id,
+                                      haveEnough:
+                                          marks[i.id]?.haveEnough ?? false,
+                                      qty: double.tryParse(v),
+                                      until: period.end,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Semantics(
+                              label: 'Have enough',
+                              child: Switch(
+                                value: marks[i.id]?.haveEnough ?? false,
+                                onChanged: (on) => db.putHave(
+                                  i.id,
+                                  haveEnough: on,
+                                  qty: marks[i.id]?.qty,
+                                  until: period.end,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                  ),
+                  ],
+                ),
               ],
             ),
           ),

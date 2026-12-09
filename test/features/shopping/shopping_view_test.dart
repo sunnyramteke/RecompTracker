@@ -11,6 +11,7 @@ import 'package:recomp_tracker/data/shopping_queries.dart';
 import 'package:recomp_tracker/engine/shopping.dart';
 import 'package:recomp_tracker/features/shopping/shopping_providers.dart';
 import 'package:recomp_tracker/features/shopping/shopping_screen.dart';
+import 'package:recomp_tracker/features/shopping/shopping_view.dart';
 import 'package:recomp_tracker/features/shopping/shopping_topup_card.dart';
 import 'package:recomp_tracker/ui/theme/app_theme.dart';
 
@@ -131,7 +132,7 @@ Future<void> pump(
               .copyWith(textScaler: const TextScaler.linear(1.3)),
           child: child!,
         ),
-        home: const ShoppingScreen(),
+        home: const Scaffold(body: ShoppingView()),
       ),
     ),
   );
@@ -160,14 +161,14 @@ void main() {
     tester,
   ) async {
     await pump(tester, db);
-    expect(find.text('Sun 13 Dec – Sat 19 Dec · 5 items'), findsOneWidget);
+    expect(find.text('Sun 13 – Sat 19 Dec · 5 items'), findsOneWidget);
     expect(find.text('BUY NOW'), findsOneWidget);
     expect(find.text('Produce'), findsOneWidget);
     expect(find.text('Dairy & fresh'), findsOneWidget);
     expect(find.text(lowUseWarning), findsOneWidget);
     await tester.scrollUntilVisible(find.text('PANTRY CHECK'), 200);
-    expect(find.text('FRESH TOP-UPS'), findsOneWidget);
-    expect(find.text('Every week'), findsOneWidget);
+    expect(find.text('FRESH TOP-UP · EVERY WEEK'), findsOneWidget);
+    expect(find.text('Chicken breast, boneless'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmount(tester);
   });
@@ -189,6 +190,30 @@ void main() {
     await tester.longPress(find.text('Onion (kanda)'));
     await tester.pumpAndSettle();
     expect(find.text('Chicken curry (Mon, Thu)'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('paneer warning: icon + text; bread-free rows have none', (
+    tester,
+  ) async {
+    await pump(tester, db);
+    expect(find.text(lowUseWarning), findsOneWidget);
+    expect(find.byIcon(Icons.warning_amber), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('tick survives restart; 1 wk chip stays selected', (
+    tester,
+  ) async {
+    await pump(tester, db);
+    await tester.tap(find.text('Onion (kanda)'));
+    await tester.runAsync(
+      () => Future.delayed(const Duration(milliseconds: 50)),
+    );
+    await unmount(tester);
+    await pump(tester, db);
+    expect(produceOrder(tester), ['Tomato', 'Onion (kanda)']);
+    expect(find.text('1 ticked'), findsOneWidget);
     await unmount(tester);
   });
 
