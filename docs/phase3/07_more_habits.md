@@ -130,11 +130,11 @@ Two `surface` list cards, rows 56 dp with a title, optional second line (`muted`
 
 ## Acceptance criteria
 
-- [ ] Week 1 shows "LIMIT 9" and 9 dots; week 10 (from 8 Feb 2027) switches to smoke-free mode (unit + widget tests with a fixed clock).
-- [ ] Logging adds a row, opens the trigger sheet, and Undo within 5 s removes the row (widget test).
-- [ ] Over the limit, no extra dots and no red; the neutral line shows (widget test).
-- [ ] Money saved for Mon 9, Tue 8 at ₹18 = ₹54, today excluded until midnight, never negative per day (unit test).
-- [ ] Days to quit on 9 Dec 2026 = 68 (unit test).
-- [ ] The craving timer runs 4:00 with 4 s in / 6 s out, logs a resisted craving on "It passed" or at 0, and "End now" asks the question (widget test with fake async).
-- [ ] Settings contains "Glass effects" and "Doctor's phone number"; About shows the palette credit and the Manrope licence.
-- [ ] Light and dark goldens for More, craving and smoking details; no overflow at 130% text scale.
+- [x] Week 1 shows "LIMIT 9" and 9 dots; week 10 (from 8 Feb 2027) switches to smoke-free mode (unit + widget tests with a fixed clock).
+- [x] Logging adds a row, opens the trigger sheet, and Undo within 5 s removes the row (widget test).
+- [x] Over the limit, no extra dots and no red; the neutral line shows (widget test).
+- [x] Money saved for Mon 9, Tue 8 at ₹18 = ₹54, today excluded until midnight, never negative per day (unit test).
+- [x] Days to quit on 9 Dec 2026 = 68 (unit test).
+- [x] The craving timer runs 4:00 with 4 s in / 6 s out, logs a resisted craving on "It passed" or at 0, and "End now" asks the question (widget test with fake async).
+- [x] Settings contains "Glass effects" and "Doctor's phone number"; About shows the palette credit and the Manrope licence.
+- [x] Light and dark goldens for More, craving and smoking details; no overflow at 130% text scale.

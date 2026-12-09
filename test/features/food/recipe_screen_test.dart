@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:recomp_tracker/app/providers.dart';
 import 'package:recomp_tracker/content/content.dart';
 import 'package:recomp_tracker/content/content_repository.dart';
+import 'package:recomp_tracker/engine/kitchen_units.dart';
 import 'package:recomp_tracker/features/food/recipe_screen.dart';
 import 'package:recomp_tracker/plan/plan_loader.dart';
 import 'package:recomp_tracker/plan/plan_parser.dart';
@@ -98,13 +99,32 @@ void main() {
     tester,
   ) async {
     await pump(tester, 'tandoori_chicken');
-    String qty() =>
-        tester.widget<CheckRow>(find.byType(CheckRow).first).quantity!;
-    final one = qty();
+    final r = content.recipes;
+    final base = r.foods[r.recipes['tandoori_chicken']!.foodId]!.ingredients;
     await tester.tap(find.bySemanticsLabel('Increase servings'));
     await tester.pump();
-    expect(qty(), isNot(one));
     expect(find.text('2 servings'), findsOneWidget);
+    final rows = tester.widgetList<CheckRow>(find.byType(CheckRow)).toList();
+    expect(rows, hasLength(base.length));
+    for (final (n, i) in base.indexed) {
+      // Every quantity doubles, then goes back through kitchen units.
+      final q = kitchenQty(i.id, r.ingredients[i.id]?.unit ?? 'g', i.qty * 2);
+      final row = rows[n];
+      expect(row.quantity ?? row.label, contains(q), reason: i.id);
+    }
+  });
+
+  testWidgets('step ticks reset when the recipe is reopened', (tester) async {
+    await pump(tester, 'chicken_curry');
+    final step = content.recipes.recipes['chicken_curry']!.steps.first;
+    TextDecoration? deco() =>
+        tester.widget<Text>(find.text(step)).style?.decoration;
+    await tester.tap(find.text(step));
+    await tester.pump();
+    expect(deco(), TextDecoration.lineThrough);
+    await tester.pumpWidget(const SizedBox()); // close
+    await pump(tester, 'chicken_curry');
+    expect(deco(), isNot(TextDecoration.lineThrough));
   });
 
   testWidgets('video button is disabled offline', (tester) async {

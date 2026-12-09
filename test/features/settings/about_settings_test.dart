@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show LicenseRegistry;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:recomp_tracker/data/database.dart';
 import 'package:recomp_tracker/features/settings/about_screen.dart';
 import 'package:recomp_tracker/features/settings/settings_screen.dart';
 import 'package:recomp_tracker/plan/plan_parser.dart';
+import 'package:recomp_tracker/ui/theme/font_licences.dart';
 import 'package:recomp_tracker/ui/ui.dart';
 
 Future<void> _pump(WidgetTester tester, Widget home, double scale) async {
@@ -22,7 +24,9 @@ Future<void> _pump(WidgetTester tester, Widget home, double scale) async {
     ProviderScope(
       overrides: [
         planProvider.overrideWith((ref) async => plan),
-        databaseProvider.overrideWithValue(AppDatabase(NativeDatabase.memory())),
+        databaseProvider.overrideWithValue(
+          AppDatabase(NativeDatabase.memory()),
+        ),
       ],
       child: MaterialApp(
         theme: buildTheme(Brightness.light),
@@ -47,6 +51,18 @@ void main() {
     expect(find.textContaining('Manrope'), findsOneWidget);
     expect(find.text('Licences'), findsOneWidget);
     expect(find.textContaining('Plan version'), findsOneWidget);
+  });
+
+  test('licences screen carries the Manrope OFL', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    registerFontLicences();
+    final manrope = await LicenseRegistry.licenses.firstWhere(
+      (l) => l.packages.contains('Manrope'),
+    );
+    expect(
+      manrope.paragraphs.map((p) => p.text).join('\n'),
+      contains('SIL OPEN FONT LICENSE'),
+    );
   });
 
   testWidgets('Settings has Glass effects and Doctor\'s phone number', (

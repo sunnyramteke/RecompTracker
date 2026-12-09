@@ -143,11 +143,11 @@ Not redesigned in Phase 3: keep the Phase 1 screens and apply 01 tokens (cards r
 
 ## Acceptance criteria
 
-- [ ] For week 1 (Phase 0) the strip shows Mon P0_LIGHT, Tue walk + mobility, Wed P0_LIGHT, Thu walk + mobility, Fri P0_LIGHT, Sat sport, Sun rest (unit test on the day-summary builder with a fixed clock).
-- [ ] Day status rules: done / partial / upcoming / missed / rest computed correctly from fixture logs, including a past undone day → missed (unit tests).
-- [ ] "N of M sessions" excludes rest days (unit test).
-- [ ] The session card shows the correct buttons for each state in the table (widget tests: today-not-done, done, future, missed, rest).
-- [ ] Deload and light-day badges appear on the card in deload week 8 and on a light day (widget test).
-- [ ] Library search "pull" returns lat pulldown, pull-up, pull-up negative, pull-through and face pull even with "This week" selected (widget test).
-- [ ] The nav bar stays visible on the library and guide screens; switching to another tab and back shows the Train root, not the library (widget test).
-- [ ] Light and dark goldens for Train home and the library; no overflow at 130% text scale.
+- [x] For week 1 (Phase 0) the strip shows Mon P0_LIGHT, Tue walk + mobility, Wed P0_LIGHT, Thu walk + mobility, Fri P0_LIGHT, Sat sport, Sun rest (unit test on the day-summary builder with a fixed clock).
+- [x] Day status rules: done / partial / upcoming / missed / rest computed correctly from fixture logs, including a past undone day → missed (unit tests).
+- [x] "N of M sessions" excludes rest days (unit test).
+- [x] The session card shows the correct buttons for each state in the table (widget tests: today-not-done, done, future, missed, rest).
+- [x] Deload and light-day badges appear on the card in deload week 8 and on a light day (widget test).
+- [x] Library search "pull" returns lat pulldown, pull-up, pull-up negative, pull-through and face pull even with "This week" selected (widget test).
+- [x] The nav bar stays visible on the library and guide screens; switching to another tab and back shows the Train root, not the library (widget test).
+- [x] Light and dark goldens for Train home and the library; no overflow at 130% text scale.
