@@ -75,23 +75,22 @@ class PillNavBar extends StatelessWidget {
     );
   }
 
-  Widget _tab((IconData, String) it, Color color, double size) =>
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(it.$1, size: 20, color: color),
-          Text(
-            it.$2,
-            maxLines: 1,
-            overflow: TextOverflow.visible,
-            style: TextStyle(
-              fontSize: size,
-              color: color,
-              height: 1.1,
-              fontWeight: size == 10 ? FontWeight.w500 : FontWeight.w400,
-            ),
-          ),
-        ],
-      );
+  Widget _tab((IconData, String) it, Color color, double size) => Column(
+    mainAxisSize: MainAxisSize.min,
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      Icon(it.$1, size: 20, color: color),
+      Text(
+        it.$2,
+        maxLines: 1,
+        overflow: TextOverflow.visible,
+        style: TextStyle(
+          fontSize: size,
+          color: color,
+          height: 1.1,
+          fontWeight: size == 10 ? FontWeight.w500 : FontWeight.w400,
+        ),
+      ),
+    ],
+  );
 }

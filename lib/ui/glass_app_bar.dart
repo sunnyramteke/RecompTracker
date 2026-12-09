@@ -26,9 +26,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
         surfaceTintColor: const Color.fromARGB(0, 0, 0, 0),
         scrolledUnderElevation: 0,
       );
-      return scrolled
-          ? GlassLayer(edge: GlassEdge.bottom, child: bar)
-          : bar;
+      return scrolled ? GlassLayer(edge: GlassEdge.bottom, child: bar) : bar;
     },
   );
 }

@@ -292,14 +292,14 @@ Tasks
 Phone test: none alone (wired in Wave 5). Verified by goldens and a widget gallery test.
 
 Tasks
-- [ ] `SegmentedControl<T>` (2–4 options, 48 dp, radius 12, track `surface2`, selected `brand` + `onBrand`, tick-free but the selected option is also announced by Semantics) [05 Food home].
-- [ ] `CheckRow` (44 dp min, rounded-square check: unticked 1.5 dp `muted`, ticked `success` + tick; struck-through 62% text; trailing quantity, tabular) used by recipe ingredients and shopping [05 Recipe, Shopping].
-- [ ] `ListCard` + `ListRow` (56 dp, title, optional second line, chevron, optional trailing text; dividers `hairline`) [07 Lists; 05 Meals].
-- [ ] `SectionLabel` (`labelSmall` caps `muted`, optional trailing hint / count) used on every tab.
-- [ ] `SearchField` (48 dp, radius 12, `hairline` border, clear button) [04, 05].
-- [ ] `ChipRow` (horizontal-scroll row of `SelectChip`, single-select, optional trailing "▾" sheet chips) [04, 05].
-- [ ] `MetricTile` (label, value + unit, change line with `good` / `neutral` tone and ▲/▼ glyph, optional `Sparkline` slot; whole tile tappable; no red tone exists in the API) and `Sparkline` (2 dp line from `AppColors`, no axes, hidden with < 2 points) [06 Metric tiles; 07 Info tiles reuse it without the sparkline].
-- [ ] Tests: selected states never colour-only, 130% text without overflow, equal heights in a 2-column grid, sparkline hidden at 0 and 1 points; goldens light/dark.
+- [x] `SegmentedControl<T>` (2–4 options, 48 dp, radius 12, track `surface2`, selected `brand` + `onBrand`, tick-free but the selected option is also announced by Semantics) [05 Food home].
+- [x] `CheckRow` (44 dp min, rounded-square check: unticked 1.5 dp `muted`, ticked `success` + tick; struck-through 62% text; trailing quantity, tabular) used by recipe ingredients and shopping [05 Recipe, Shopping].
+- [x] `ListCard` + `ListRow` (56 dp, title, optional second line, chevron, optional trailing text; dividers `hairline`) [07 Lists; 05 Meals].
+- [x] `SectionLabel` (`labelSmall` caps `muted`, optional trailing hint / count) used on every tab.
+- [x] `SearchField` (48 dp, radius 12, `hairline` border, clear button) [04, 05].
+- [x] `ChipRow` (horizontal-scroll row of `SelectChip`, single-select, optional trailing "▾" sheet chips) [04, 05].
+- [x] `MetricTile` (label, value + unit, change line with `good` / `neutral` tone and ▲/▼ glyph, optional `Sparkline` slot; whole tile tappable; no red tone exists in the API) and `Sparkline` (2 dp line from `AppColors`, no axes, hidden with < 2 points) [06 Metric tiles; 07 Info tiles reuse it without the sparkline].
+- [x] Tests: selected states never colour-only, 130% text without overflow, equal heights in a 2-column grid, sparkline hidden at 0 and 1 points; goldens light/dark.
 
 ## US-65 Train week engine [04 Data, Rules]
 **Owns:** `lib/engine/week_summary.dart` (new), `test/engine/week_summary_test.dart`. Pure Dart, injected clock.
