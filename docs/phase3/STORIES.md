@@ -44,13 +44,13 @@ Wave 3  US-62 cleanup and acceptance            (1 agent)
 Phone test: switch system light/dark; every screen still opens, colours changed, nothing unreadable. Settings → turn "Glass effects" off/on (no visible effect yet).
 
 Tasks
-- [ ] `AppColors` `ThemeExtension` (light + dark) with every token in 01 §Tokens; `AppAccents` merged in, kept as a deprecated shim reading from `AppColors` so existing screens compile [01 Tokens].
-- [ ] Text theme (Manrope 700 for `headlineSmall`, `titleLarge`, `displayMedium`; Roboto elsewhere), tabular-figures helper, shape constants 20/16/12/8, `AppSpace` [01 Typography, Shape].
-- [ ] Bundle `Manrope-Bold.ttf` + `OFL.txt`; register the licence with `LicenseRegistry`; `pubspec.yaml` font entry [00_INDEX Assets].
-- [ ] Settings rows: `glassEffects` (default true), `doctorPhone` (nullable) with providers [01 Settings added].
-- [ ] Create empty files + barrel exports for: `glass_layer`, `glass_app_bar`, `pill_nav_bar`, `category_swatch`, `app_button`, `chips`, `status_badge`, `stat_tile`, `next_up_card`, `day_progress_bar`, `stop_card`, `timeline_row`, `done_group`, `timeline_card`, `app_stepper`, `active_set_card`, `set_row_slim`, `rest_timer_bar` (`.dart` under `lib/ui/`) so Wave 1 never edits the barrel.
-- [ ] Mark `RingStat`, `SetRow`, `BadgeChip`, `AppAccents` `@Deprecated` (no removal).
-- [ ] Tests: token table test (every hex), WCAG contrast test for all text/background and graphics pairs in both themes, grep test "no `Color(0x` / `Colors.` outside `lib/ui/theme/`" (allow-list the files not yet migrated; US-62 empties the list), tabular-figure golden ("11:11" = "08:88").
+- [x] `AppColors` `ThemeExtension` (light + dark) with every token in 01 §Tokens; `AppAccents` merged in, kept as a deprecated shim reading from `AppColors` so existing screens compile [01 Tokens].
+- [x] Text theme (Manrope 700 for `headlineSmall`, `titleLarge`, `displayMedium`; Roboto elsewhere), tabular-figures helper, shape constants 20/16/12/8, `AppSpace` [01 Typography, Shape].
+- [x] Bundle `Manrope-Bold.ttf` + `OFL.txt`; register the licence with `LicenseRegistry`; `pubspec.yaml` font entry [00_INDEX Assets].
+- [x] Settings rows: `glassEffects` (default true), `doctorPhone` (nullable) with providers [01 Settings added].
+- [x] Create empty files + barrel exports for: `glass_layer`, `glass_app_bar`, `pill_nav_bar`, `category_swatch`, `app_button`, `chips`, `status_badge`, `stat_tile`, `next_up_card`, `day_progress_bar`, `stop_card`, `timeline_row`, `done_group`, `timeline_card`, `app_stepper`, `active_set_card`, `set_row_slim`, `rest_timer_bar` (`.dart` under `lib/ui/`) so Wave 1 never edits the barrel.
+- [ ] Mark `RingStat`, `SetRow`, `BadgeChip`, `AppAccents` `@Deprecated` (no removal). (NOT DONE: cards.dart/controls.dart are outside US-49 Owns and `@Deprecated` would add analyzer infos on every user; do in US-62 or by the owner of those files)
+- [x] Tests: token table test (every hex), WCAG contrast test for all text/background and graphics pairs in both themes, grep test "no `Color(0x` / `Colors.` outside `lib/ui/theme/`" (allow-list the files not yet migrated; US-62 empties the list), tabular-figure golden ("11:11" = "08:88").
 
 ## US-50 Phase 3 schema [02 Data, 03 Data]
 **As** the user, **I want** my data to survive the update, **so that** nothing is lost when Phase 3 installs over Phase 2.

@@ -24,6 +24,7 @@ import '../../ui/theme/theme_mode.dart';
 import '../habits/habit_settings.dart';
 import '../habits/smoking_settings.dart';
 import '../shopping/shopping_settings.dart';
+import 'display_settings.dart';
 import '../workout/workout_summary.dart' show fmtKg;
 
 class SettingsScreen extends ConsumerWidget {
@@ -71,6 +72,17 @@ class SettingsScreen extends ConsumerWidget {
                     DropdownMenuItem(value: m, child: Text(m)),
                 ],
               ),
+            ),
+            SwitchListTile(
+              title: const Text('Glass effects'),
+              subtitle: const Text('Blurred bars; off = solid'),
+              value: ref.watch(glassEffectsProvider),
+              onChanged: (on) => put(kGlassEffects, on ? '1' : '0'),
+            ),
+            field(
+              "Doctor's number (for the stop card)",
+              kDoctorPhone,
+              settings[kDoctorPhone] ?? '',
             ),
             ListTile(title: Text('Equipment', style: header)),
             field(
