@@ -357,11 +357,11 @@ Each story fills the stub files and screens it owns; no one edits router or app 
 Phone test: Train shows the week strip with today selected, tap Fri → card updates; Start from today's card opens the player; library opens as a pushed screen with the pill visible, search "pull" finds 5 exercises with "This week" on; switch to Food and back → Train root.
 
 Tasks
-- [ ] Train home: `WeekStrip`, `SessionCard` with the button table per day state, This-week list, three link tiles (Exercises, Run log, Plan) [04 Screens, Rules].
-- [ ] Providers over `buildWeek` (US-65); selecting a day updates the card; row tap = strip tap; Semantics "Fri 11 Dec, Light full body, upcoming".
-- [ ] Exercise library: `SearchField` ignoring filters, `ChipRow` (This week / In this phase / All, Muscle ▾, Equipment ▾ multi-select sheets), 2-column grid with photo or placeholder, sort today → phase → A–Z [04 Exercise library].
-- [ ] Guide, run log and plan browser keep Phase 1/2 behaviour with 01 tokens; opened with `push`.
-- [ ] Tests: the 04 acceptance bullets that are widget-level (buttons per state, badges in week 8 / light day, "pull" search, tab switch returns to Train root); goldens Train home + library light/dark; 130%.
+- [x] Train home: `WeekStrip`, `SessionCard` with the button table per day state, This-week list, three link tiles (Exercises, Run log, Plan) [04 Screens, Rules].
+- [x] Providers over `buildWeek` (US-65); selecting a day updates the card; row tap = strip tap; Semantics "Fri 11 Dec, Light full body, upcoming".
+- [x] Exercise library: `SearchField` ignoring filters, `ChipRow` (This week / In this phase / All, Muscle ▾, Equipment ▾ multi-select sheets), 2-column grid with photo or placeholder, sort today → phase → A–Z [04 Exercise library].
+- [x] Guide, run log and plan browser keep Phase 1/2 behaviour with 01 tokens; opened with `push`.
+- [x] Tests: the 04 acceptance bullets that are widget-level (buttons per state, badges in week 8 / light day, "pull" search, tab switch returns to Train root); goldens Train home + library light/dark; 130%.
 
 ## US-70 Food home, Meals view and Meal detail [05 Food home, Meals view, Meal detail]
 **Owns:** `lib/features/meals/**` (incl. `food_home_screen.dart`), `lib/features/food/meal_detail_screen.dart`, `test/features/meals/**`, goldens.
