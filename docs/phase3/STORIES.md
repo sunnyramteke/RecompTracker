@@ -369,10 +369,10 @@ Tasks
 Phone test: at 13:10 Food shows "1,438 kcal left · 481 of 1,919 planned", lunch highlighted; tap lunch → detail; Mark eaten → Today's protein tile and progress update; Undo reverts; switch tabs and back: the same segment stays.
 
 Tasks
-- [ ] Food home scaffold: top bar, `SegmentedControl` (Meals · Recipes · Shopping) bound to `foodSegmentProvider`; hosts `RecipesView` (US-71) and `ShoppingView` (US-72) as children.
-- [ ] Meals view: summary card with macro bars (protein turns `success` + ✓ at target), slot list with state icons, long-press Skip / Swap sheet [05 Meals view].
-- [ ] Meal detail (pushed, bar visible): header card, dish list (recipe chevron or "no recipe"), supplements row, Swap + Mark eaten / Eaten ✓ · Undo; writes meal log and `timeline_log`, Undo snackbar, updates Today [05 Meal detail].
-- [ ] Tests: summary at fixed clock 13:10, mark-eaten ripple to Today tile + progress and undo, segment kept across tab switch, Today's Shopping row opens Food → Shopping; goldens Meals + Meal detail; 130%.
+- [x] Food home scaffold: top bar, `SegmentedControl` (Meals · Recipes · Shopping) bound to `foodSegmentProvider`; hosts `RecipesView` (US-71) and `ShoppingView` (US-72) as children.
+- [x] Meals view: summary card with macro bars (protein turns `success` + ✓ at target), slot list with state icons, long-press Skip / Swap sheet [05 Meals view].
+- [x] Meal detail (pushed, bar visible): header card, dish list (recipe chevron or "no recipe"), supplements row, Swap + Mark eaten / Eaten ✓ · Undo; writes meal log and `timeline_log`, Undo snackbar, updates Today [05 Meal detail].
+- [x] Tests: summary at fixed clock 13:10, mark-eaten ripple to Today tile + progress and undo, segment kept across tab switch, Today's Shopping row opens Food → Shopping; goldens Meals + Meal detail; 130%.
 
 ## US-71 Recipes view, Recipe and Batch cook [05 Recipes view, Recipe]
 **Owns:** `lib/features/food/recipes_view.dart`, `lib/features/food/recipe_list_screen.dart`, `lib/features/food/recipe_screen.dart`, `lib/features/food/batch_cook_screen.dart`, `test/features/food/**` (except meal detail tests), goldens.
