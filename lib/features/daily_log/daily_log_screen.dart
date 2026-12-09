@@ -89,7 +89,10 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
         notes: Value(notes.isEmpty ? null : notes),
       ),
     );
-    await db.setCigarettes(dateKey(_date), i('cigs')); // keeps cigarette_log in step
+    await db.setCigarettes(
+      dateKey(_date),
+      i('cigs'),
+    ); // keeps cigarette_log in step
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Saved ${DateFormat('d MMM').format(_date)}')),
@@ -121,7 +124,8 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
       body: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16)
+              .copyWith(bottom: 16 + MediaQuery.paddingOf(context).bottom),
           children: [
             ListTile(
               contentPadding: EdgeInsets.zero,

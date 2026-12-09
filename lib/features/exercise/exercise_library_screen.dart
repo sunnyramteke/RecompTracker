@@ -138,7 +138,9 @@ class _LibraryState extends ConsumerState<ExerciseLibraryScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(AppSpace.screen),
+          padding: const EdgeInsets.all(AppSpace.screen).copyWith(
+            bottom: AppSpace.screen + MediaQuery.paddingOf(context).bottom,
+          ),
           child: TextField(
             decoration: const InputDecoration(
               prefixIcon: Icon(Icons.search),

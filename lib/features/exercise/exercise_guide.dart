@@ -146,7 +146,9 @@ class _ExerciseGuideState extends ConsumerState<ExerciseGuide> {
     );
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpace.screen),
+      padding: const EdgeInsets.all(AppSpace.screen).copyWith(
+        bottom: AppSpace.screen + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         ?heading,
         const SizedBox(height: AppSpace.s),

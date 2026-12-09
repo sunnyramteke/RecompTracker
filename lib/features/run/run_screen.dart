@@ -198,7 +198,8 @@ class _RunScreenState extends ConsumerState<RunScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Run')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16)
+            .copyWith(bottom: 16 + MediaQuery.paddingOf(context).bottom),
         children: [
           if (widget.orSport)
             Padding(

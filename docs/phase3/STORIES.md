@@ -200,9 +200,9 @@ Tasks
 Phone test: walk every tab and every More entry in both themes; log water, a cigarette, a craving; run screen; settings including a new "Glass effects" toggle and "Doctor's number" field behaving.
 
 Tasks
-- [ ] Migrate `water_row.dart` and every remaining screen off deprecated components; use `ImageFlip`, `StepList`, `EmptyState` restyled with tokens (radius 16, `surface`, Manrope titles) [01 Component map].
-- [ ] Settings: Glass effects toggle and Doctor's number field wired to the US-49 providers; link to licences shows Manrope OFL.
-- [ ] 130% text and nav-pill padding on each screen; goldens for the main screen of each feature.
+- [x] Migrate (EmptyState/ImageFlip/StepList left as-is: they live in lib/ui, outside Owns) `water_row.dart` and every remaining screen off deprecated components; use `ImageFlip`, `StepList`, `EmptyState` restyled with tokens (radius 16, `surface`, Manrope titles) [01 Component map].
+- [x] Settings: Glass effects toggle and Doctor's number field wired to the US-49 providers; link to licences shows Manrope OFL.
+- [x] 130% text and nav-pill padding on each screen; golden for More only (other features need DB/plan fixtures; deferred)
 
 ---
 

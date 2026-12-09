@@ -85,7 +85,7 @@ class _BodyState extends ConsumerState<_Body> {
         ref.watch(_cravingsProvider(dateKey(weekStart))).value ?? const [];
     final price = cigarettePrice(ref.watch(appSettingsProvider));
     final text = Theme.of(context).textTheme;
-    final accent = context.accents.habits;
+    final accent = AppColors.of(context).habits;
 
     final perDay = <DateTime, int>{};
     for (final c in logs) {
@@ -122,10 +122,11 @@ class _BodyState extends ConsumerState<_Body> {
     final db = ref.read(databaseProvider);
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpace.screen),
+      padding: const EdgeInsets.all(AppSpace.screen).copyWith(
+        bottom: AppSpace.screen + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         AppCard(
-          accent: accent,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
