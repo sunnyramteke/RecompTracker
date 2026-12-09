@@ -2,6 +2,8 @@ import 'dart:math';
 
 import '../core/clock.dart';
 import '../plan/plan.dart';
+import 'plan_clock.dart';
+import 'sleep.dart';
 
 /// SPEC §5.9: baseline minus 1 per week, zero from week 10.
 int cigaretteTarget(Plan plan, int week) =>
@@ -71,4 +73,108 @@ String? triggerInsight(List<String?> triggers) {
       .reduce((a, b) => counts[b]! > counts[a]! ? b : a);
   return 'Most cigarettes this week came ${cigaretteTriggers[top]} '
       '(${counts[top]} of ${triggers.length}).';
+}
+
+/// Indian digit grouping with the rupee sign: 123456 -> "₹1,23,456".
+String formatInr(num amount) {
+  final s = amount.round().abs().toString();
+  final head = s.length > 3 ? s.substring(0, s.length - 3) : '';
+  final grouped = head.replaceAllMapped(
+    RegExp(r'(\d)(?=(\d\d)+$)'),
+    (m) => '${m[1]},',
+  );
+  return '${amount < 0 ? '-' : ''}₹${head.isEmpty ? '' : '$grouped,'}'
+      '${s.substring(head.length)}';
+}
+
+const _months = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', //
+];
+
+/// "15 Feb".
+String shortDate(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+
+/// Sleep tile (07 Info tiles): hours and "23:05 – 06:15". Null when either time is missing.
+({double hours, String range})? sleepLastNight(String? bedtime, String? wake) =>
+    bedtime == null || wake == null
+    ? null
+    : (hours: sleepHours(bedtime, wake), range: '$bedtime – $wake');
+
+/// 07 Data: the smoking card (taper or smoke-free) as pure data.
+class SmokingCardModel {
+  const SmokingCardModel({
+    required this.week,
+    required this.limit,
+    required this.today,
+    required this.mode,
+    required this.quitDate,
+    required this.daysToQuit,
+    required this.moneySavedInr,
+    required this.resistedThisWeek,
+    required this.smokeFreeDays,
+    required this.bestSmokeFreeStreak,
+    required this.overLimit,
+    this.smokeFreeSince,
+  });
+
+  final int week, limit, today, daysToQuit, resistedThisWeek;
+  final int smokeFreeDays, bestSmokeFreeStreak;
+  final SmokingMode mode;
+  final DateTime quitDate;
+  final num moneySavedInr;
+
+  /// More cigarettes than the limit today (taper mode); the UI adds no extra dots.
+  final bool overLimit;
+
+  /// Set once [quitDate] has arrived: "Smoke-free since 15 Feb".
+  final DateTime? smokeFreeSince;
+}
+
+enum SmokingMode { taper, smokeFree }
+
+/// [perDay] maps plan dates to cigarettes logged; [resistedDates] are the dates
+/// of resisted cravings. Money counts finished days only (today excluded).
+SmokingCardModel buildSmokingCard(
+  Plan plan,
+  DateTime today, {
+  required Map<DateTime, int> perDay,
+  required List<DateTime> resistedDates,
+  num price = 18,
+}) {
+  final week = planDay(plan, today).week;
+  final limit = cigaretteTarget(plan, week);
+  final count = perDay[today] ?? 0;
+  final quit = parseDate(plan.smoking.quitDate);
+  final weekStart = plan.startDate.add(Duration(days: (week - 1) * 7));
+  final lastSmoked = perDay.entries
+      .where((e) => e.value > 0 && !e.key.isAfter(today))
+      .map((e) => e.key)
+      .fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
+  return SmokingCardModel(
+    week: week,
+    limit: limit,
+    today: count,
+    mode: limit == 0 ? SmokingMode.smokeFree : SmokingMode.taper,
+    quitDate: quit,
+    daysToQuit: max(0, quit.difference(today).inDays),
+    moneySavedInr: moneySaved(
+      perDay,
+      plan.startDate,
+      today,
+      baseline: plan.smoking.baselinePerDay,
+      price: price,
+    ),
+    resistedThisWeek: resistedDates
+        .where(
+          (r) =>
+              !r.isBefore(weekStart) &&
+              r.isBefore(weekStart.add(const Duration(days: 7))),
+        )
+        .length,
+    smokeFreeDays: smokeFreeDays(today, lastSmoked, plan.startDate),
+    bestSmokeFreeStreak: bestSmokeFreeDays(perDay, plan.startDate, today),
+    overLimit: limit > 0 && count > limit,
+    smokeFreeSince: today.isBefore(quit) ? null : quit,
+  );
 }
