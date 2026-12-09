@@ -60,11 +60,11 @@ Tasks
 Phone test: install over the Phase 2 build; Today still shows yesterday's logs and history; export data still works.
 
 Tasks
-- [ ] `stop_card_dismissal(id, date, trigger, at)` table; queries `dismissStopCard(trigger, date)`, `isStopCardDismissed(trigger, date)`; expires by date (no cleanup job) [02 Data].
-- [ ] `workout_session.end_reason` (`completed|ended_early|stopped|auto_closed`, nullable for old rows); query setters used by the player; the Phase 2 "> 4 h auto-close" writes `auto_closed` [03 Data].
-- [ ] `schemaVersion` 5 → 6 with `onUpgrade` step; migration test from a v5 fixture (existing rows intact, new table empty, `end_reason` null) [Phase 2 rule].
-- [ ] Add `timeline_queries` helpers needed by 02: undo (restore previous state), snooze (+30 min multiples), skip with reason ≤ 80 chars; unit tests with a fixed clock. Keep the table and key format.
-- [ ] Data export includes `stop_card_dismissal` and `end_reason`.
+- [x] `stop_card_dismissal(id, date, trigger, at)` table; queries `dismissStopCard(trigger, date)`, `isStopCardDismissed(trigger, date)`; expires by date (no cleanup job) [02 Data].
+- [x] `workout_session.end_reason` (`completed|ended_early|stopped|auto_closed`, nullable for old rows); query setters used by the player; the Phase 2 "> 4 h auto-close" writes `auto_closed` [03 Data].
+- [x] `schemaVersion` 5 → 6 with `onUpgrade` step; migration test from a v5 fixture (existing rows intact, new table empty, `end_reason` null) [Phase 2 rule].
+- [x] Add `timeline_queries` helpers needed by 02: undo (restore previous state), snooze (+30 min multiples), skip with reason ≤ 80 chars; unit tests with a fixed clock. Keep the table and key format.
+- [x] Data export includes `stop_card_dismissal` and `end_reason`.
 
 ---
 

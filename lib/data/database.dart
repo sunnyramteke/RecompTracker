@@ -108,6 +108,18 @@ class WorkoutSession extends Table {
   DateTimeColumn get finishedAt => dateTime().nullable()();
   TextColumn get notes => text().nullable()();
   IntColumn get energy => integer().nullable()(); // 1-5, asked on the summary
+  TextColumn get endReason => text().nullable()(); // SessionEndReason; null on old rows
+}
+
+/// How a workout session ended (Phase 3 03 Data).
+enum SessionEndReason { completed, endedEarly, stopped, autoClosed }
+
+/// A Today stop card dismissed for [date]; expires by date (02 Data).
+class StopCardDismissal extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get date => text()();
+  TextColumn get trigger => text()();
+  DateTimeColumn get at => dateTime()();
 }
 
 class SetLog extends Table {
@@ -262,13 +274,14 @@ class Settings extends Table {
     ShoppingItem,
     ShoppingHave,
     TimelineLog,
+    StopCardDismissal,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'recomp'));
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -299,6 +312,10 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(shoppingHave);
       }
       if (from < 5) await m.createTable(timelineLog);
+      if (from < 6) {
+        await m.addColumn(workoutSession, workoutSession.endReason);
+        await m.createTable(stopCardDismissal);
+      }
     },
   );
 
@@ -508,9 +525,18 @@ class AppDatabase extends _$AppDatabase {
   Future<int> startSession(WorkoutSessionCompanion c) =>
       into(workoutSession).insert(c);
 
-  Future<void> finishSession(int id, DateTime at) =>
+  Future<void> finishSession(int id, DateTime at, {SessionEndReason? reason}) =>
       (update(workoutSession)..where((t) => t.id.equals(id))).write(
-        WorkoutSessionCompanion(finishedAt: Value(at)),
+        WorkoutSessionCompanion(
+          finishedAt: Value(at),
+          endReason: reason == null ? const Value.absent() : Value(reason.name),
+        ),
+      );
+
+  /// Sets or corrects why a session ended (summary "Done", stop card).
+  Future<void> setSessionEndReason(int id, SessionEndReason reason) =>
+      (update(workoutSession)..where((t) => t.id.equals(id))).write(
+        WorkoutSessionCompanion(endReason: Value(reason.name)),
       );
 
   /// The summary's optional note and 1-5 energy rating.
@@ -549,7 +575,7 @@ class AppDatabase extends _$AppDatabase {
           ? last
           : s.startedAt;
       if (now.difference(active) > after) {
-        await finishSession(s.id, active);
+        await finishSession(s.id, active, reason: SessionEndReason.autoClosed);
         closed++;
       }
     }
